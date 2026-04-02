@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editar Chamado</title>
+  <link rel="icon" type="image/png" href="../../img/logo1.png">
+  <link rel="stylesheet" href="../../css/form.css">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" rel="stylesheet">
+
+  <style>
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      align-items: end;
+    }
+
+    .linha-unica {
+      grid-column: 1 / -1;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #aaa;
+      resize: vertical;
+    }
+
+    input[disabled], select[disabled], textarea[disabled] {
+      background: #e9e9e9 !important;
+      cursor: not-allowed;
+    }
+
+    .timeline-box {
+      background: #f8f9fa;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      padding: 14px;
+      min-height: 100px;
+    }
+
+    .timeline-item {
+      background: #fff;
+      border-left: 4px solid #0c442c;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .timeline-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .anexo-timeline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #0c442c;
+      font-weight: 600;
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: #eef8f4;
+      transition: 0.2s;
+    }
+
+    .anexo-timeline:hover {
+      background: #dff1ea;
+      transform: translateY(-1px);
+    }
+
+    .btn-container {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 480px;
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.18);
+    }
+
+    .modal h3 {
+      margin-bottom: 10px;
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    #msg {
+      margin-top: 16px;
+      font-weight: 600;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 20px;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="logo-box">
+          <img src="../../img/logob.png" alt="Logo">
+          <div class="logo-text">
+            <h1>Portal Interno</h1>
+            <p>Central de navegação</p>
+          </div>
+        </div>
+
+        <div class="user-box">
+          <small>Usuário logado</small>
+          <div class="user-name">
+            <i class="ri-user-3-line"></i>
+            <span id="userName"></span>
+          </div>
+        </div>
+
+        <div class="menu-group">
+          <div class="menu-title">Menu principal</div>
+
+          <button class="menu-btn" onclick="window.location.href='../suporte.html'">
+          <i class="ri-line-chart-line"></i>
+          <span>Dashboard</span>
+        </button>
+
+        <button class="menu-btn" onclick="window.location.href='abrirchamadosuporte.html'">
+          <i class="ri-add-circle-line"></i>
+          <span>Novo Chamado</span>
+        </button>
+
+        <button class="menu-btn active" onclick="window.location.href='pegarchamado.html'">
+          <i class="ri-file-list-3-line"></i>
+          <span>Acompanhar Chamado </span>
+        </button>
+
+        <button class="menu-btn" onclick="window.location.href='acompanhamentoprocedimento.html'">
+          <i class="ri-settings-3-line"></i>
+          <span>Procedimentos</span>
+        </button>
+
+        <button class="menu-btn" onclick="window.location.href='produtos.html'">
+          <i class="ri-box-3-line"></i>
+          <span>Produtos</span>
+        </button>
+
+        <button class="menu-btn " onclick="window.location.href='manuais.html'">
+          <i class="ri-book-2-line"></i>
+          <span>Manuais</span>
+        </button>
+ <button class="menu-btn" onclick="window.location.href='usuarios.html'">
+            <i class="ri-book-2-line"></i>
+            <span>Usuários</span>
+          </button>
+      </div>
+    </div>
+
+    <div class="sidebar-bottom">
+
+      <button class="logout-btn" onclick="sairSistema()">
+        <i class="ri-logout-box-r-line"></i>
+        <span>Sair</span>
+      </button>
+    </div>
+  </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <img src="../../img/logo1.png" alt="Logo">
+          <div class="topbar-text">
+            <h2>Editar Chamado</h2>
+            <p>Visualize o histórico e registre uma nova atualização do chamado.</p>
+          </div>
+        </div>
+
+        <a class="btn-topo" href="acompanhamentosolicitante.html">
+          <i class="ri-file-list-3-line"></i> Acompanhar Chamados
+        </a>
+      </div>
+
+      <div class="content-card">
+        <h2><i class="ri-pencil-line"></i> Editar Chamado</h2>
+
+        <form id="formEditar" onsubmit="return false;">
+          <div class="form-grid">
+
+            <div>
+              <label>ID do Chamado</label>
+              <input type="text" id="idChamado" disabled>
+            </div>
+
+            <div class="linha-unica">
+              <label>Cedente</label>
+              <input type="text" id="cedente" disabled>
+            </div>
+
+            <div>
+              <label>Prioridade</label>
+              <input type="text" id="prioridade" disabled>
+            </div>
+
+            <div>
+              <label>Causa</label>
+              <select id="causa" name="causa" disabled>
+                <option value="">Selecione...</option>
+                <option value="Erro do Sistema">Erro do Sistema</option>
+                <option value="Erro Humano">Erro Humano</option>
+                <option value="Inconsistência Temporária">Inconsistência Temporária</option>
+                <option value="Dúvida de Uso">Dúvida de Uso</option>
+                <option value="Solicitação Operacional">Solicitação Operacional</option>
+              </select>
+            </div>
+
+            <div>
+              <label>Sistema</label>
+              <input type="text" id="sistema" disabled>
+            </div>
+
+            <div class="linha-unica">
+              <label>Anexo</label>
+              <a id="linkAnexo" href="#" target="_blank" style="display:block; padding:8px 0; font-weight:600; color:#0c442c;"></a>
+            </div>
+
+            <div class="linha-unica">
+              <label>Descrição original</label>
+              <textarea id="descricaoOriginal" rows="3" disabled></textarea>
+            </div>
+
+            <div class="linha-unica">
+              <label>Atualizações do Chamado <span id="contadorAtualizacoes"></span></label>
+              <div id="timeline" class="timeline-box"></div>
+            </div>
+
+            <div class="linha-unica" id="boxNovaAtualizacao" style="display:none;">
+              <label>Nova Atualização (máx. 5)</label>
+              <textarea id="novaDescricao" rows="3" placeholder="Digite sua atualização..." disabled></textarea>
+            </div>
+
+            <div class="linha-unica" id="boxAnexoNovo" style="display:none;">
+              <label>Anexar arquivo (opcional)</label>
+              <input type="file" id="novoAnexo" disabled accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.xls,.xlsx">
+            </div>
+
+          </div>
+
+          <div class="btn-container" id="botoesAcoes">
+            <button type="button" class="btn" id="btnEditar">
+              <i class="ri-edit-line"></i> Editar
+            </button>
+          </div>
+        </form>
+
+        <div class="btn-container" id="botoesFluxo" style="display:none;">
+          <button type="button" class="btn devolver" onclick="acaoChamado('DEVOLVER')">Devolver para solicitante</button>
+          <button type="button" class="btn ti" onclick="acaoChamado('TERCEIROS')">Passar para Terceiros</button>
+          <button type="button" class="btn finalizar-ti" onclick="acaoChamado('FINALIZAR_TI')">Finalizar e encaminhar para TI</button>
+          <button type="button" class="btn cancelar" onclick="abrirPopupCancelamento()">Cancelar</button>
+        </div>
+
+        <div class="btn-container" id="botoesSalvar" style="display:none;">
+          <button type="button" class="btn" onclick="acaoChamado('FINALIZAR')">
+            <i class="ri-save-3-line"></i> Finalizar
+          </button>
+        </div>
+
+        <div class="btn-container" id="botaoVoltar">
+          <button type="button" class="btn" onclick="window.location.href='pegarchamado.html'">
+            <i class="ri-arrow-left-line"></i> Voltar
+          </button>
+        </div>
+
+        <p id="msg"></p>
+      </div>
+    </main>
+  </div>
+
+  <!-- POPUP CANCELAMENTO -->
+  <div id="popupCancelamento" class="modal-overlay">
+    <div class="modal">
+      <h3>Cancelar Chamado</h3>
+      <p>Tem certeza que deseja cancelar este chamado?</p>
+
+      <textarea
+        id="motivoCancelamento"
+        rows="3"
+        placeholder="Informe o motivo do cancelamento..."
+        style="width:100%; margin-top:10px;"
+      ></textarea>
+
+      <div class="modal-footer">
+        <button type="button" class="btn cancelar" onclick="confirmarCancelamento()">Sim</button>
+        <button type="button" class="btn" onclick="fecharPopup()">Não</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- POPUP SUCESSO -->
+  <div id="popupSucesso" class="modal-overlay">
+    <div class="modal">
+      <h3>Ação realizada</h3>
+      <p id="mensagemSucesso">A ação solicitada foi acatada com sucesso.</p>
+
+      <div class="modal-footer">
+        <button type="button" class="btn" onclick="confirmarSucesso()">OK</button>
+      </div>
+    </div>
+  </div>
+
+
+  <script>
+    const usuario = localStorage.getItem("nomeUsuario") || "Usuário";
+    document.getElementById("userName").textContent = usuario;
+
+    const msg = document.getElementById("msg");
+    const idChamado = new URLSearchParams(window.location.search).get("id");
+
+    const URL_BASE = "https://script.google.com/macros/s/AKfycbxJvNw3afo7OccrATwiqFTrfFKTLTIyu2b4BsiPpWsafOeKoX62l4YzcfWm8_jjE6iA/exec";
+    const URL_GET = URL_BASE + "?read=1";
+    const URL_POST = URL_BASE;
+
+    let chamado = null;
+    let modoEdicao = false;
+
+    iniciar();
+
+    async function iniciar() {
+      try {
+        if (!idChamado) {
+          msg.textContent = "ID do chamado não informado na URL.";
+          msg.style.color = "red";
+          bloquearFormulario();
+          return;
+        }
+
+        const response = await fetch(URL_GET);
+        const dados = await response.json();
+
+        if (!Array.isArray(dados)) {
+          msg.textContent = "Erro ao carregar os dados do chamado.";
+          msg.style.color = "red";
+          bloquearFormulario();
+          return;
+        }
+
+        chamado = dados.find(x => String(x.ID) === String(idChamado));
+
+        if (!chamado) {
+          msg.textContent = "Chamado não encontrado.";
+          msg.style.color = "red";
+          bloquearFormulario();
+          return;
+        }
+
+        preencherCampos();
+        configurarVisibilidadeEdicao();
+      } catch (erro) {
+        msg.textContent = "Erro ao carregar chamado.";
+        msg.style.color = "red";
+        bloquearFormulario();
+      }
+    }
+
+    function preencherCampos() {
+      document.getElementById("idChamado").value = chamado.ID || "";
+      document.getElementById("cedente").value = chamado.Cedente || "";
+      document.getElementById("prioridade").value = chamado.Prioridade || "";
+      document.getElementById("causa").value = chamado.Causa || "";
+      document.getElementById("sistema").value = chamado["Sistema"] || chamado.Sistema || "";
+      document.getElementById("descricaoOriginal").value = chamado["Descrição do problema"] || "";
+
+      const linkAnexo = document.getElementById("linkAnexo");
+      if (chamado.Anexo && String(chamado.Anexo).trim() !== "") {
+        linkAnexo.textContent = "Ver anexo";
+        linkAnexo.href = chamado.Anexo;
+        linkAnexo.style.color = "#0c442c";
+        linkAnexo.style.pointerEvents = "auto";
+      } else {
+        linkAnexo.textContent = "Sem anexo";
+        linkAnexo.href = "#";
+        linkAnexo.style.color = "#888";
+        linkAnexo.style.pointerEvents = "none";
+      }
+
+      exibirTimeline();
+    }
+
+    function exibirTimeline() {
+      const timelineDiv = document.getElementById("timeline");
+      const contadorSpan = document.getElementById("contadorAtualizacoes");
+      timelineDiv.innerHTML = "";
+
+      const mapa = {};
+
+      Object.keys(chamado).forEach(key => {
+        const matchSolicitante = key.match(/^Atualização (\d+)/);
+        const matchSuporte = key.match(/^Atualizaçãos (\d+)/);
+        const matchAnexo = key.match(/^Anexo (\d+)/);
+
+        if (matchSolicitante || matchSuporte || matchAnexo) {
+          const numero = parseInt((matchSolicitante || matchSuporte || matchAnexo)[1], 10);
+
+          if (!mapa[numero]) mapa[numero] = {};
+
+          if (matchSolicitante) mapa[numero].solicitante = chamado[key];
+          if (matchSuporte) mapa[numero].suporte = chamado[key];
+          if (matchAnexo) mapa[numero].anexo = chamado[key];
+        }
+      });
+
+      const numeros = Object.keys(mapa).map(Number).sort((a, b) => a - b);
+      contadorSpan.textContent = `(${numeros.length} de 5 usadas)`;
+
+      if (numeros.length === 0) {
+        timelineDiv.innerHTML = "<i>Sem atualizações até o momento.</i>";
+        return;
+      }
+
+      numeros.forEach(numero => {
+        const bloco = mapa[numero];
+
+        if (bloco.solicitante && String(bloco.solicitante).trim() !== "") {
+          const texto = String(bloco.solicitante);
+          const data = texto.includes("(Atualizado em ")
+            ? texto.split("(Atualizado em ")[1].replace(")", "")
+            : "sem data";
+
+          const item = document.createElement("div");
+          item.className = "timeline-item";
+
+          const titulo = numero === 1 ? "Assumido" : `Atualização Solicitante ${numero - 1}`;
+          const possuiAnexo = bloco.anexo && String(bloco.anexo).trim() !== "";
+
+          item.innerHTML = `
+            <div class="timeline-head">
+              <small><b>${titulo}</b> — ${data}</small>
+              ${possuiAnexo ? `
+                <a href="${bloco.anexo}" target="_blank" download class="anexo-timeline">
+                  <i class="ri-attachment-2"></i> Baixar anexo
+                </a>
+              ` : ""}
+            </div>
+            <div style="margin-top:6px">${texto.replace(/\n/g, "<br>")}</div>
+          `;
+
+          timelineDiv.appendChild(item);
+        }
+
+        if (bloco.suporte && String(bloco.suporte).trim() !== "") {
+          const texto = String(bloco.suporte);
+          const data = texto.includes("(Atualizado em ")
+            ? texto.split("(Atualizado em ")[1].replace(")", "")
+            : "sem data";
+
+          const item = document.createElement("div");
+          item.className = "timeline-item";
+          const possuiAnexo = bloco.anexo && String(bloco.anexo).trim() !== "";
+
+          item.innerHTML = `
+            <div class="timeline-head">
+              <small><b>Suporte ${numero}</b> — ${data}</small>
+              ${possuiAnexo ? `
+                <a href="${bloco.anexo}" target="_blank" download class="anexo-timeline">
+                  <i class="ri-attachment-2"></i> Baixar anexo
+                </a>
+              ` : ""}
+            </div>
+            <div style="margin-top:6px">${texto.replace(/\n/g, "<br>")}</div>
+          `;
+
+          timelineDiv.appendChild(item);
+        }
+      });
+    }
+
+    function configurarVisibilidadeEdicao() {
+      const btnEditar = document.getElementById("btnEditar");
+
+      const status = (chamado.Status || "").trim();
+      const statusPermitido =
+        status === "Em Atendimento" ||
+        status === "Aguardando Terceiros";
+
+      if (usuario !== chamado.Responsavel || !statusPermitido) {
+        btnEditar.style.display = "none";
+        bloquearFormulario();
+      } else {
+        btnEditar.style.display = "inline-flex";
+      }
+    }
+
+    document.getElementById("btnEditar").addEventListener("click", () => {
+      modoEdicao = true;
+
+      document.getElementById("causa").disabled = false;
+      document.getElementById("novaDescricao").disabled = false;
+      document.getElementById("novoAnexo").disabled = false;
+
+      document.getElementById("boxNovaAtualizacao").style.display = "block";
+      document.getElementById("boxAnexoNovo").style.display = "block";
+
+      document.getElementById("botoesAcoes").style.display = "none";
+      document.getElementById("botoesSalvar").style.display = "flex";
+      document.getElementById("botoesFluxo").style.display = "flex";
+      document.getElementById("botaoVoltar").style.display = "none";
+    });
+
+    function bloquearFormulario() {
+      const campos = document.querySelectorAll("input, select, textarea");
+      campos.forEach(c => c.disabled = true);
+
+      document.getElementById("boxNovaAtualizacao").style.display = "none";
+      document.getElementById("boxAnexoNovo").style.display = "none";
+
+      document.getElementById("botoesAcoes").style.display = "none";
+      document.getElementById("botoesSalvar").style.display = "none";
+      document.getElementById("botoesFluxo").style.display = "none";
+      document.getElementById("botaoVoltar").style.display = "flex";
+    }
+
+    function validarCausa() {
+      if (!modoEdicao) return true;
+
+      const causa = document.getElementById("causa").value.trim();
+      if (!causa) {
+        alert("Selecione uma Causa válida para prosseguir.");
+        document.getElementById("causa").focus();
+        return false;
+      }
+
+      return true;
+    }
+
+    async function acaoChamado(tipo) {
+      try {
+        if (!validarCausa()) return;
+
+        const fd = new FormData();
+        fd.append("id", chamado.ID);
+        fd.append("acao", tipo);
+        fd.append("usuario", usuario);
+        fd.append("causa", document.getElementById("causa").value);
+
+        const descricao = document.getElementById("novaDescricao").value.trim();
+        if (descricao) {
+          fd.append("novaDescricao", descricao);
+        }
+
+        const inputFile = document.getElementById("novoAnexo");
+        const arquivo = inputFile.files[0];
+
+        if (arquivo) {
+          const base64 = await converterBase64(arquivo);
+          fd.append("anexoBase64", base64);
+          fd.append("nomeArquivo", arquivo.name);
+          fd.append("tipoArquivo", arquivo.type);
+        }
+
+        enviarAcao(fd);
+      } catch (erro) {
+        msg.textContent = "Erro ao preparar envio.";
+        msg.style.color = "red";
+      }
+    }
+
+    function enviarAcao(formData) {
+      msg.textContent = "Salvando alterações...";
+      msg.style.color = "#333";
+
+      fetch(URL_POST, {
+        method: "POST",
+        body: formData
+      })
+      .then(r => r.json())
+      .then(data => {
+        msg.textContent = data.success ? data.message : "Erro: " + data.message;
+        msg.style.color = data.success ? "green" : "red";
+
+        if (data.success) {
+          abrirPopupSucesso(data.message || "A ação solicitada foi acatada com sucesso.");
+        }
+      })
+      .catch(() => {
+        msg.textContent = "Erro ao executar ação!";
+        msg.style.color = "red";
+      });
+    }
+
+    function converterBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = error => reject(error);
+      });
+    }
+
+    function abrirPopupCancelamento() {
+      document.getElementById("popupCancelamento").style.display = "flex";
+    }
+
+    function fecharPopup() {
+      document.getElementById("popupCancelamento").style.display = "none";
+    }
+
+    function confirmarCancelamento() {
+      const motivo = document.getElementById("motivoCancelamento").value.trim();
+
+      if (!motivo) {
+        alert("Informe o motivo do cancelamento.");
+        return;
+      }
+
+      const fd = new FormData();
+      fd.append("id", chamado.ID);
+      fd.append("acao", "CANCELADO");
+      fd.append("usuario", usuario);
+      fd.append("motivo", motivo);
+      fd.append("causa", document.getElementById("causa").value);
+
+      fecharPopup();
+      enviarAcao(fd);
+    }
+
+    function abrirPopupSucesso(mensagem) {
+      document.getElementById("mensagemSucesso").textContent =
+        mensagem || "A ação solicitada foi acatada com sucesso.";
+
+      document.getElementById("popupSucesso").style.display = "flex";
+    }
+
+    function confirmarSucesso() {
+      window.location.href = "pegarchamado.html";
+    }
+  </script>
+</body>
+</html>

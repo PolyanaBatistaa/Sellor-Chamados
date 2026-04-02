@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Protótipo de E-mail</title>
+  <link rel="icon" type="image/png" href="../../img/logo1.png">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #F4F6F9;
+      color: #0E3B2E;
+    }
+
+    header {
+      background: #0E3B2E;
+      color: #FFFFFF;
+      padding: 16px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 10px rgba(14, 59, 46, 0.25);
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .header-left img {
+      height: 40px;
+    }
+
+    .header-left h1 {
+      font-size: 22px;
+      font-weight: 500;
+      margin: 0;
+    }
+
+    .container {
+      padding: 24px;
+    }
+
+    .card {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.08);
+      padding: 24px;
+    }
+
+    .campo {
+      margin-bottom: 18px;
+    }
+
+    .campo label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #0c442c;
+      font-size: 14px;
+    }
+
+    .campo input,
+    .campo textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 14px;
+      box-sizing: border-box;
+      background: #F9FAFB;
+    }
+
+    .campo textarea {
+      min-height: 340px;
+      resize: vertical;
+      white-space: pre-wrap;
+    }
+
+    .acoes {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 12px 18px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .btn-voltar {
+      background: #E5E7EB;
+      color: #374151;
+    }
+
+    .btn-copiar {
+      background: #0c442c;
+      color: #fff;
+    }
+
+    .btn-email {
+      background: #145A3A;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <img src="../../img/logob.png" alt="Sellor">
+    <h1>Protótipo de E-mail</h1>
+  </div>
+</header>
+
+<div class="container">
+  <div class="card">
+    <div class="campo">
+      <label>Para</label>
+      <input type="text" id="to" readonly>
+    </div>
+
+    <div class="campo">
+      <label>Assunto</label>
+      <input type="text" id="subject" readonly>
+    </div>
+
+    <div class="campo">
+      <label>Corpo</label>
+      <textarea id="body" readonly></textarea>
+    </div>
+
+    <div class="acoes">
+      <button class="btn-voltar" onclick="history.back()">Voltar</button>
+      <button class="btn-copiar" onclick="copiarEmail()">Copiar conteúdo</button>
+      <button class="btn-email" onclick="abrirEmail()">Abrir e-mail</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const email = JSON.parse(sessionStorage.getItem("emailProduto") || "{}");
+
+  document.getElementById("to").value = email.to || "";
+  document.getElementById("subject").value = email.subject || "";
+  document.getElementById("body").value = email.body || "";
+
+  async function copiarEmail() {
+    const texto = `Para: ${email.to || ""}
+Assunto: ${email.subject || ""}
+
+${email.body || ""}`;
+
+    try {
+      await navigator.clipboard.writeText(texto);
+      alert("Conteúdo copiado.");
+    } catch (e) {
+      alert("Não foi possível copiar.");
+    }
+  }
+
+  function abrirEmail() {
+    const to = encodeURIComponent(email.to || "");
+    const subject = encodeURIComponent(email.subject || "");
+    const body = encodeURIComponent(email.body || "");
+    window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+  }
+</script>
+
+</body>
+</html>

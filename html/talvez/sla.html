@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Métricas do Chamado (TMA/TMR/SLA)</title>
+  <style>
+    body{font-family:Arial, sans-serif; background:#f6f7fb; margin:0; padding:24px;}
+    .wrap{max-width:980px; margin:0 auto;}
+    .card{background:#fff; border:1px solid #e6e8f0; border-radius:14px; padding:16px; box-shadow:0 6px 18px rgba(0,0,0,.06);}
+    .row{display:flex; gap:12px; flex-wrap:wrap;}
+    .grow{flex:1;}
+    input,button{height:42px; border-radius:10px; border:1px solid #d7dbe7; padding:0 12px; font-size:14px;}
+    button{cursor:pointer; border:0; padding:0 16px;}
+    button.primary{background:#2e6bff; color:#fff;}
+    button.ghost{background:#eef2ff;}
+    h1{margin:0 0 10px; font-size:20px;}
+    .muted{color:#667085; font-size:13px;}
+    .grid{display:grid; grid-template-columns:repeat(4,1fr); gap:12px;}
+    .kpi{border:1px solid #eef0f6; border-radius:12px; padding:12px;}
+    .kpi .t{font-size:12px; color:#667085; margin-bottom:6px;}
+    .kpi .v{font-size:18px; font-weight:700;}
+    .ok{color:#067647;}
+    .bad{color:#b42318;}
+    .pill{display:inline-block; padding:4px 10px; border-radius:999px; font-size:12px; border:1px solid #e6e8f0; background:#fafbff;}
+    details{margin-top:12px;}
+    table{width:100%; border-collapse:collapse; font-size:13px;}
+    th,td{padding:10px; border-bottom:1px solid #eef0f6; text-align:left; vertical-align:top;}
+    th{color:#667085; font-weight:600;}
+    .err{color:#b42318; font-weight:700;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Buscar métricas do chamado</h1>
+      <div class="muted">Digite o <b>ID_CHAMADO</b> e veja TMA, TMR e SLAs (atendimento e resolução).</div>
+
+      <div class="row" style="margin-top:14px;">
+        <input id="idChamado" class="grow" placeholder="Ex: 1770318238690" />
+        <button class="primary" onclick="buscar()">Buscar</button>
+        <button class="ghost" onclick="limpar()">Limpar</button>
+      </div>
+
+      <div id="status" class="muted" style="margin-top:10px;"></div>
+    </div>
+
+    <div id="resultado" style="margin-top:14px; display:none;" class="card"></div>
+  </div>
+
+<script>
+  // ===== COLE A URL DO SEU WEB APP AQUI =====
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwvD4mwRgATIRcWzXcQU5CK0f05T1J7EfvxX7hp4C2R_XXrGfx_wVwxpKA7yTaXuwqW/exec";
+  // =========================================
+
+  function setStatus(msg, isErr=false){
+    const el = document.getElementById("status");
+    el.innerHTML = isErr ? `<span class="err">${msg}</span>` : msg;
+  }
+
+  function limpar(){
+    document.getElementById("idChamado").value = "";
+    document.getElementById("resultado").style.display = "none";
+    document.getElementById("resultado").innerHTML = "";
+    setStatus("");
+  }
+
+  function badgeSLA(ok){
+    if (ok === null) return `<span class="pill">Sem dados</span>`;
+    return ok
+      ? `<span class="pill ok">Dentro do SLA</span>`
+      : `<span class="pill bad">Fora do SLA</span>`;
+  }
+
+  async function buscar(){
+    const id = document.getElementById("idChamado").value.trim();
+    if(!id){
+      setStatus("Informe um ID_CHAMADO.", true);
+      return;
+    }
+    if(!SCRIPT_URL.includes("/exec")){
+      setStatus("Cole a URL do Web App (termina com /exec) na variável SCRIPT_URL do HTML.", true);
+      return;
+    }
+
+    setStatus("Consultando...");
+    document.getElementById("resultado").style.display = "none";
+
+    try{
+      const url = `${SCRIPT_URL}?acao=metricas&id=${encodeURIComponent(id)}`;
+      const resp = await fetch(url, { method:"GET" });
+      const data = await resp.json();
+
+      if(!data.ok){
+        setStatus(data.erro || "Erro ao consultar.", true);
+        return;
+      }
+
+      setStatus(`Encontrado. ID: ${data.id}`);
+      render(data);
+
+    }catch(e){
+      setStatus("Falha ao buscar. Verifique se o Web App está publicado como 'Qualquer pessoa' e a URL está correta.", true);
+      console.error(e);
+    }
+  }
+
+  function render(d){
+    const res = document.getElementById("resultado");
+    res.style.display = "block";
+
+    res.innerHTML = `
+      <div class="row" style="justify-content:space-between; align-items:center;">
+        <div>
+          <div class="muted">Chamado</div>
+          <div style="font-size:18px; font-weight:800;">${d.id}</div>
+          <div class="muted" style="margin-top:4px;">
+            Criado em: <b>${d.criacao?.data || "—"}</b> • Status: <b>${d.criacao?.status || "—"}</b>
+          </div>
+        </div>
+        <div>
+          <div class="muted">SLA Atendimento</div>
+          <div style="margin-top:6px;">${badgeSLA(d.sla_atendimento.ok)}</div>
+          <div class="muted" style="margin-top:6px;">Alvo: <b>${d.sla_atendimento.alvo_texto}</b></div>
+        </div>
+        <div>
+          <div class="muted">SLA Resolução</div>
+          <div style="margin-top:6px;">${badgeSLA(d.sla_resolucao.ok)}</div>
+          <div class="muted" style="margin-top:6px;">Alvo: <b>${d.sla_resolucao.alvo_texto}</b></div>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:14px;">
+        <div class="kpi">
+          <div class="t">TMA (Atendimento)</div>
+          <div class="v">${d.tma.texto}</div>
+          <div class="muted">CRIAÇÃO → ASSUMIDO</div>
+        </div>
+        <div class="kpi">
+          <div class="t">TMR Total</div>
+          <div class="v">${d.tmr_total.texto}</div>
+          <div class="muted">CRIAÇÃO → FINALIZADO</div>
+        </div>
+        <div class="kpi">
+          <div class="t">TMR Útil (descontado)</div>
+          <div class="v">${d.tmr_util.texto}</div>
+          <div class="muted">Desconta: ${d.tmr_util.descontando_status.join(", ")}</div>
+        </div>
+        <div class="kpi">
+          <div class="t">Assumido / Finalizado</div>
+          <div class="v" style="font-size:14px; font-weight:700;">
+            Assumido: ${d.assumido?.data || "—"}<br/>
+            Final: ${d.finalizacao?.data || "—"}
+          </div>
+        </div>
+      </div>
+
+      <details>
+        <summary style="cursor:pointer; font-weight:700;">Ver eventos do LOG (${d.eventos.length})</summary>
+        <div style="margin-top:10px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Status</th>
+                <th>Ação</th>
+                <th>Usuário</th>
+                <th>Descrição</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${d.eventos.map(ev => `
+                <tr>
+                  <td>${ev.data}</td>
+                  <td>${ev.status}</td>
+                  <td>${ev.acao}</td>
+                  <td>${ev.usuario}</td>
+                  <td>${escapeHtml(ev.descricao || "")}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    `;
+  }
+
+  function escapeHtml(str){
+    return String(str)
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;");
+  }
+</script>
+</body>
+</html>

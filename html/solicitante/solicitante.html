@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Chamados</title>
+	 <link rel="icon" type="logo1/png" href="../img/logo1.png">
+	<link rel="stylesheet" href="../css/inicio.css">
+
+</head>
+<body>
+    <header>
+        <img src="../img/logob.png" class="logo" alt="Logo">
+    </header>
+
+<div class="user-info">
+  <span id="userName"></span>
+  <button class="btn-sair" onclick="window.location.href='../index.html'">Sair</button>
+</div>
+
+
+
+    <div class="message-container">
+        <h2>Bem-vindo!</h2>
+		<button class="btn" onclick="window.location.href='solicitante/dashboardsolicitante.html'">Dashboard</button>
+        <button class="btn" onclick="window.location.href='solicitante/abrirchamadosolicitante.html'">Novo Chamado</button>
+        <button class="btn" onclick="window.location.href='solicitante/acompanhamentosolicitante.html'">Acompanhar Chamado</button>
+
+    </div>
+
+ <script>
+
+    const userName = document.getElementById("userName");
+
+    // Exibe nome do usuário no header
+    userName.textContent = localStorage.getItem("nomeUsuario") || "Usuário";
+
+   
+
+    function voltar() { window.history.back(); }
+    function logout() { localStorage.removeItem("nomeUsuario"); window.location.href = "login.html"; }
+
+
+</script>
+<footer class="footer">
+    © 2026 - Sistema de Chamados • Sellor
+</footer>
+
+</body>
+</html>
+
+

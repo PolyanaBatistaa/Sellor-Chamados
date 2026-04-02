@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editar Chamado</title>
+<link rel="icon" type="logo1/png" href="../../img/logo1.png">
+  <link rel="stylesheet" href="../../css/form.css">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" rel="stylesheet">
+
+
+</head>
+
+<body>
+<div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="logo-box">
+          <img src="../../img/logob.png" alt="Logo">
+          <div class="logo-text">
+            <h1>Portal Interno</h1>
+            <p>Central de navegação</p>
+          </div>
+        </div>
+<div class="user-box">
+          <small>Usuário logado</small>
+          <div class="user-name">
+            <i class="ri-user-3-line"></i>
+            <span id="userName"></span>
+          </div>
+        </div>
+
+        <div class="menu-group">
+          <div class="menu-title">Menu principal</div>
+
+           <button class="menu-btn" onclick="window.location.href='../solicitante.html'">
+            <i class="ri-line-chart-line"></i>
+            <span>Dashboard</span>
+          </button>
+
+          <button class="menu-btn" onclick="window.location.href='abrirchamadosolicitante.html'">
+            <i class="ri-add-circle-line"></i>
+            <span>Novo Chamado</span>
+          </button>
+
+          <button class="menu-btn active" onclick="window.location.href='acompanhamentosolicitante.html'">
+            <i class="ri-file-list-3-line"></i>
+            <span>Acompanhar Chamado</span>
+          </button>
+
+          <button class="menu-btn" onclick="window.location.href='manuais.html'">
+            <i class="ri-book-2-line"></i>
+            <span>Manuais</span>
+          </button>
+        </div>
+      </div>
+	   <div class="sidebar-bottom">
+        <button class="logout-btn" onclick="window.location.href='../../index.html'">
+          <i class="ri-logout-box-r-line"></i>
+          <span>Sair</span>
+        </button>
+      </div>
+    </aside>
+	 <main class="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <img src="../../img/logo1.png" alt="Logo">
+          <div class="topbar-text">
+            <h2>Editar Chamado</h2>
+            <p>Visualize o histórico e registre uma nova atualização do chamado.</p>
+          </div>
+        </div>
+
+        <a class="btn-topo" href="acompanhamentosolicitante.html">
+          <i class="ri-file-list-3-line"></i> Acompanhar Chamados
+        </a>
+      </div>
+	<div class="content-card">
+  <h2><i class="ri-pencil-line"></i> Editar Chamado</h2>
+
+  <form id="formEditar">
+
+    <div class="form-grid">
+
+      <div>
+        <label>ID do Chamado</label>
+        <input type="text" id="idChamado" disabled>
+      </div>
+
+      <div class="linha-unica">
+        <label>Cedente</label>
+        <input type="text" id="cedente" disabled>
+      </div>
+
+       <div>
+        <label>Prioridade</label>
+      <input type="text" id="prioridade" disabled>
+      </div>
+
+       <div>
+        <label>Causa</label>
+      <input type="text" id="causa" disabled>
+      </div>
+
+      <div>
+        <label>Sistema</label>
+        <input type="text" id="sistema" disabled>
+      </div>
+
+      <div class="linha-unica">
+        <label>Anexo</label>
+        <a id="linkAnexo" href="#" target="_blank"
+           style="display:block; padding:8px 0; font-weight:600; color:#0c442c;">
+        </a>
+      </div>
+
+      <div class="linha-unica">
+        <label>Descrição original</label>
+        <textarea id="descricaoOriginal" rows="3" disabled></textarea>
+      </div>
+
+      <div class="linha-unica">
+        <label>Atualizações do Chamado <span id="contadorAtualizacoes"></span></label>
+        <div id="timeline" class="timeline-box"></div>
+      </div>
+
+      <div class="linha-unica">
+        <label>Nova Atualização (máx. 5)</label>
+        <textarea id="novaDescricao" rows="3" placeholder="Digite sua atualização..." disabled></textarea>
+      </div>
+
+    </div>
+
+
+    <div class="btn-container" id="botoesSalvar" style="display:none;">
+      <button type="submit" class="btn"><i class="ri-save-3-line"></i> Salvar</button>
+	  <button type="button" class="btn" onclick="cancelarEdicao()">Cancelar</button>
+
+    </div>
+  <div class="btn-container" id="botoesAcoes">
+            <button type="button" class="btn" id="btnEditar">
+              <i class="ri-edit-line"></i> Editar
+            </button>
+            <a class="btn-secondary" href="acompanhamentosolicitante.html">Fechar</a>
+          </div>
+
+          <div class="btn-container" id="botoesSalvar" style="display:none;">
+            <button type="submit" class="btn">
+              <i class="ri-save-3-line"></i> Salvar
+            </button>
+            <button type="button" class="btn-secondary" onclick="cancelarEdicao()">Cancelar</button>
+          </div>
+  </form>
+
+  <p id="msg"></p>
+
+</div>
+  </main>
+</div>
+<!-- MODAL SUCESSO -->
+<div id="modalSucesso" style="
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.45);
+  align-items:center;
+  justify-content:center;
+  z-index:9999;
+">
+  <div style="
+    background:#fff;
+    padding:24px 28px;
+    border-radius:12px;
+    max-width:360px;
+    width:90%;
+    text-align:center;
+    box-shadow:0 10px 30px rgba(0,0,0,0.25);
+  ">
+    <h3 style="margin:0 0 12px; color:#0c442c;">Sucesso</h3>
+    <p style="margin-bottom:20px;">Atualização cadastrada com sucesso!</p>
+    <button class="btn" id="btnOkModal">OK</button>
+  </div>
+</div>
+<script>
+  const usuario = localStorage.getItem("nomeUsuario") || "Usuário";
+  document.getElementById("userName").textContent = usuario;
+
+  const idChamado = new URLSearchParams(window.location.search).get("id");
+
+  const URL_GET = "https://script.google.com/macros/s/AKfycbxi16F6zCzNY_PhGJsJAb6D-97bjUO8caNxwk2lWRperMBbUTdfcQMed0fXrvHmRLYP/exec?read=1";
+  const URL_POST ="https://script.google.com/macros/s/AKfycbxi16F6zCzNY_PhGJsJAb6D-97bjUO8caNxwk2lWRperMBbUTdfcQMed0fXrvHmRLYP/exec";
+
+  let chamado = null;
+
+  fetch(URL_GET)
+    .then(r => r.json())
+    .then(dados => {
+      chamado = dados.find(x => String(x.ID) === idChamado);
+      preencherCampos();
+      configurarVisibilidadeEdicao();
+    });
+
+  function preencherCampos() {
+    if (!chamado) return;
+
+    document.getElementById("idChamado").value = chamado.ID;
+    document.getElementById("cedente").value = chamado.Cedente;
+    document.getElementById("prioridade").value = chamado.Prioridade;
+    document.getElementById("causa").value = chamado.Causa;
+    document.getElementById("sistema").value = chamado.Sistema;
+    document.getElementById("descricaoOriginal").value = chamado["Descrição do problema"] || "";
+
+    const linkAnexo = document.getElementById("linkAnexo");
+    if (chamado.Anexo && chamado.Anexo.trim() !== "") {
+      linkAnexo.textContent = "Ver anexo";
+      linkAnexo.href = chamado.Anexo;
+      linkAnexo.style.color = "#0c442c";
+    } else {
+      linkAnexo.textContent = "Sem anexo";
+      linkAnexo.href = "#";
+      linkAnexo.style.color = "#888";
+      linkAnexo.style.pointerEvents = "none";
+    }
+
+    exibirTimeline();
+  }
+  
+  
+  
+  function exibirTimeline() {
+  const timelineDiv = document.getElementById("timeline");
+  const contadorSpan = document.getElementById("contadorAtualizacoes");
+
+  timelineDiv.innerHTML = "";
+
+  const mapa = {};
+
+  Object.keys(chamado).forEach(key => {
+    let matchSolicitante = key.match(/^Atualização (\d+)/);
+    let matchSuporte = key.match(/^Atualizaçãos (\d+)/);
+
+    if (matchSolicitante || matchSuporte) {
+      const numero = parseInt((matchSolicitante || matchSuporte)[1]);
+
+      if (!mapa[numero]) mapa[numero] = {};
+
+      if (matchSolicitante) {
+        mapa[numero].solicitante = chamado[key];
+      }
+
+      if (matchSuporte) {
+        mapa[numero].suporte = chamado[key];
+      }
+    }
+  });
+
+  const numeros = Object.keys(mapa).map(Number).sort((a, b) => a - b);
+  contadorSpan.innerHTML = `(${numeros.length} de 5 usadas)`;
+
+  if (numeros.length === 0) {
+    timelineDiv.innerHTML = "<i>Sem atualizações até o momento.</i>";
+    return;
+  }
+
+  numeros.forEach(numero => {
+    const bloco = mapa[numero];
+
+    // -------------------------
+    // SOLICITANTE
+    // -------------------------
+    if (bloco.solicitante && bloco.solicitante.trim() !== "") {
+
+      const texto = bloco.solicitante;
+      const data = texto.includes("(Atualizado em ")
+        ? texto.split("(Atualizado em ")[1].replace(")", "")
+        : "sem data";
+
+      const item = document.createElement("div");
+      item.className = "timeline-item";
+
+      let titulo;
+
+      if (numero === 1) {
+        titulo = "Assumido";
+      } else {
+        titulo = `Atualização Solicitante ${numero - 1}`;
+      }
+
+      item.innerHTML = `
+        <div>
+          <small>
+            <b>${titulo}</b>
+            — ${data}
+          </small>
+        </div>
+        <div style="margin-top:6px">${texto.replace(/\n/g, "<br>")}</div>
+      `;
+
+      timelineDiv.appendChild(item);
+    }
+
+    // -------------------------
+    // SUPORTE
+    // -------------------------
+    if (bloco.suporte && bloco.suporte.trim() !== "") {
+
+      const texto = bloco.suporte;
+      const data = texto.includes("(Atualizado em ")
+        ? texto.split("(Atualizado em ")[1].replace(")", "")
+        : "sem data";
+
+      const item = document.createElement("div");
+      item.className = "timeline-item";
+
+      item.innerHTML = `
+        <div>
+          <small>
+            <b>Atualização Suporte ${numero}</b>
+            — ${data}
+          </small>
+        </div>
+        <div style="margin-top:6px">${texto.replace(/\n/g, "<br>")}</div>
+      `;
+
+      timelineDiv.appendChild(item);
+    }
+
+  });
+}
+
+function configurarVisibilidadeEdicao() {
+  const btnEditar = document.getElementById("btnEditar");
+
+  // Regra: só solicitante E status correto
+  if (
+    usuario !== chamado.Solicitante ||
+    chamado.Status !== "Aguardando Solicitante"
+  ) {
+    btnEditar.style.display = "none";
+  }
+}
+
+
+
+  document.getElementById("btnEditar").addEventListener("click", () => {
+    const campos = document.querySelectorAll("input, select, textarea");
+
+    campos.forEach(c => {
+      if (c.id !== "idChamado" && c.id !== "cedente"  && c.id !== "prioridade"  && c.id !== "causa"  && c.id !== "sistema" && c.id !== "descricaoOriginal")
+        c.disabled = false;
+    });
+
+    document.getElementById("botoesAcoes").style.display = "none";
+    document.getElementById("botoesSalvar").style.display = "flex";
+  });
+
+  document.getElementById("formEditar").addEventListener("submit", e => {
+    e.preventDefault();
+
+    msg.innerHTML = "Salvando alterações...";
+
+    const fd = new FormData();
+fd.append("acao", "salvarAtualizacao"); // 👈 ESSENCIAL
+fd.append("id", chamado.ID);
+fd.append("prioridade", document.getElementById("prioridade").value);
+fd.append("causa", document.getElementById("causa").value);
+fd.append("sistema", document.getElementById("sistema").value);
+fd.append("usuario", localStorage.getItem("nomeUsuario") || "");
+fd.append("novaDescricao", document.getElementById("novaDescricao").value);
+
+
+    enviar(fd);
+  });
+function cancelarEdicao() {
+  // 🔒 Bloqueia todos os campos
+  const campos = document.querySelectorAll("input, select, textarea");
+  campos.forEach(c => c.disabled = true);
+
+  // 🔄 Restaura os valores originais
+  preencherCampos();
+
+  // 🔁 Botões
+  document.getElementById("botoesSalvar").style.display = "none";
+  document.getElementById("botoesAcoes").style.display = "flex";
+
+  // 🧹 Limpa mensagens
+  document.getElementById("msg").innerHTML = "";
+}
+
+  function enviar(formData) {
+    fetch(URL_POST, {
+      method: "POST",
+      body: formData
+    })
+    .then(r => r.json())
+  .then(data => {
+  if (data.success) {
+    document.getElementById("modalSucesso").style.display = "flex";
+
+    document.getElementById("btnOkModal").onclick = () => {
+      window.location.href = "acompanhamentosolicitante.html";
+    };
+  } else {
+    msg.innerHTML = "Erro ao salvar atualização: " + data.message;
+    msg.style.color = "red";
+  }
+})
+
+  }
+</script>
+
+
+</body>
+</html>

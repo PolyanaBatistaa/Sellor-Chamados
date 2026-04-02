@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastrar Procedimento</title>
+
+  <link rel="icon" type="image/png" href="../img/logo1.png">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: #F4F6F9;
+      color: #0E3B2E;
+    }
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 270px;
+      background: linear-gradient(180deg, #0E3B2E 0%, #145A3A 100%);
+      color: #fff;
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 4px 0 18px rgba(14, 59, 46, 0.15);
+    }
+
+    .sidebar-top {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .logo-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 6px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.14);
+    }
+
+    .logo-box img {
+      width: 46px;
+      height: 46px;
+      object-fit: contain;
+      padding: 5px;
+    }
+
+    .logo-text h1 {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .logo-text p {
+      font-size: 12px;
+      opacity: 0.8;
+    }
+
+    .user-box {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .user-box small {
+      display: block;
+      font-size: 12px;
+      opacity: 0.8;
+      margin-bottom: 6px;
+    }
+
+    .user-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .menu-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .menu-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.7;
+      padding: 0 8px 6px;
+    }
+
+    .menu-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #fff;
+      border-radius: 12px;
+      padding: 13px 14px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .menu-btn i {
+      font-size: 18px;
+      min-width: 18px;
+    }
+
+    .menu-btn:hover {
+      background: rgba(255,255,255,0.10);
+    }
+
+    .menu-btn.active {
+      background: #fff;
+      color: #0E3B2E;
+      font-weight: 700;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+    }
+
+    .sidebar-bottom {
+      padding-top: 18px;
+      border-top: 1px solid rgba(255,255,255,0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .logout-btn,
+    .btn-topo,
+    .btn,
+    .btn-secondary {
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-weight: 600;
+    }
+
+    .logout-btn {
+      width: 100%;
+      background: rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.86);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 500;
+      border: 1px solid rgba(255,255,255,0.10);
+    }
+
+    .logout-btn:hover {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+    }
+
+    .main {
+      flex: 1;
+      padding: 28px;
+      overflow-x: hidden;
+    }
+
+    .topbar {
+      background: #fff;
+      border-radius: 18px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(14, 59, 46, 0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .topbar-left img {
+      height: 42px;
+      object-fit: contain;
+    }
+
+    .topbar-text h2 {
+      font-size: 24px;
+      color: #0E3B2E;
+      margin-bottom: 4px;
+    }
+
+    .topbar-text p {
+      font-size: 14px;
+      color: #6B7280;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-topo {
+      background: #145A3A;
+      color: #fff;
+      padding: 11px 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      box-shadow: 0 8px 18px rgba(20, 90, 58, 0.18);
+    }
+
+    .btn-topo:hover {
+      background: #0b4b31;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: #EAF5F2;
+      color: #0E3B2E;
+      padding: 11px 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .btn-secondary:hover {
+      background: #d7ece7;
+    }
+
+    .content-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(14, 59, 46, 0.08);
+      max-width: 900px;
+    }
+
+    .content-card h3 {
+      font-size: 22px;
+      color: #0E3B2E;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .form-group,
+    .linha-unica {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #0E3B2E;
+      margin-bottom: 6px;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid #D1D5DB;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 14px;
+      outline: none;
+      background: #fff;
+      transition: 0.2s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #145A3A;
+      box-shadow: 0 0 0 3px rgba(20, 90, 58, 0.10);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    .btn-container {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    .btn {
+      background: #145A3A;
+      color: #fff;
+      padding: 11px 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn:hover {
+      background: #0b4b31;
+    }
+
+    #msg {
+      margin-top: 16px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    @media (max-width: 980px) {
+      .layout {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+      }
+
+      .main {
+        padding: 18px;
+      }
+
+      .menu-group {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar {
+        padding: 18px;
+      }
+
+      .topbar-left {
+        align-items: flex-start;
+      }
+
+      .topbar-text h2 {
+        font-size: 22px;
+      }
+
+      .content-card {
+        padding: 18px;
+      }
+
+      .btn-container,
+      .top-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="logo-box">
+          <img src="../../img/logob.png" alt="Logo">
+          <div class="logo-text">
+            <h1>Portal Interno</h1>
+            <p>Central de navegação</p>
+          </div>
+        </div>
+
+        <div class="user-box">
+          <small>Usuário logado</small>
+          <div class="user-name">
+            <i class="ri-user-3-line"></i>
+            <span id="userName"></span>
+          </div>
+        </div>
+
+        <div class="menu-group">
+          <div class="menu-title">Menu principal</div>
+<button class="menu-btn" onclick="window.location.href='../suporte.html'">
+          <i class="ri-line-chart-line"></i>
+          <span>Dashboard</span>
+        </button>
+
+        <button class="menu-btn" onclick="window.location.href='abrirchamadosuporte.html'">
+          <i class="ri-add-circle-line"></i>
+          <span>Novo Chamado</span>
+        </button>
+
+        <button class="menu-btn" onclick="window.location.href='pegarchamado.html'">
+          <i class="ri-file-list-3-line"></i>
+          <span>Acompanhar Chamado</span>
+        </button>
+
+        <button class="menu-btn active" onclick="window.location.href='acompanhamentoprocedimento.html'">
+          <i class="ri-settings-3-line"></i>
+          <span>Procedimentos</span>
+        </button>
+
+        <button class="menu-btn" onclick="window.location.href='produtos.html'">
+          <i class="ri-box-3-line"></i>
+          <span>Produtos</span>
+        </button>
+
+        <button class="menu-btn " onclick="window.location.href='manuais.html'">
+          <i class="ri-book-2-line"></i>
+          <span>Manuais</span>
+        </button>
+ <button class="menu-btn" onclick="window.location.href='usuarios.html'">
+            <i class="ri-book-2-line"></i>
+            <span>Usuários</span>
+          </button>
+      </div>
+    </div>
+
+    <div class="sidebar-bottom">
+
+      <button class="logout-btn" onclick="sairSistema()">
+        <i class="ri-logout-box-r-line"></i>
+        <span>Sair</span>
+      </button>
+    </div>
+  </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <img src="../../img/logob.png" alt="Logo">
+          <div class="topbar-text">
+            <h2>Cadastro de Procedimento</h2>
+            <p>Cadastre procedimentos para consulta futura da equipe.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="content-card">
+        <h3><i class="ri-settings-3-line"></i> Novo Procedimento</h3>
+
+        <form id="procedimentoForm">
+          <div class="form-group">
+            <label for="titulo">Título do Procedimento</label>
+            <input type="text" id="titulo" placeholder="Ex: Erro ao gerar borderô" required>
+          </div>
+
+          <div class="form-group">
+            <label for="descricao">Descrição do Problema</label>
+            <textarea id="descricao" placeholder="Descreva quando esse procedimento deve ser utilizado..." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="passos">Passo a Passo da Solução</label>
+            <textarea id="passos" placeholder="1. Verificar...
+2. Consultar tabela...
+3. Executar script..." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="nivel">Nível de Complexidade</label>
+            <select id="nivel" required>
+              <option value="">Selecione</option>
+              <option>Baixa</option>
+              <option>Média</option>
+              <option>Alta</option>
+            </select>
+          </div>
+
+          <div class="linha-unica">
+            <label for="anexo"><i class="ri-attachment-2"></i> Anexo</label>
+            <input type="file" id="anexo" name="anexo">
+          </div>
+
+          <div class="btn-container">
+            <button type="submit" class="btn">
+              <i class="ri-save-line"></i> Salvar Procedimento
+            </button>
+
+            <a class="btn-secondary" href="acompanhamentoprocedimento.html">
+              <i class="ri-file-list-2-line"></i> Procedimentos Salvos
+            </a>
+          </div>
+
+          <p id="msg"></p>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzdL1Mvyq902s0k4keWj9CGrHzSqoTlKaQy1uNUHXE6h5RjRRqeexjPHSyw0M-ib6LT/exec";
+
+    const form = document.getElementById("procedimentoForm");
+    const msg = document.getElementById("msg");
+
+    const nomeUsuario = localStorage.getItem("nomeUsuario") || "Usuário";
+    document.getElementById("userName").textContent = nomeUsuario;
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      msg.textContent = "Salvando...";
+      msg.style.color = "#0c442c";
+
+      const formData = new FormData();
+
+      formData.append("titulo", document.getElementById("titulo").value);
+      formData.append("descricao", document.getElementById("descricao").value);
+      formData.append("passos", document.getElementById("passos").value);
+      formData.append("nivel", document.getElementById("nivel").value);
+
+      const arquivo = document.getElementById("anexo").files[0];
+
+      if (arquivo) {
+        const reader = new FileReader();
+
+        reader.onload = async function() {
+          const base64 = reader.result.split(",")[1];
+
+          formData.append("anexo", base64);
+          formData.append("nomeArquivo", arquivo.name);
+          formData.append("tipoArquivo", arquivo.type);
+
+          enviar(formData);
+        };
+
+        reader.readAsDataURL(arquivo);
+      } else {
+        enviar(formData);
+      }
+    });
+
+    async function enviar(formData) {
+      try {
+        const res = await fetch(WEBAPP_URL, {
+          method: "POST",
+          body: formData
+        });
+
+        const data = await res.json();
+
+        if (data.ok) {
+          msg.textContent = data.message + " (ID: " + data.id + ")";
+          msg.style.color 

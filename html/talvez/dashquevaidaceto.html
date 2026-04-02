@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard - Log de Chamados</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root{
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --text:#111827;
+      --muted:#6b7280;
+      --border:#e5e7eb;
+      --primary:#2563eb;
+      --shadow:0 10px 30px rgba(17,24,39,.08);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      background:var(--bg);
+      color:var(--text);
+      padding:24px;
+    }
+    .wrap{max-width:1200px;margin:0 auto}
+    header{
+      display:flex; align-items:flex-end; justify-content:space-between; gap:16px;
+      margin-bottom:14px;
+    }
+    h1{margin:0;font-size:22px;letter-spacing:.2px}
+    .sub{margin:6px 0 0;color:var(--muted);font-size:13px}
+
+    .toolbar{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:12px;
+      box-shadow: var(--shadow);
+      margin-bottom:14px;
+    }
+    .input, .select{
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:10px 12px;
+      background:#fff;
+      min-width: 220px;
+      outline:none;
+    }
+    .btn{
+      border:1px solid var(--border);
+      background:var(--primary);
+      color:#fff;
+      padding:10px 14px;
+      border-radius:12px;
+      cursor:pointer;
+      font-weight:700;
+    }
+    .btn.ghost{background:#fff;color:var(--text)}
+    .btn:active{transform:translateY(1px)}
+    .pill{
+      border:1px solid var(--border);
+      background:#fff;
+      padding:10px 12px;
+      border-radius:999px;
+      color:var(--muted);
+      font-size:12px;
+      white-space:nowrap;
+    }
+
+    .grid-kpi{
+      display:grid;
+      grid-template-columns: repeat(4, minmax(180px, 1fr));
+      gap:12px;
+      margin-bottom:14px;
+    }
+    .kpi{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:14px;
+      box-shadow: var(--shadow);
+      min-height:86px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+    }
+    .kpi .label{font-size:12px;color:var(--muted);font-weight:700}
+    .kpi .value{font-size:22px;font-weight:900}
+    .kpi .hint{font-size:12px;color:var(--muted)}
+
+    .grid-charts{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:12px;
+      margin-bottom:14px;
+    }
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:14px;
+      box-shadow: var(--shadow);
+    }
+    .card h2{
+      margin:0 0 10px;
+      font-size:14px;
+      color:#111827;
+      letter-spacing:.2px;
+    }
+
+    .timeline{
+      display:grid;
+      gap:10px;
+    }
+    .event{
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px;
+      background:#fff;
+    }
+    .event .top{
+      display:flex; gap:10px; align-items:center; justify-content:space-between;
+      margin-bottom:8px;
+    }
+    .event .id{font-weight:900;font-size:13px}
+    .badge{
+      border:1px solid var(--border);
+      border-radius:999px;
+      padding:6px 10px;
+      font-size:12px;
+      white-space:nowrap;
+      background:#fff;
+    }
+    .meta{
+      display:flex; gap:10px; flex-wrap:wrap;
+      font-size:12px; color:var(--muted);
+    }
+    .desc{
+      margin:10px 0 0;
+      white-space:pre-wrap;
+      line-height:1.35;
+      color:#1f2937;
+      font-size:13px;
+    }
+
+    table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      overflow:hidden;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background:#fff;
+    }
+    thead th{
+      text-align:left;
+      font-size:12px;
+      color:var(--muted);
+      font-weight:800;
+      padding:10px;
+      border-bottom:1px solid var(--border);
+      background:#fbfbfd;
+      position:sticky; top:0;
+    }
+    tbody td{
+      padding:10px;
+      border-bottom:1px solid var(--border);
+      font-size:13px;
+      vertical-align:top;
+    }
+    tbody tr:hover{background:#fafafa}
+    .table-wrap{max-height:420px; overflow:auto; border-radius:14px}
+
+    .erro, .okbar{
+      border-radius:12px;
+      padding:12px;
+      border:1px solid var(--border);
+      margin:12px 0;
+      background:#fff;
+    }
+    .erro{border-color:#fecaca; background:#fff5f5; color:#991b1b}
+    .okbar{color:var(--muted)}
+    .muted{color:var(--muted)}
+    @media (max-width: 980px){
+      .grid-kpi{grid-template-columns: repeat(2, minmax(180px, 1fr));}
+      .grid-charts{grid-template-columns: 1fr;}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Dashboard — Log de Chamados</h1>
+        <div class="sub">KPIs + gráficos (Status/Ação/Usuário) + timeline + tabela completa</div>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <input id="q" class="input" placeholder="Buscar por ID, usuário, ação, status, descrição..." />
+      <select id="fStatus" class="select"><option value="">Todos os status</option></select>
+      <select id="fAcao" class="select"><option value="">Todas as ações</option></select>
+      <select id="fUsuario" class="select"><option value="">Todos os usuários</option></select>
+      <button class="btn" id="btnReload">Atualizar</button>
+      <button class="btn ghost" id="btnClear">Limpar</button>
+      <div class="pill" id="info">—</div>
+    </div>
+
+    <div id="msg"></div>
+
+    <!-- KPIs -->
+    <div class="grid-kpi">
+      <div class="kpi">
+        <div class="label">Total de logs</div>
+        <div class="value" id="kTotal">0</div>
+        <div class="hint" id="kTotalHint">—</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Status únicos</div>
+        <div class="value" id="kStatus">0</div>
+        <div class="hint">quantos tipos diferentes</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Usuários únicos</div>
+        <div class="value" id="kUsers">0</div>
+        <div class="hint">pessoas que registraram ações</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Ações únicas</div>
+        <div class="value" id="kAcoes">0</div>
+        <div class="hint">categorias de eventos</div>
+      </div>
+    </div>
+
+    <!-- Charts + Timeline -->
+    <div class="grid-charts">
+      <div class="card">
+        <h2>Logs por Status</h2>
+        <canvas id="chartStatus" height="110"></canvas>
+      </div>
+
+      <div class="card">
+        <h2>Timeline (últimos 10)</h2>
+        <div class="timeline" id="timeline"></div>
+      </div>
+
+      <div class="card">
+        <h2>Top 10 Usuários</h2>
+        <canvas id="chartUsers" height="140"></canvas>
+      </div>
+
+      <div class="card">
+        <h2>Top 10 Ações</h2>
+        <canvas id="chartAcoes" height="140"></canvas>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card">
+      <h2>Registros (tabela completa)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="min-width:140px">ID CHAMADO</th>
+              <th style="min-width:170px">DATA_ALTERACAO</th>
+              <th style="min-width:130px">STATUS</th>
+              <th style="min-width:140px">ACAO</th>
+              <th style="min-width:140px">USUARIO</th>
+              <th style="min-width:420px">DESCRICAO</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ✅ TROQUE AQUI PELA SUA /exec
+    const BASE_URL = "https://script.google.com/macros/s/AKfycbzhHF3nsMu9TZhmQkv_2CYQykMMNtRXHNGF5Xkw3mlsR-sNbHhZeV9Kn9oSRAmgnWWk/exec";
+
+    let RAW = [];
+    let statusChart, usersChart, acoesChart;
+
+    function jsonp(url) {
+      return new Promise((resolve, reject) => {
+        const cb = "cb_" + Math.random().toString(36).slice(2);
+        const s = document.createElement("script");
+        const sep = url.includes("?") ? "&" : "?";
+        s.src = `${url}${sep}callback=${cb}`;
+        s.onerror = () => { cleanup(); reject(new Error("Falha ao carregar o endpoint (URL / deploy / permissão).")); };
+
+        function cleanup(){ delete window[cb]; s.remove(); }
+        window[cb] = (data) => { cleanup(); resolve(data); };
+        document.body.appendChild(s);
+      });
+    }
+
+    function setMsg(html, isError=false){
+      const el = document.getElementById("msg");
+      if(!html){ el.innerHTML=""; return; }
+      el.innerHTML = `<div class="${isError ? "erro" : "okbar"}">${html}</div>`;
+    }
+
+    function escapeHTML(str){
+      return String(str || "")
+        .replaceAll("&","&amp;").replaceAll("<","&lt;")
+        .replaceAll(">","&gt;").replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    // tenta interpretar "dd/MM/yyyy HH:mm:ss" ou "dd/MM/yyyy HH:mm"
+    function parseBRDateTime(s){
+      const t = String(s || "").trim();
+      const m = t.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+      if(!m) return null;
+      const dd = +m[1], MM = +m[2]-1, yyyy = +m[3];
+      const hh = +(m[4]||0), mm = +(m[5]||0), ss = +(m[6]||0);
+      const d = new Date(yyyy, MM, dd, hh, mm, ss);
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    function countBy(arr, keyFn){
+      const map = new Map();
+      for (const it of arr){
+        const k = (keyFn(it) ?? "").toString().trim() || "(vazio)";
+        map.set(k, (map.get(k) || 0) + 1);
+      }
+      return map;
+    }
+
+    function topN(map, n=10){
+      return [...map.entries()].sort((a,b)=>b[1]-a[1]).slice(0,n);
+    }
+
+    function fillSelect(selId, values, labelAll){
+      const sel = document.getElementById(selId);
+      sel.innerHTML = `<option value="">${labelAll}</option>` + values.map(v =>
+        `<option value="${escapeHTML(v)}">${escapeHTML(v)}</option>`
+      ).join("");
+    }
+
+    function getFiltered(){
+      const q = document.getElementById("q").value.trim().toLowerCase();
+      const fStatus = document.getElementById("fStatus").value;
+      const fAcao = document.getElementById("fAcao").value;
+      const fUsuario = document.getElementById("fUsuario").value;
+
+      let data = [...RAW];
+      if (fStatus) data = data.filter(x => (x.status || "") === fStatus);
+      if (fAcao) data = data.filter(x => (x.acao || "") === fAcao);
+      if (fUsuario) data = data.filter(x => (x.usuario || "") === fUsuario);
+
+      if (q){
+        data = data.filter(x => {
+          const blob = [
+            x.idChamado, x.dataAlteracao, x.descricao, x.status, x.acao, x.usuario
+          ].join(" ").toLowerCase();
+          return blob.includes(q);
+        });
+      }
+      return data;
+    }
+
+    function updateKPIs(data){
+      document.getElementById("kTotal").textContent = data.length.toString();
+
+      const statuses = new Set(data.map(x => (x.status||"").trim()).filter(Boolean));
+      const users = new Set(data.map(x => (x.usuario||"").trim()).filter(Boolean));
+      const acoes = new Set(data.map(x => (x.acao||"").trim()).filter(Boolean));
+
+      document.getElementById("kStatus").textContent = statuses.size.toString();
+      document.getElementById("kUsers").textContent = users.size.toString();
+      document.getElementById("kAcoes").textContent = acoes.size.toString();
+
+      // hint: última data (se conseguir)
+      let last = null;
+      for (const x of data){
+        const d = parseBRDateTime(x.dataAlteracao);
+        if (d && (!last || d > last)) last = d;
+      }
+      document.getElementById("kTotalHint").textContent = last
+        ? `Última alteração: ${last.toLocaleString("pt-BR")}`
+        : "Última alteração: —";
+    }
+
+    function renderTimeline(data){
+      const el = document.getElementById("timeline");
+      const last10 = data.slice(0, 10); // RAW já vem invertido no script que você usou antes; se não vier, ok.
+      if (!last10.length){
+        el.innerHTML = `<div class="event"><div class="muted">Sem dados.</div></div>`;
+        return;
+      }
+      el.innerHTML = last10.map(x => `
+        <div class="event">
+          <div class="top">
+            <div class="id">#${escapeHTML(x.idChamado)}</div>
+            <div class="badge">${escapeHTML(x.status)}</div>
+          </div>
+          <div class="meta">
+            <span>🕒 ${escapeHTML(x.dataAlteracao)}</span>
+            <span>⚙️ ${escapeHTML(x.acao)}</span>
+            <span>👤 ${escapeHTML(x.usuario)}</span>
+          </div>
+          <div class="desc">${escapeHTML(x.descricao)}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderTable(data){
+      const tbody = document.getElementById("tbody");
+      if(!data.length){
+        tbody.innerHTML = `<tr><td colspan="6" class="muted" style="padding:14px">Nenhum registro encontrado.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = data.map(x => `
+        <tr>
+          <td><b>#${escapeHTML(x.idChamado)}</b></td>
+          <td>${escapeHTML(x.dataAlteracao)}</td>
+          <td>${escapeHTML(x.status)}</td>
+          <td>${escapeHTML(x.acao)}</td>
+          <td>${escapeHTML(x.usuario)}</td>
+          <td style="white-space:pre-wrap">${escapeHTML(x.descricao)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function destroyChart(ch){ try{ ch && ch.destroy(); }catch(e){} }
+
+    function renderCharts(data){
+      // Status
+      const mStatus = countBy(data, x => x.status);
+      const statusPairs = [...mStatus.entries()].sort((a,b)=>b[1]-a[1]);
+
+      // Top users / ações
+      const usersPairs = topN(countBy(data, x => x.usuario), 10);
+      const acoesPairs = topN(countBy(data, x => x.acao), 10);
+
+      destroyChart(statusChart);
+      destroyChart(usersChart);
+      destroyChart(acoesChart);
+
+      statusChart = new Chart(document.getElementById("chartStatus"), {
+        type: "bar",
+        data: {
+          labels: statusPairs.map(x=>x[0]),
+          datasets: [{ label: "Quantidade", data: statusPairs.map(x=>x[1]) }]
+        },
+        options: {
+          responsive:true,
+          plugins:{ legend:{ display:false } },
+          scales:{ y:{ beginAtZero:true } }
+        }
+      });
+
+      usersChart = new Chart(document.getElementById("chartUsers"), {
+        type: "bar",
+        data: {
+          labels: usersPairs.map(x=>x[0]),
+          datasets: [{ label: "Quantidade", data: usersPairs.map(x=>x[1]) }]
+        },
+        options: {
+          responsive:true,
+          indexAxis: "y",
+          plugins:{ legend:{ display:false } },
+          scales:{ x:{ beginAtZero:true } }
+        }
+      });
+
+      acoesChart = new Chart(document.getElementById("chartAcoes"), {
+        type: "bar",
+        data: {
+          labels: acoesPairs.map(x=>x[0]),
+          datasets: [{ label: "Quantidade", data: acoesPairs.map(x=>x[1]) }]
+        },
+        options: {
+          responsive:true,
+          indexAxis: "y",
+          plugins:{ legend:{ display:false } },
+          scales:{ x:{ beginAtZero:true } }
+        }
+      });
+    }
+
+    function renderAll(){
+      const data = getFiltered();
+      document.getElementById("info").textContent =
+        `${data.length} exibidos • ${RAW.length} total`;
+
+      updateKPIs(data);
+      renderCharts(data);
+      renderTimeline(data);
+      renderTable(data);
+    }
+
+    function hydrateFilters(){
+      const statuses = Array.from(new Set(RAW.map(x => x.status).filter(Boolean))).sort();
+      const acoes = Array.from(new Set(RAW.map(x => x.acao).filter(Boolean))).sort();
+      const users = Array.from(new Set(RAW.map(x => x.usuario).filter(Boolean))).sort();
+
+      fillSelect("fStatus", statuses, "Todos os status");
+      fillSelect("fAcao", acoes, "Todas as ações");
+      fillSelect("fUsuario", users, "Todos os usuários");
+    }
+
+    async function load(){
+      try{
+        setMsg("Carregando dados do Log...", false);
+
+        const res = await jsonp(`${BASE_URL}?acao=listar`);
+
+        if (!res || res.ok !== true) {
+          const err = res?.error ? escapeHTML(res.error) : "Resposta inválida do servidor.";
+          const more = res?.missing ? `<br><b>Faltando:</b> ${escapeHTML(res.missing.join(", "))}` : "";
+          const head = res?.headersEncontrados ? `<br><b>Encontrados:</b> ${escapeHTML(res.headersEncontrados.join(" | "))}` : "";
+          setMsg(err + more + head, true);
+          return;
+        }
+
+        RAW = Array.isArray(res.data) ? res.data : [];
+        // Garantir ordem: mais recente primeiro, se a data for parseável:
+        RAW.sort((a,b) => {
+          const da = parseBRDateTime(a.dataAlteracao)?.getTime() || 0;
+          const db = parseBRDateTime(b.dataAlteracao)?.getTime() || 0;
+          return db - da;
+        });
+
+        hydrateFilters();
+        renderAll();
+        setMsg("", false);
+
+      } catch(e){
+        setMsg(escapeHTML(e.message), true);
+      }
+    }
+
+    document.getElementById("btnReload").addEventListener("click", load);
+    document.getElementById("btnClear").addEventListener("click", () => {
+      document.getElementById("q").value = "";
+      document.getElementById("fStatus").value = "";
+      document.getElementById("fAcao").value = "";
+      document.getElementById("fUsuario").value = "";
+      renderAll();
+    });
+
+    ["q","fStatus","fAcao","fUsuario"].forEach(id => {
+      document.getElementById(id).addEventListener(id==="q" ? "input" : "change", renderAll);
+    });
+
+    load();
+  </script>
+</body>
+</html>

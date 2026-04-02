@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard</title>
+  <link rel="icon" type="image/png" href="../img/logo1.png">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" rel="stylesheet">
+  <link rel="stylesheet" href="../css/dashboardsolicitante.css">
+ 
+</head>
+
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="logo-box">
+          <img src="../img/logob.png" alt="Sellor">
+          <div class="logo-text">
+            <h1>Portal Interno</h1>
+            <p>Central de navegação</p>
+          </div>
+        </div>
+
+        <div class="user-box">
+          <small>Usuário logado</small>
+          <div class="user-name">
+            <i class="ri-user-3-line"></i>
+            <span id="userName"></span>
+          </div>
+        </div>
+
+        <div class="menu-group">
+          <div class="menu-title">Menu principal</div>
+
+          <button class="menu-btn active" onclick="window.location.href='solicitante.html'">
+            <i class="ri-line-chart-line"></i>
+            <span>Dashboard</span>
+          </button>
+
+       <button class="menu-btn " onclick="window.location.href='solicitante/abrirchamadosolicitante.html'">
+            <i class="ri-add-circle-line"></i>
+            <span>Novo Chamado</span>
+          </button>
+
+          <button class="menu-btn" onclick="window.location.href='solicitante/acompanhamentosolicitante.html'">
+            <i class="ri-file-list-3-line"></i>
+            <span>Acompanhar Chamado</span>
+          </button>
+
+ 
+          <button class="menu-btn" onclick="window.location.href='solicitante/manuais.html'">
+            <i class="ri-book-2-line"></i>
+            <span>Manuais</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-bottom">
+        <button class="logout-btn" onclick="sairSistema()">
+          <i class="ri-logout-box-r-line"></i>
+          <span>Sair</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <img src="../img/logo1.png" alt="Sellor">
+          <div class="topbar-text">
+            <h2>Dashboard</h2>
+            <p>Acompanhe métricas, SLA, gráficos e detalhamento dos chamados.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="filters">
+          <div class="filters-top">
+            <div style="text-align:left;">
+              <div style="font-weight:900; font-size:14px; color:#0f172a;">Filtros</div>
+              <div style="font-size:12px; color:var(--muted); margin-top:2px;">
+                Use os filtros abaixo e clique em atualizar quando precisar.
+              </div>
+            </div>
+
+            <div class="filters-actions">
+              <button class="btn btn-limpar" onclick="limparFiltros()">
+                <i class="ri-eraser-line"></i> Limpar
+              </button>
+              <button class="btn btn-atualizar" onclick="carregarChamados()">
+                <i class="ri-refresh-line"></i> Atualizar
+              </button>
+            </div>
+          </div>
+
+          <div class="filters-grid">
+            <div class="field">
+              <label>Tipo</label>
+              <select id="fTipo">
+                <option value="">Todos</option>
+                <option value="Interno">Interno</option>
+                <option value="Externo">Externo</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Status</label>
+              <select id="fStatus">
+                <option value="">Todos</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Prioridade</label>
+              <select id="fPrioridade">
+                <option value="">Todas</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Cedente</label>
+              <select id="fCedente">
+                <option value="">Todos</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Busca (ID, Chamado, Solicitante, Descrição)</label>
+              <input id="fBusca" placeholder="Digite para filtrar..." />
+            </div>
+          </div>
+
+          <div class="small-note">
+            Filtros aplicam em <b>métricas, gráficos e tabela</b>. Atualiza automático a cada 60s.
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="card"><div class="metric-title">Total Chamados (filtrado)</div><div class="metric-value" id="mTotal">0</div></div>
+          <div class="card"><div class="metric-title">% Dentro SLA</div><div class="metric-value" id="mSLA">0%</div></div>
+          <div class="card"><div class="metric-title">Em Risco</div><div class="metric-value" id="mRisco">0</div></div>
+          <div class="card"><div class="metric-title">Estourados</div><div class="metric-value" id="mEstourado">0</div></div>
+          <div class="card"><div class="metric-title">Tempo Médio Atendimento</div><div class="metric-value" id="mTMA">0 min</div></div>
+        </div>
+
+        <div class="charts">
+          <div class="chart-card">
+            <div class="chart-title">SLA</div>
+            <canvas id="graficoSLA"></canvas>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-title">Por Prioridade</div>
+            <canvas id="graficoPrioridade"></canvas>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-title">Por Status</div>
+            <canvas id="graficoStatus"></canvas>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-title">Top Cedentes</div>
+            <canvas id="graficoCedente"></canvas>
+          </div>
+
+          <div class="chart-card chart-wide">
+            <div class="chart-title">Solicitações por Dia</div>
+            <canvas id="graficoPorDia"></canvas>
+          </div>
+        </div>
+
+        <div class="table-section">
+          <h2 style="margin:0 0 10px 2px;font-size:16px;font-weight:950;">📋 Detalhamento dos Chamados</h2>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tipo</th>
+                  <th>ID</th>
+                  <th>Chamado</th>
+                  <th>Prioridade</th>
+                  <th>Status</th>
+                  <th>Cedente</th>
+                  <th>Solicitante</th>
+                  <th>Data Cadastro</th>
+                  <th>Tempo</th>
+                  <th>SLA</th>
+                  <th>Restante</th>
+                </tr>
+              </thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
+          <div class="muted" id="mInfo" style="margin-top:10px;"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+<script>
+  const BASE_URL = "https://script.google.com/macros/s/AKfycbye9zKIN8ESscQHu6BYjusGEOWZFobOK0Ul79soclSttGfnQNjIFVONLqFUUVFVHQyG/exec";
+
+  let chamadosBrutos = [];
+  let charts = {};
+
+  let usuario = (localStorage.getItem("nomeUsuario") || "").trim();
+  if (!usuario) {
+    window.location.href = "../index.html";
+  } else {
+    document.getElementById("userName").textContent = usuario;
+  }
+
+  function sairSistema(){
+    localStorage.clear();
+    window.location.href = "../index.html";
+  }
+
+  function getSLAMinutos(p){
+    p = (p || "").toLowerCase();
+    if (p.includes("baixa")) return 60;
+    if (p.includes("media") || p.includes("média")) return 40;
+    if (p.includes("alta")) return 30;
+    if (p.includes("critica") || p.includes("crítica")) return 20;
+    return 60;
+  }
+
+  function parseDataPossivel_(valor){
+    if(!valor) return null;
+    if(valor instanceof Date) return valor;
+
+    const t0 = new Date(valor);
+    if(!isNaN(t0.getTime())) return t0;
+
+    const s = String(valor).trim();
+    const m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+    if(m){
+      const dd = Number(m[1]);
+      const mm = Number(m[2]) - 1;
+      const yyyy = Number(m[3]);
+      const hh = Number(m[4] || 0);
+      const mi = Number(m[5] || 0);
+      const ss = Number(m[6] || 0);
+      const d = new Date(yyyy, mm, dd, hh, mi, ss);
+      if(!isNaN(d.getTime())) return d;
+    }
+    return null;
+  }
+
+  function minutosEntreDatas(inicio, fim = new Date()){
+    const d1 = parseDataPossivel_(inicio);
+    const d2 = parseDataPossivel_(fim);
+    if(!d1 || !d2) return null;
+
+    const diff = Math.floor((d2 - d1) / 60000);
+    return diff < 0 ? 0 : diff;
+  }
+
+  function diaKey_(dateObj){
+    const yyyy = dateObj.getFullYear();
+    const mm = String(dateObj.getMonth() + 1).padStart(2, "0");
+    const dd = String(dateObj.getDate()).padStart(2, "0");
+    return `${yyyy}-${mm}-${dd}`;
+  }
+
+  function diaLabelBR_(key){
+    const [y,m,d] = key.split("-");
+    return `${d}/${m}`;
+  }
+
+  function normalizarStatus(status){
+    return String(status || "").trim().toLowerCase();
+  }
+
+  function statusPausado(status){
+    const s = normalizarStatus(status);
+    return s.includes("aguardando solicitante") || s.includes("aguardando terceiros");
+  }
+
+  function statusFinalizado(status){
+    const s = normalizarStatus(status);
+    return s.includes("finalizado");
+  }
+
+  function statusContaSLA(status){
+    const s = normalizarStatus(status);
+    if (!s) return true;
+    if (statusFinalizado(s)) return false;
+    if (statusPausado(s)) return false;
+    return true;
+  }
+
+  function obterDataInicioSLA(chamado){
+    return chamado["Data Assumido"]
+        || chamado.DataAssumido
+        || chamado["Data de Cadastro"]
+        || chamado.DataCadastro
+        || chamado["Data Cadastro"]
+        || null;
+  }
+
+  function calcularSLAChamado(c){
+    const prioridade = c.Prioridade || "Baixa";
+    const status = c.Status || "Em Aberto";
+
+    const sla = getSLAMinutos(prioridade);
+    const dataInicio = obterDataInicioSLA(c);
+    const dtInicio = parseDataPossivel_(dataInicio);
+
+    if (!dtInicio) {
+      return {
+        valido: false,
+        statusSLA: "Sem data",
+        tempo: null,
+        sla,
+        restante: null,
+        classe: "bad",
+        contabiliza: false
+      };
+    }
+
+    const contabiliza = statusContaSLA(status);
+    const tempo = contabiliza ? minutosEntreDatas(dtInicio, new Date()) : 0;
+    const restante = contabiliza ? Math.max(0, sla - tempo) : sla;
+
+    if (statusFinalizado(status)) {
+      return {
+        valido: true,
+        statusSLA: "Finalizado",
+        tempo: 0,
+        sla,
+        restante: 0,
+        classe: "ok",
+        contabiliza: false
+      };
+    }
+
+    if (statusPausado(status)) {
+      return {
+        valido: true,
+        statusSLA: "Pausado",
+        tempo: 0,
+        sla,
+        restante: sla,
+        classe: "warn",
+        contabiliza: false
+      };
+    }
+
+    if (tempo > sla) {
+      return {
+        valido: true,
+        statusSLA: "Estourado",
+        tempo,
+        sla,
+        restante: 0,
+        classe: "bad",
+        contabiliza: true
+      };
+    }
+
+    if (tempo >= sla * 0.8) {
+      return {
+        valido: true,
+        statusSLA: "Em Risco",
+        tempo,
+        sla,
+        restante,
+        classe: "warn",
+        contabiliza: true
+      };
+    }
+
+    return {
+      valido: true,
+      statusSLA: "Dentro",
+      tempo,
+      sla,
+      restante,
+      classe: "ok",
+      contabiliza: true
+    };
+  }
+
+  async function carregarChamados(){
+    try{
+      const resp = await fetch(BASE_URL + "?acao=listar");
+      const data = await resp.json();
+
+      chamadosBrutos = data.data || data || [];
+      chamadosBrutos = (Array.isArray(chamadosBrutos) ? chamadosBrutos : []).map(c => ({
+        ...c,
+        Tipo: c.Tipo || c.tipo || c.Aba || c.aba || ""
+      }));
+
+      preencherCombos();
+      atualizarTooltipCedente();
+      aplicarFiltrosEAtualizar();
+    }catch(err){
+      console.error(err);
+      document.getElementById("mInfo").innerText = "Falha ao carregar dados do endpoint. Verifique URL / deploy / permissões.";
+    }
+  }
+
+  function uniqSorted(arr){
+    return [...new Set(arr
+      .filter(v => v !== null && v !== undefined && String(v).trim() !== "")
+      .map(v => String(v).trim())
+    )].sort((a,b)=>a.localeCompare(b,'pt-BR',{sensitivity:'base'}));
+  }
+
+  function setOptions(selectId, values){
+    const el = document.getElementById(selectId);
+    const curr = el.value;
+    const firstLabel = selectId === "fPrioridade" ? "Todas" : "Todos";
+
+    el.innerHTML = `<option value="">${firstLabel}</option>`;
+    values.forEach(v=>{
+      const opt = document.createElement("option");
+      opt.value = v;
+      opt.textContent = v;
+      opt.title = v;
+      el.appendChild(opt);
+    });
+
+    if([...el.options].some(o => o.value === curr)) el.value = curr;
+  }
+
+  function preencherCombos(){
+    setOptions("fStatus", uniqSorted(chamadosBrutos.map(c => c.Status)));
+    setOptions("fPrioridade", uniqSorted(chamadosBrutos.map(c => c.Prioridade)));
+    setOptions("fCedente", uniqSorted(chamadosBrutos.map(c => c.Cedente)));
+  }
+
+  function atualizarTooltipCedente(){
+    const select = document.getElementById("fCedente");
+    if (!select) return;
+    select.title = select.options[select.selectedIndex]?.text || "";
+  }
+
+  function limparFiltros(){
+    document.getElementById("fTipo").value = "";
+    document.getElementById("fStatus").value = "";
+    document.getElementById("fPrioridade").value = "";
+    document.getElementById("fCedente").value = "";
+    document.getElementById("fBusca").value = "";
+    atualizarTooltipCedente();
+    aplicarFiltrosEAtualizar();
+  }
+
+  function matchesText(hay, needle){
+    hay = (hay || "").toString().toLowerCase();
+    needle = (needle || "").toString().toLowerCase().trim();
+    if(!needle) return true;
+    return hay.includes(needle);
+  }
+
+  function aplicarFiltrosEAtualizar(){
+    const fTipo = document.getElementById("fTipo").value;
+    const fStatus = document.getElementById("fStatus").value;
+    const fPri = document.getElementById("fPrioridade").value;
+    const fCed = document.getElementById("fCedente").value;
+    const fBusca = document.getElementById("fBusca").value;
+
+    const filtrados = chamadosBrutos.filter(c=>{
+      const tipo = (c.Tipo || "").toString().trim();
+      const status = (c.Status || "").toString().trim();
+      const pri = (c.Prioridade || "").toString().trim();
+      const ced = (c.Cedente || "").toString().trim();
+
+      const dataBase = obterDataInicioSLA(c);
+      const dt = parseDataPossivel_(dataBase);
+      if(!dt) return false;
+
+      if(fTipo && tipo.toLowerCase() !== fTipo.toLowerCase()) return false;
+      if(fStatus && status !== fStatus) return false;
+      if(fPri && pri !== fPri) return false;
+      if(fCed && ced !== fCed) return false;
+
+      if(fBusca && fBusca.trim()){
+        const blob = [
+          c.ID,
+          c.Chamado,
+          c.Solicitante,
+          c["Descrição do problema"],
+          c.Descricao,
+          c.Descrição
+        ].map(v => (v || "").toString()).join(" | ");
+
+        if(!matchesText(blob, fBusca)) return false;
+      }
+
+      return true;
+    });
+
+    render(filtrados);
+  }
+
+  function formatarLabelCedente(nomeCompleto){
+    const nome = String(nomeCompleto || "").trim();
+    if(!nome) return "...";
+
+    const primeiroNome = nome.split(/\s+/)[0] || nome;
+
+    if (primeiroNome.length <= 12) {
+      return primeiroNome + "...";
+    }
+
+    return primeiroNome.substring(0, 12) + "...";
+  }
+
+  function render(chamados){
+    let dentro = 0;
+    let risco = 0;
+    let estourado = 0;
+
+    let prioridades = {};
+    let statusCount = {};
+    let cedenteCount = {};
+    let soma = 0;
+    let totalTempo = 0;
+    let porDia = {};
+
+    const tbody = document.getElementById("tbody");
+    tbody.innerHTML = "";
+
+    chamados.forEach(c=>{
+      const prioridade = c.Prioridade || "Baixa";
+      const status = c.Status || "Em Aberto";
+      const cedente = c.Cedente || "Não informado";
+      const solicitante = c.Solicitante || "-";
+      const tipo = (c.Tipo || "").toString().trim() || "-";
+
+      const dataCadRaw = c["Data de Cadastro"] || c.DataCadastro || c["Data Cadastro"] || "";
+      const dataInicioSLA = obterDataInicioSLA(c);
+
+      const dtCadastro = parseDataPossivel_(dataCadRaw);
+      if(!dtCadastro) return;
+
+      const key = diaKey_(dtCadastro);
+      porDia[key] = (porDia[key] || 0) + 1;
+
+      prioridades[prioridade] = (prioridades[prioridade] || 0) + 1;
+      statusCount[status] = (statusCount[status] || 0) + 1;
+      cedenteCount[cedente] = (cedenteCount[cedente] || 0) + 1;
+
+      const calc = calcularSLAChamado(c);
+
+      if (calc.contabiliza) {
+        soma += calc.tempo;
+        totalTempo++;
+
+        if (calc.statusSLA === "Dentro") dentro++;
+        if (calc.statusSLA === "Em Risco") {
+          dentro++;
+          risco++;
+        }
+        if (calc.statusSLA === "Estourado") estourado++;
+      }
+
+      const id = c.ID ?? c["ID"] ?? "";
+
+      tbody.innerHTML += `
+      <tr>
+        <td>${tipo}</td>
+        <td>${id}</td>
+        <td>${(c.Chamado || "")}</td>
+        <td><span class="tag pri">${prioridade}</span></td>
+        <td>${status}</td>
+        <td>${cedente}</td>
+        <td>${solicitante}</td>
+        <td>${dataCadRaw || ""}</td>
+        <td>${calc.tempo !== null ? calc.tempo + " min" : "-"}</td>
+        <td>${calc.sla} min</td>
+        <td>
+          ${calc.restante !== null ? calc.restante + " min" : "-"}<br>
+          <span class="tag ${calc.classe}">${calc.statusSLA}</span><br>
+          <small style="color:#64748b;">Base: ${dataInicioSLA || "-"}</small>
+        </td>
+      </tr>`;
+    });
+
+    const topCedentes = Object.entries(cedenteCount)
+      .sort((a,b)=>b[1]-a[1])
+      .slice(0,5);
+
+    const labelsCedenteCurtos = topCedentes.map(c => formatarLabelCedente(c[0]));
+    const labelsCedenteOriginais = topCedentes.map(c => c[0]);
+
+    atualizar("graficoSLA", "doughnut", ["Dentro", "Em Risco", "Estourado"], [dentro, risco, estourado]);
+    atualizar("graficoPrioridade", "bar", Object.keys(prioridades), Object.values(prioridades));
+    atualizar("graficoStatus", "bar", Object.keys(statusCount), Object.values(statusCount));
+    atualizar(
+      "graficoCedente",
+      "bar",
+      labelsCedenteCurtos,
+      topCedentes.map(c=>c[1]),
+      labelsCedenteOriginais
+    );
+
+    const diasOrdenados = Object.keys(porDia).sort((a,b)=>a.localeCompare(b));
+    atualizar("graficoPorDia", "line", diasOrdenados.map(diaLabelBR_), diasOrdenados.map(k=>porDia[k]));
+
+    const totalSLAConsiderado = dentro + estourado;
+
+    document.getElementById("mTotal").innerText = chamados.length;
+    document.getElementById("mSLA").innerText = totalSLAConsiderado
+      ? Math.round((dentro / totalSLAConsiderado) * 100) + "%"
+      : "0%";
+    document.getElementById("mRisco").innerText = risco;
+    document.getElementById("mEstourado").innerText = estourado;
+    document.getElementById("mTMA").innerText = totalTempo ? Math.round(soma / totalTempo) + " min" : "0 min";
+    document.getElementById("mInfo").innerText =
+      `Exibindo ${chamados.length} chamados (após filtros). SLA considera apenas chamados ativos em atendimento.`;
+  }
+
+  function getPaletaPorGrafico(id){
+    const paletas = {
+      graficoSLA: ["#16a34a","#f59e0b","#dc2626"],
+      graficoPrioridade: ["#2563eb","#8b5cf6","#f59e0b","#ef4444","#14b8a6","#0ea5e9"],
+      graficoStatus: ["#0ea5e9","#22c55e","#f59e0b","#ef4444","#8b5cf6","#64748b","#14b8a6","#f97316"],
+      graficoCedente: ["#7c3aed","#2563eb","#0ea5e9","#14b8a6","#22c55e","#f59e0b","#f97316","#ef4444"],
+      graficoPorDia: ["#2563eb"]
+    };
+    return paletas[id] || ["#2563eb","#16a34a","#f59e0b","#dc2626","#8b5cf6","#0ea5e9","#14b8a6","#f97316"];
+  }
+
+  function atualizar(id, tipo, labels, data, labelsOriginais = []){
+    if(charts[id]) charts[id].destroy();
+
+    const paleta = getPaletaPorGrafico(id);
+    const cores = labels.map((_,i)=>paleta[i % paleta.length]);
+
+    const isBar = tipo === "bar";
+    const isDonut = tipo === "doughnut";
+    const isLine = tipo === "line";
+
+    charts[id] = new Chart(document.getElementById(id),{
+      type: tipo,
+      data:{
+        labels,
+        datasets:[{
+          label:"Chamados",
+          data,
+          backgroundColor: isLine ? "rgba(37, 99, 235, 0.12)" : cores,
+          borderColor: isLine ? paleta[0] : (isDonut ? "#ffffff" : "transparent"),
+          borderWidth: isLine ? 3 : (isDonut ? 2 : 0),
+          categoryPercentage: isBar ? 0.75 : undefined,
+          barPercentage: isBar ? 0.85 : undefined,
+          tension: isLine ? 0.35 : undefined,
+          fill: isLine ? true : undefined,
+          pointRadius: isLine ? 4 : undefined,
+          pointHoverRadius: isLine ? 6 : undefined,
+          pointBackgroundColor: isLine ? paleta[0] : undefined,
+          borderRadius: isBar ? 8 : 0,
+          hoverOffset: isDonut ? 10 : 0
+        }]
+      },
+      options:{
+        responsive:true,
+        maintainAspectRatio:false,
+        plugins:{
+          legend:{
+            display: !isLine,
+            position:"bottom",
+            labels:{ padding: 14, boxWidth: 12, boxHeight: 12 }
+          },
+          tooltip:{
+            backgroundColor:"#0f172a",
+            titleColor:"#fff",
+            bodyColor:"#fff",
+            padding:10,
+            cornerRadius:10,
+            callbacks: {
+              title: function(context) {
+                const index = context[0].dataIndex;
+                return labelsOriginais[index] || context[0].label;
+              }
+            }
+          }
+        },
+        scales: (isBar || isLine) ? {
+          x:{
+            grid:{ display:false },
+            ticks:{
+              autoSkip: false,
+              maxRotation: id === "graficoCedente" ? 0 : (labels.length > 8 ? 45 : 0),
+              minRotation: id === "graficoCedente" ? 0 : (labels.length > 8 ? 45 : 0)
+            }
+          },
+          y:{ beginAtZero:true, ticks:{ precision:0 } }
+        } : {}
+      }
+    });
+  }
+
+  ["fTipo","fStatus","fPrioridade","fCedente"].forEach(id=>{
+    document.getElementById(id).addEventListener("change", aplicarFiltrosEAtualizar);
+  });
+
+  document.getElementById("fCedente").addEventListener("change", function () {
+    this.title = this.options[this.selectedIndex].text;
+    aplicarFiltrosEAtualizar();
+  });
+
+  document.getElementById("fBusca").addEventListener("input", ()=>{
+    clearTimeout(window.__tBusca);
+    window.__tBusca = setTimeout(aplicarFiltrosEAtualizar, 250);
+  });
+
+  carregarChamados();
+  setInterval(carregarChamados, 60000);
+</script>
+</body>
+</html>

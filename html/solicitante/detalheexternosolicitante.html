@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editar Chamado</title>
+  <link rel="icon" type="image/png" href="../../img/logo1.png">
+  <link rel="stylesheet" href="../../css/form.css">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" rel="stylesheet">
+
+  <style>
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      align-items: end;
+    }
+
+    .linha-unica {
+      grid-column: 1 / -1;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #aaa;
+      resize: vertical;
+    }
+
+    input[disabled], select[disabled], textarea[disabled] {
+      background: #e9e9e9 !important;
+      cursor: not-allowed;
+    }
+
+    .timeline-box {
+      background: #f8f9fa;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      padding: 14px;
+      min-height: 100px;
+    }
+
+    .timeline-item {
+      background: #fff;
+      border-left: 4px solid #0c442c;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .timeline-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .Anexos-timeline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #0c442c;
+      font-weight: 600;
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: #eef8f4;
+      transition: 0.2s;
+    }
+
+    .Anexos-timeline:hover {
+      background: #dff1ea;
+      transform: translateY(-1px);
+    }
+
+    .btn-container {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 480px;
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.18);
+    }
+
+    .modal h3 {
+      margin-bottom: 10px;
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    #msg {
+      margin-top: 16px;
+      font-weight: 600;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 20px;
+      color: #666;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="logo-box">
+          <img src="../../img/logob.png" alt="Logo">
+          <div class="logo-text">
+            <h1>Portal Interno</h1>
+            <p>Central de navegação</p>
+          </div>
+        </div>
+
+        <div class="user-box">
+          <small>Usuário logado</small>
+          <div class="user-name">
+            <i class="ri-user-3-line"></i>
+            <span id="userName"></span>
+          </div>
+        </div>
+
+        <div class="menu-group">
+          <div class="menu-title">Menu principal</div>
+
+          <button class="menu-btn" onclick="window.location.href='../solicitante.html'">
+            <i class="ri-line-chart-line"></i>
+            <span>Dashboard</span>
+          </button>
+
+          <button class="menu-btn" onclick="window.location.href='abrirchamadosolicitante.html'">
+            <i class="ri-add-circle-line"></i>
+            <span>Novo Chamado</span>
+          </button>
+
+          <button class="menu-btn active" onclick="window.location.href='acompanhamentosolicitante.html'">
+            <i class="ri-file-list-3-line"></i>
+            <span>Acompanhar Chamado</span>
+          </button>
+
+          <button class="menu-btn" onclick="window.location.href='manuais.html'">
+            <i class="ri-book-2-line"></i>
+            <span>Manuais</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-bottom">
+        <button class="logout-btn" onclick="window.location.href='../../index.html'">
+          <i class="ri-logout-box-r-line"></i>
+          <span>Sair</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <img src="../../img/logo1.png" alt="Logo">
+          <div class="topbar-text">
+            <h2>Editar Chamado</h2>
+            <p>Visualize o histórico e registre uma nova atualização do chamado.</p>
+          </div>
+        </div>
+
+        <a class="btn-topo" href="acompanhamentosolicitante.html">
+          <i class="ri-file-list-3-line"></i> Acompanhar Chamados
+        </a>
+      </div>
+
+      <div class="content-card">
+        <h2><i class="ri-pencil-line"></i> Editar Chamado</h2>
+
+        <form id="formEditar">
+          <div class="form-grid">
+            <div>
+              <label>ID do Chamado</label>
+              <input type="text" id="idChamado" disabled>
+            </div>
+
+            <div class="linha-unica">
+              <label>Cedente</label>
+              <input type="text" id="cedente" disabled>
+            </div>
+
+            <div>
+              <label>Prioridade</label>
+              <input type="text" id="prioridade" disabled>
+            </div>
+
+            <div>
+              <label>Causa</label>
+              <input type="text" id="causa" disabled>
+            </div>
+
+            <div>
+              <label>Sistema</label>
+              <input type="text" id="sistema" disabled>
+            </div>
+
+            <div class="linha-unica">
+              <label>Anexos</label>
+              <a id="linkAnexos" href="#" target="_blank" style="display:block; padding:8px 0; font-weight:600; color:#0c442c;"></a>
+            </div>
+
+            <div class="linha-unica">
+              <label>Descrição original</label>
+              <textarea id="descricaoOriginal" rows="3" disabled></textarea>
+            </div>
+
+            <div class="linha-unica">
+              <label>Atualizações do Chamado <span id="contadorAtualizacoes"></span></label>
+              <div id="timeline" class="timeline-box"></div>
+            </div>
+
+            <div class="linha-unica" id="boxNovaAtualizacao" style="display:none;">
+              <label>Nova Atualização (máx. 5)</label>
+              <textarea id="novaDescricao" rows="3" placeholder="Digite sua atualização..." disabled></textarea>
+            </div>
+
+            <div class="linha-unica" id="boxNovoAnexos" style="display:none;">
+              <label>Anexos da Atualização (opcional)</label>
+              <input type="file" id="novoAnexos" disabled accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.xls,.xlsx">
+            </div>
+          </div>
+
+          <div class="btn-container" id="botoesAcoes">
+            <button type="button" class="btn" id="btnEditar">
+              <i class="ri-edit-line"></i> Editar
+            </button>
+            <a class="btn-secondary" href="acompanhamentosolicitante.html">Fechar</a>
+          </div>
+
+          <div class="btn-container" id="botoesSalvar" style="display:none;">
+            <button type="submit" class="btn">
+              <i class="ri-save-3-line"></i> Salvar
+            </button>
+            <button type="button" class="btn-secondary" onclick="cancelarEdicao()">Cancelar</button>
+          </div>
+        </form>
+
+        <p id="msg"></p>
+      </div>
+    </main>
+  </div>
+
+  <div id="modalSucesso" class="modal-overlay">
+    <div class="modal" style="max-width:360px; text-align:center;">
+      <h3 style="margin:0 0 12px; color:#0c442c;">Sucesso</h3>
+      <p style="margin-bottom:20px;">Atualização cadastrada com sucesso!</p>
+      <div class="modal-footer" style="justify-content:center;">
+        <button class="btn" id="btnOkModal">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const usuario = localStorage.getItem("nomeUsuario") || "Usuário";
+    document.getElementById("userName").textContent = usuario;
+
+    const msg = document.getElementById("msg");
+    const idChamado = new URLSearchParams(window.location.search).get("id");
+
+    const URL_GET = "https://script.google.com/macros/s/AKfycbzSYrCF1XBFQz_My6z-r5AxtCraZirEFRhth9NSyk2lO8zlYRcDSNiR0rnpjuMvgNZ9/exec?read=1";
+    const URL_POST ="https://script.google.com/macros/s/AKfycbzSYrCF1XBFQz_My6z-r5AxtCraZirEFRhth9NSyk2lO8zlYRcDSNiR0rnpjuMvgNZ9/exec";
+
+    let chamado = null;
+
+    fetch(URL_GET)
+      .then(r => r.json())
+      .then(dados => {
+        chamado = dados.find(x => String(x.ID) === String(idChamado));
+
+        if (!chamado) {
+          msg.innerHTML = "Chamado não encontrado.";
+          msg.style.color = "red";
+          document.getElementById("btnEditar").style.display = "none";
+          return;
+        }
+
+        preencherCampos();
+        configurarVisibilidadeEdicao();
+      })
+      .catch(() => {
+        msg.innerHTML = "Erro ao carregar chamado.";
+        msg.style.color = "red";
+      });
+
+    function preencherCampos() {
+      if (!chamado) return;
+
+      document.getElementById("idChamado").value = chamado.ID || "";
+      document.getElementById("cedente").value = chamado.Cedente || "";
+      document.getElementById("prioridade").value = chamado.Prioridade || "";
+      document.getElementById("causa").value = chamado.Causa || "";
+      document.getElementById("sistema").value = chamado.Sistema || "";
+      document.getElementById("descricaoOriginal").value = chamado["Descrição do problema"] || "";
+      document.getElementById("novaDescricao").value = "";
+
+      const inputAnexos = document.getElementById("novoAnexos");
+      if (inputAnexos) inputAnexos.value = "";
+
+      const linkAnexos = document.getElementById("linkAnexos");
+      if (chamado.Anexos && String(chamado.Anexos).trim() !== "") {
+        linkAnexos.textContent = "Ver Anexos";
+        linkAnexos.href = chamado.Anexos;
+        linkAnexos.style.color = "#0c442c";
+        linkAnexos.style.pointerEvents = "auto";
+      } else {
+        linkAnexos.textContent = "Sem Anexos";
+        linkAnexos.href = "#";
+        linkAnexos.style.color = "#888";
+        linkAnexos.style.pointerEvents = "none";
+      }
+
+      exibirTimeline();
+    }
+
+    function exibirTimeline() {
+      const timelineDiv = document.getElementById("timeline");
+      const contadorSpan = document.getElementById("contadorAtualizacoes");
+
+      timelineDiv.innerHTML = "";
+
+      const mapa = {};
+
+      Object.keys(chamado).forEach(key => {
+        const matchSolicitante = key.match(/^Atualização (\d+)/);
+        const matchSuporte = key.match(/^Atualizaçãos (\d+)/);
+        const matchAnexos = key.match(/^Anexos (\d+)/);
+
+        if (matchSolicitante || matchSuporte || matchAnexos) {
+          const numero = parseInt((matchSolicitante || matchSuporte || matchAnexos)[1], 10);
+
+          if (!mapa[numero]) mapa[numero] = {};
+
+          if (matchSolicitante) mapa[numero].solicitante = chamado[key];
+          if (matchSuporte) mapa[numero].suporte = chamado[key];
+          if (matchAnexos) mapa[numero].Anexos = chamado[key];
+        }
+      });
+
+      const numeros = Object.keys(mapa).map(Number).sort((a, b) => a - b);
+      contadorSpan.innerHTML = `(${numeros.length} de 5 usadas)`;
+
+      if (numeros.length === 0) {
+        timelineDiv.innerHTML = "<i>Sem atualizações até o momento.</i>";
+        return;
+      }
+
+      numeros.forEach(numero => {
+        const bloco = mapa[numero];
+
+        const montarItem = (titulo, texto) => {
+          if (!texto || !String(texto).trim()) return;
+
+          const textoStr = String(texto);
+          const data = textoStr.includes("(Atualizado em ")
+            ? textoStr.split("(Atualizado em ")[1].replace(")", "")
+            : "sem data";
+
+          const possuiAnexos = bloco.Anexos && String(bloco.Anexos).trim() !== "";
+
+          const item = document.createElement("div");
+          item.className = "timeline-item";
+
+          item.innerHTML = `
+            <div class="timeline-head">
+              <small><b>${titulo}</b> — ${data}</small>
+              ${possuiAnexos ? `
+                <a href="${bloco.Anexos}" target="_blank" download class="Anexos-timeline">
+                  <i class="ri-attachment-2"></i> Baixar Anexos
+                </a>
+              ` : ""}
+            </div>
+            <div style="margin-top:6px">${textoStr.replace(/\n/g, "<br>")}</div>
+          `;
+
+          timelineDiv.appendChild(item);
+        };
+
+        if (bloco.solicitante && String(bloco.solicitante).trim() !== "") {
+          const titulo = numero === 1 ? "Assumido" : `Atualização Solicitante ${numero - 1}`;
+          montarItem(titulo, bloco.solicitante);
+        }
+
+        if (bloco.suporte && String(bloco.suporte).trim() !== "") {
+          montarItem(`Atualização Suporte ${numero}`, bloco.suporte);
+        }
+      });
+    }
+
+    function configurarVisibilidadeEdicao() {
+      const btnEditar = document.getElementById("btnEditar");
+
+      if (
+        usuario !== chamado.Solicitante ||
+        chamado.Status !== "Aguardando Solicitante"
+      ) {
+        btnEditar.style.display = "none";
+      }
+    }
+
+    document.getElementById("btnEditar").addEventListener("click", () => {
+      document.getElementById("novaDescricao").disabled = false;
+      document.getElementById("novoAnexos").disabled = false;
+
+      document.getElementById("boxNovaAtualizacao").style.display = "block";
+      document.getElementById("boxNovoAnexos").style.display = "block";
+
+      document.getElementById("botoesAcoes").style.display = "none";
+      document.getElementById("botoesSalvar").style.display = "flex";
+    });
+
+    document.getElementById("formEditar").addEventListener("submit", async e => {
+      e.preventDefault();
+
+      msg.innerHTML = "Salvando alterações...";
+      msg.style.color = "#333";
+
+      const descricao = document.getElementById("novaDescricao").value.trim();
+      const arquivo = document.getElementById("novoAnexos").files[0];
+
+      if (!descricao && !arquivo) {
+        msg.innerHTML = "Informe uma atualização ou selecione um Anexos.";
+        msg.style.color = "red";
+        return;
+      }
+
+      const fd = new FormData();
+      fd.append("acao", "SALVARATUALIZACAO");
+      fd.append("id", chamado.ID);
+      fd.append("prioridade", document.getElementById("prioridade").value);
+      fd.append("causa", document.getElementById("causa").value);
+      fd.append("sistema", document.getElementById("sistema").value);
+      fd.append("usuario", localStorage.getItem("nomeUsuario") || "");
+      fd.append("novaDescricao", descricao);
+
+      if (arquivo) {
+        const base64 = await converterBase64(arquivo);
+        fd.append("AnexosBase64", base64);
+        fd.append("nomeArquivo", arquivo.name);
+        fd.append("tipoArquivo", arquivo.type);
+      }
+
+      enviar(fd);
+    });
+
+    function cancelarEdicao() {
+      document.getElementById("novaDescricao").disabled = true;
+      document.getElementById("novoAnexos").disabled = true;
+
+      document.getElementById("boxNovaAtualizacao").style.display = "none";
+      document.getElementById("boxNovoAnexos").style.display = "none";
+
+      preencherCampos();
+
+      document.getElementById("botoesSalvar").style.display = "none";
+      document.getElementById("botoesAcoes").style.display = "flex";
+
+      document.getElementById("msg").innerHTML = "";
+    }
+
+    function enviar(formData) {
+      fetch(URL_POST, {
+        method: "POST",
+        body: formData
+      })
+      .then(r => r.json())
+      .then(data => {
+        if (data.success) {
+          document.getElementById("modalSucesso").style.display = "flex";
+
+          document.getElementById("btnOkModal").onclick = () => {
+            window.location.href = "acompanhamentosolicitante.html";
+          };
+        } else {
+          msg.innerHTML = "Erro ao salvar atualização: " + data.message;
+          msg.style.color = "red";
+        }
+      })
+      .catch(() => {
+        msg.innerHTML = "Erro ao executar ação!";
+        msg.style.color = "red";
+      });
+    }
+
+    function converterBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = error => reject(error);
+      });
+    }
+  </script>
+</body>
+</html>

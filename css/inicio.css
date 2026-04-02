@@ -1,0 +1,169 @@
+/* RESET BÁSICO */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+/* BODY */
+body {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: url("../img/fundo.png") no-repeat center center;
+    background-size: cover;
+    position: relative;
+}
+
+/* HEADER / LOGO */
+header {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+}
+
+.logo {
+    height: 100px;
+}
+
+/* INFO DO USUÁRIO */
+.user-info {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 16px;
+    color: #123d2a;
+}
+
+/* CONTAINER CENTRAL */
+.message-container {
+    width: 420px;
+    padding: 30px;
+    background: rgba(240, 240, 240, 0.95);
+    border-radius: 12px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.25);
+    text-align: center;
+}
+
+/* TÍTULO */
+.message-container h2 {
+    margin-bottom: 25px;
+    color: #123d2a;
+}
+
+/* BOTÕES PRINCIPAIS */
+.btn {
+    display: block;
+    width: 85%;
+    margin: 10px auto;
+    padding: 12px 0;
+    background-color: #0d3d2a;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    background-color: #145c40;
+    transform: translateY(-2px);
+}
+
+/* RESPONSIVO */
+@media (max-width: 480px) {
+    .message-container {
+        width: 90%;
+        padding: 20px;
+    }
+
+    .logo {
+        height: 80px;
+    }
+
+    .user-info {
+        font-size: 14px;
+    }
+}
+
+/* RODAPÉ / COPYRIGHT */
+.footer {
+    position: fixed;
+    bottom: 8px;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    font-size: 13px;
+    color: #123d2a;
+    opacity: 0.8;
+    z-index: 1000;
+}
+
+.user-info {
+  position: absolute;
+  top: 20px;
+  right: 30px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+/* Nome do usuário */
+.user-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  padding: 8px 14px;
+  border-radius: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+}
+
+.user-icon {
+  font-size: 16px;
+}
+
+/* Botão sair */
+.btn-sair {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #0c442c, #549484);
+  color: #fff;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 25px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  transition: all 0.25s ease;
+}
+
+/* Ícone */
+.btn-sair .icon {
+  font-size: 14px;
+}
+
+/* Hover */
+.btn-sair:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+  background: linear-gradient(135deg, #082f1e, #3a7c7c);
+}
+
+/* Clique */
+.btn-sair:active {
+  transform: scale(0.97);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}

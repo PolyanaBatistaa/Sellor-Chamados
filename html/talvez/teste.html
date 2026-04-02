@@ -1,0 +1,2156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Central de Atendimento & Incidentes</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#0f1b33;
+      --muted:#8ea0c4;
+      --text:#eaf0ff;
+      --line:rgba(255,255,255,.08);
+      --accent:#7c5cff;
+      --accent2:#22c55e;
+      --warn:#f59e0b;
+      --danger:#ef4444;
+      --info:#38bdf8;
+      --shadow: 0 14px 40px rgba(0,0,0,.35);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(1200px 800px at 20% 0%, rgba(124,92,255,.18), transparent 45%),
+                  radial-gradient(900px 700px at 90% 10%, rgba(34,197,94,.14), transparent 40%),
+                  linear-gradient(180deg, #070c16, var(--bg));
+      color:var(--text);
+    }
+    a{color:inherit}
+    .app{
+      display:grid;
+      grid-template-columns: 290px 1fr;
+      min-height:100vh;
+    }
+    .sidebar{
+      border-right: 1px solid var(--line);
+      padding:18px 14px;
+      position:sticky; top:0; height:100vh;
+      background: linear-gradient(180deg, rgba(255,255,255,.03), transparent 50%);
+      backdrop-filter: blur(6px);
+    }
+    .brand{
+      display:flex; gap:10px; align-items:center;
+      padding:10px 10px 14px 10px;
+    }
+    .logo{
+      width:40px; height:40px; border-radius:12px;
+      background: conic-gradient(from 220deg, var(--accent), var(--info), var(--accent2));
+      box-shadow: 0 10px 25px rgba(124,92,255,.25);
+    }
+    .brand h1{margin:0; font-size:14px; line-height:1.2}
+    .brand p{margin:4px 0 0; font-size:12px; color:var(--muted)}
+    .userbox{
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      padding:12px;
+      margin:10px;
+      background: rgba(255,255,255,.03);
+    }
+    .userbox .row{display:flex; justify-content:space-between; gap:10px; align-items:center}
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:7px 10px;
+      border:1px solid var(--line);
+      border-radius:999px;
+      font-size:12px;
+      color:var(--muted);
+      background: rgba(255,255,255,.02);
+    }
+    .btn{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      transition:.15s transform ease, .15s border ease, .15s background ease;
+      font-weight:600;
+      font-size:13px;
+    }
+    .btn:hover{transform: translateY(-1px); border-color: rgba(124,92,255,.45); background: rgba(124,92,255,.12)}
+    .btn.primary{background: rgba(124,92,255,.18); border-color: rgba(124,92,255,.45)}
+    .btn.danger{background: rgba(239,68,68,.12); border-color: rgba(239,68,68,.4)}
+    .nav{
+      margin-top:10px;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      padding:0 10px;
+    }
+    .nav button{
+      text-align:left;
+      width:100%;
+      display:flex;
+      gap:10px;
+      align-items:center;
+      padding:10px 12px;
+      border-radius: 14px;
+      border:1px solid transparent;
+      background: transparent;
+      color:var(--text);
+      cursor:pointer;
+      font-weight:600;
+    }
+    .nav button small{display:block; font-weight:500; color:var(--muted); margin-top:2px}
+    .nav button.active{
+      background: rgba(124,92,255,.14);
+      border-color: rgba(124,92,255,.35);
+      box-shadow: 0 12px 30px rgba(124,92,255,.10);
+    }
+    .nav .dot{
+      width:10px; height:10px; border-radius:99px;
+      background: rgba(255,255,255,.18);
+      border:1px solid var(--line);
+    }
+    .main{
+      padding:22px;
+    }
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:14px;
+      margin-bottom:16px;
+    }
+    .title h2{margin:0; font-size:18px}
+    .title p{margin:6px 0 0; color:var(--muted); font-size:13px}
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap:14px;
+    }
+    .card{
+      background: rgba(255,255,255,.03);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding:14px;
+      box-shadow: var(--shadow);
+    }
+    .card h3{margin:0 0 8px; font-size:14px}
+    .muted{color:var(--muted); font-size:12px}
+    .kpi{
+      display:flex; align-items:flex-end; justify-content:space-between; gap:10px;
+    }
+    .kpi .v{font-size:22px; font-weight:800}
+    .kpi .t{font-size:12px; color:var(--muted)}
+    .badge{
+      display:inline-flex; align-items:center; gap:6px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      font-size:12px;
+      color:var(--muted);
+      background: rgba(255,255,255,.02);
+      white-space:nowrap;
+    }
+    .badge.green{border-color: rgba(34,197,94,.35); background: rgba(34,197,94,.12); color: #baf7cd}
+    .badge.yellow{border-color: rgba(245,158,11,.35); background: rgba(245,158,11,.12); color: #ffe0ac}
+    .badge.red{border-color: rgba(239,68,68,.35); background: rgba(239,68,68,.12); color: #ffc1c1}
+    .badge.blue{border-color: rgba(56,189,248,.35); background: rgba(56,189,248,.12); color: #cdefff}
+    .row2{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+    }
+    input, select, textarea{
+      width:100%;
+      padding:10px 11px;
+      border-radius: 12px;
+      border:1px solid var(--line);
+      background: rgba(5,10,20,.55);
+      color:var(--text);
+      outline:none;
+    }
+    textarea{min-height:92px; resize:vertical}
+    .formgrid{
+      display:grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap:10px;
+    }
+    .col-12{grid-column: span 12;}
+    .col-6{grid-column: span 6;}
+    .col-4{grid-column: span 4;}
+    .col-3{grid-column: span 3;}
+    .col-8{grid-column: span 8;}
+    .col-9{grid-column: span 9;}
+    .col-2{grid-column: span 2;}
+    .col-5{grid-column: span 5;}
+    .table{
+      width:100%;
+      border-collapse: collapse;
+      overflow:hidden;
+      border-radius: 14px;
+      border:1px solid var(--line);
+    }
+    .table th, .table td{
+      padding:10px 10px;
+      border-bottom: 1px solid var(--line);
+      font-size:13px;
+      vertical-align:top;
+    }
+    .table th{
+      text-align:left;
+      color: var(--muted);
+      font-weight:700;
+      background: rgba(255,255,255,.02);
+    }
+    .table tr:hover td{background: rgba(124,92,255,.06)}
+    .actions{
+      display:flex; gap:8px; flex-wrap:wrap;
+    }
+    .smallbtn{
+      padding:7px 9px;
+      border-radius: 10px;
+      font-size:12px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      color:var(--text);
+      cursor:pointer;
+      font-weight:700;
+    }
+    .smallbtn:hover{border-color: rgba(124,92,255,.4); background: rgba(124,92,255,.10)}
+    .smallbtn.danger:hover{border-color: rgba(239,68,68,.45); background: rgba(239,68,68,.12)}
+    .split{
+      display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+    }
+    .hr{height:1px; background: var(--line); margin:12px 0}
+    .hint{
+      padding:10px 12px;
+      border-radius: 14px;
+      border:1px dashed rgba(255,255,255,.18);
+      background: rgba(255,255,255,.02);
+      color: var(--muted);
+      font-size:12px;
+    }
+    .footer{
+      margin-top:16px;
+      color: var(--muted);
+      font-size:12px;
+      text-align:center;
+    }
+    @media (max-width: 980px){
+      .app{grid-template-columns: 1fr}
+      .sidebar{position:relative; height:auto}
+      .main{padding:16px}
+      .col-6,.col-4,.col-3,.col-2,.col-5,.col-8,.col-9{grid-column:span 12}
+    }
+    canvas{width:100%; height:240px; border-radius:14px; border:1px solid var(--line); background: rgba(0,0,0,.12)}
+  </style>
+</head>
+
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo"></div>
+      <div>
+        <h1>Central de Atendimento & Incidentes</h1>
+        <p>Suporte N1 • Incidentes • Produto • Relatórios</p>
+      </div>
+    </div>
+
+    <div class="userbox">
+      <div class="row">
+        <div>
+          <div class="pill">👤 <span id="userName">Anônimo</span></div>
+        </div>
+        <button class="btn" id="btnLogin">Entrar</button>
+      </div>
+      <div class="hr"></div>
+      <div class="row2">
+        <span class="badge blue" id="badgeRole">Perfil: Suporte</span>
+        <span class="badge" id="badgeSla">SLA alvo: 24h</span>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <button data-page="dashboard" class="active">
+        <span class="dot"></span>
+        <div>Dashboard <small>KPIs, SLA, volume, tendência</small></div>
+      </button>
+      <button data-page="tickets">
+        <span class="dot"></span>
+        <div>Chamados <small>Registrar, classificar, acompanhar</small></div>
+      </button>
+      <button data-page="incidents">
+        <span class="dot"></span>
+        <div>Incidentes <small>Crítico, continuidade, comunicação</small></div>
+      </button>
+      <button data-page="bugs">
+        <span class="dot"></span>
+        <div>Bugs / Produto <small>Reportar, priorizar, impacto</small></div>
+      </button>
+      <button data-page="kb">
+        <span class="dot"></span>
+        <div>Base de Conhecimento <small>Wiki, FAQ, tutoriais</small></div>
+      </button>
+      <button data-page="training">
+        <span class="dot"></span>
+        <div>Treinamentos <small>Novas features, guias</small></div>
+      </button>
+      <button data-page="automation">
+        <span class="dot"></span>
+        <div>Validação / Automações <small>Conciliação, integrações</small></div>
+      </button>
+      <button data-page="reports">
+        <span class="dot"></span>
+        <div>Relatórios <small>Semanal/mensal, exportação</small></div>
+      </button>
+      <button data-page="actions">
+        <span class="dot"></span>
+        <div>Planos de Ação <small>Prevenção, retrabalho, lições</small></div>
+      </button>
+      <button data-page="settings">
+        <span class="dot"></span>
+        <div>Configurações <small>SLA, categorias, usuários</small></div>
+      </button>
+    </nav>
+
+    <div class="footer">Salvo localmente (localStorage). Pronto para integrar no Sheets/Apps Script.</div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="title">
+        <h2 id="pageTitle">Dashboard</h2>
+        <p id="pageSubtitle">Acompanhe SLA, volume, gargalos e saúde do produto.</p>
+      </div>
+      <div class="row2">
+        <button class="btn" id="btnSeed">Criar dados de exemplo</button>
+        <button class="btn danger" id="btnReset">Resetar tudo</button>
+      </div>
+    </div>
+
+    <!-- PAGES -->
+    <section id="page-dashboard" class="page">
+      <div class="grid">
+        <div class="card" style="grid-column:span 3;">
+          <h3>Chamados abertos</h3>
+          <div class="kpi">
+            <div>
+              <div class="v" id="kpiOpen">0</div>
+              <div class="t">Em atendimento / pendentes</div>
+            </div>
+            <span class="badge blue">N1</span>
+          </div>
+        </div>
+        <div class="card" style="grid-column:span 3;">
+          <h3>Dentro do SLA</h3>
+          <div class="kpi">
+            <div>
+              <div class="v" id="kpiSlaOk">0%</div>
+              <div class="t">Meta por atendimento/resolução</div>
+            </div>
+            <span class="badge green">OK</span>
+          </div>
+        </div>
+        <div class="card" style="grid-column:span 3;">
+          <h3>Incidentes ativos</h3>
+          <div class="kpi">
+            <div>
+              <div class="v" id="kpiInc">0</div>
+              <div class="t">Crítico / alto impacto</div>
+            </div>
+            <span class="badge red">Atenção</span>
+          </div>
+        </div>
+        <div class="card" style="grid-column:span 3;">
+          <h3>Bugs em aberto</h3>
+          <div class="kpi">
+            <div>
+              <div class="v" id="kpiBugs">0</div>
+              <div class="t">Em triagem / em correção</div>
+            </div>
+            <span class="badge yellow">Produto</span>
+          </div>
+        </div>
+
+        <div class="card" style="grid-column:span 7;">
+          <div class="split">
+            <div>
+              <h3>Volume de chamados (últimos 14 dias)</h3>
+              <div class="muted">Ajuda a monitorar indicadores, falhas e tempo de resposta.</div>
+            </div>
+            <span class="badge">Tendência</span>
+          </div>
+          <div class="hr"></div>
+          <canvas id="chartTickets"></canvas>
+        </div>
+
+        <div class="card" style="grid-column:span 5;">
+          <h3>Padrões & Sugestões preventivas</h3>
+          <div class="muted">Identifica incidentes repetidos e recomenda plano de ação.</div>
+          <div class="hr"></div>
+          <div id="patterns" class="hint">Sem dados suficientes ainda. Cadastre chamados e bugs.</div>
+        </div>
+
+        <div class="card" style="grid-column:span 12;">
+          <h3>Fila rápida</h3>
+          <div class="muted">Acompanhe priorização e evolução até a correção definitiva.</div>
+          <div class="hr"></div>
+          <div class="formgrid">
+            <div class="col-4">
+              <input id="dashSearch" placeholder="Buscar por ID, assunto, cedente, sistema..." />
+            </div>
+            <div class="col-3">
+              <select id="dashStatus">
+                <option value="">Status (todos)</option>
+                <option value="Novo">Novo</option>
+                <option value="Em Atendimento">Em Atendimento</option>
+                <option value="Aguardando">Aguardando</option>
+                <option value="Resolvido">Resolvido</option>
+                <option value="Cancelado">Cancelado</option>
+              </select>
+            </div>
+            <div class="col-3">
+              <select id="dashType">
+                <option value="">Tipo (todos)</option>
+                <option value="Duvida">Dúvida</option>
+                <option value="Erro Operacional">Erro Operacional</option>
+                <option value="Falha de Processo">Falha de Processo</option>
+                <option value="Bug Tecnico">Bug Técnico</option>
+              </select>
+            </div>
+            <div class="col-2">
+              <button class="btn primary" id="dashApply">Aplicar</button>
+            </div>
+          </div>
+          <div class="hr"></div>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Assunto</th>
+                <th>Tipo</th>
+                <th>Prior.</th>
+                <th>Status</th>
+                <th>SLA</th>
+                <th>Encaminhado</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="dashTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-tickets" class="page" style="display:none;">
+      <div class="grid">
+        <div class="card" style="grid-column:span 5;">
+          <h3>Novo Chamado (Atendimento N1)</h3>
+          <div class="muted">Receber, registrar, classificar, analisar e encaminhar corretamente.</div>
+          <div class="hr"></div>
+          <div class="formgrid">
+            <div class="col-6">
+              <input id="tSubject" placeholder="Assunto (ex: Erro ao conciliar pagamento)" />
+            </div>
+            <div class="col-6">
+              <select id="tChannel">
+                <option value="Portal">Canal: Portal</option>
+                <option value="Email">Email</option>
+                <option value="WhatsApp">WhatsApp</option>
+                <option value="Telefone">Telefone</option>
+                <option value="Interno">Interno</option>
+              </select>
+            </div>
+
+            <div class="col-6">
+              <select id="tRequesterType">
+                <option value="Interno">Cliente: Interno</option>
+                <option value="Externo">Cliente: Externo</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <input id="tRequester" placeholder="Solicitante (nome/e-mail)" />
+            </div>
+
+            <div class="col-4">
+              <input id="tCedente" placeholder="Cedente/Conta/Empresa" />
+            </div>
+            <div class="col-4">
+              <input id="tSystem" placeholder="Sistema/Produto (ex: Dashboard)" />
+            </div>
+            <div class="col-4">
+              <select id="tPriority">
+                <option value="Baixa">Prioridade: Baixa</option>
+                <option value="Media" selected>Prioridade: Média</option>
+                <option value="Alta">Prioridade: Alta</option>
+                <option value="Critica">Prioridade: Crítica</option>
+              </select>
+            </div>
+
+            <div class="col-6">
+              <select id="tType">
+                <option value="Duvida">Tipo: Dúvida</option>
+                <option value="Erro Operacional">Erro Operacional</option>
+                <option value="Falha de Processo">Falha de Processo</option>
+                <option value="Bug Tecnico">Bug Técnico</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <select id="tAssignee">
+                <option value="">Responsável (N1)</option>
+              </select>
+            </div>
+
+            <div class="col-12">
+              <textarea id="tDesc" placeholder="Descrição / contexto / passos informados..."></textarea>
+            </div>
+
+            <div class="col-6">
+              <textarea id="tRepro" placeholder="Reprodução (passo a passo)"></textarea>
+            </div>
+            <div class="col-6">
+              <textarea id="tEvidence" placeholder="Logs/Evidências (IDs, prints, horários)"></textarea>
+            </div>
+
+            <div class="col-6">
+              <select id="tEscalateTo">
+                <option value="">Encaminhar para (se necessário)</option>
+                <option value="TI">TI</option>
+                <option value="Produto">Produto (PO)</option>
+                <option value="Financeiro">Financeiro</option>
+                <option value="Operacoes">Operações</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <select id="tStatus">
+                <option value="Novo" selected>Status: Novo</option>
+                <option value="Em Atendimento">Em Atendimento</option>
+                <option value="Aguardando">Aguardando</option>
+                <option value="Resolvido">Resolvido</option>
+              </select>
+            </div>
+
+            <div class="col-12">
+              <button class="btn primary" id="btnCreateTicket">Registrar chamado</button>
+            </div>
+          </div>
+          <div class="hr"></div>
+          <div class="hint">
+            Dica: use “Bug Técnico” + “Encaminhar para Produto” quando for inconsistência/erro de sistema.  
+            Use “Falha de Processo” quando o fluxo interno precisar ajuste/treinamento/manual.
+          </div>
+        </div>
+
+        <div class="card" style="grid-column:span 7;">
+          <div class="split">
+            <div>
+              <h3>Lista de chamados</h3>
+              <div class="muted">Ordena por status → prioridade → data. Monitora SLA e evolução.</div>
+            </div>
+            <div class="row2">
+              <input id="tListSearch" placeholder="Buscar..." style="width:240px" />
+              <select id="tListStatus" style="width:180px">
+                <option value="">Status (todos)</option>
+                <option value="Novo">Novo</option>
+                <option value="Em Atendimento">Em Atendimento</option>
+                <option value="Aguardando">Aguardando</option>
+                <option value="Resolvido">Resolvido</option>
+                <option value="Cancelado">Cancelado</option>
+              </select>
+              <button class="btn" id="tListApply">Filtrar</button>
+            </div>
+          </div>
+          <div class="hr"></div>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Assunto</th>
+                <th>Classificação</th>
+                <th>Responsável</th>
+                <th>Status</th>
+                <th>SLA</th>
+                <th>Última atualização</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="ticketsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-incidents" class="page" style="display:none;">
+      <div class="grid">
+        <div class="card" style="grid-column:span 5;">
+          <h3>Novo Incidente (continuidade operacional)</h3>
+          <div class="muted">Para falhas críticas, comunicação e coordenação de resolução.</div>
+          <div class="hr"></div>
+          <div class="formgrid">
+            <div class="col-12">
+              <input id="iTitle" placeholder="Título (ex: API fora do ar / Conciliação indisponível)" />
+            </div>
+            <div class="col-4">
+              <select id="iSeverity">
+                <option value="Sev4">Severidade: Sev4 (Baixa)</option>
+                <option value="Sev3">Sev3</option>
+                <option value="Sev2" selected>Sev2</option>
+                <option value="Sev1">Sev1 (Crítica)</option>
+              </select>
+            </div>
+            <div class="col-4">
+              <select id="iStatus">
+                <option value="Investigando" selected>Status: Investigando</option>
+                <option value="Mitigando">Mitigando</option>
+                <option value="Monitorando">Monitorando</option>
+                <option value="Resolvido">Resolvido</option>
+              </select>
+            </div>
+            <div class="col-4">
+              <input id="iOwner" placeholder="Incident Commander / Dono" />
+            </div>
+            <div class="col-12">
+              <textarea id="iImpact" placeholder="Impacto no usuário/negócio (quem foi afetado, o quê, desde quando)"></textarea>
+            </div>
+            <div class="col-12">
+              <textarea id="iUpdates" placeholder="Atualizações (linha do tempo) - uma por linha"></textarea>
+            </div>
+            <div class="col-6">
+              <input id="iComms" placeholder="Stakeholders (ex: Operações, Comercial, Diretoria)" />
+            </div>
+            <div class="col-6">
+              <input id="iWorkaround" placeholder="Workaround (se houver)" />
+            </div>
+            <div class="col-12">
+              <button class="btn primary" id="btnCreateIncident">Abrir incidente</button>
+            </div>
+          </div>
+          <div class="hr"></div>
+          <div class="hint">
+            Aqui você garante: gestão de incidentes críticos, continuidade operacional e comunicação de falhas/atualizações.
+          </div>
+        </div>
+
+        <div class="card" style="grid-column:span 7;">
+          <h3>Incidentes</h3>
+          <div class="muted">Acompanhe até resolução e gere pós-mortem/lições aprendidas.</div>
+          <div class="hr"></div>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Título</th>
+                <th>Sev</th>
+                <th>Status</th>
+                <th>Dono</th>
+                <th>Aberto em</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="incidentsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-bugs" class="page" style="display:none;">
+      <div class="grid">
+        <div class="card" style="grid-column:span 5;">
+          <h3>Reportar Bug / Inconsistência (para PO/Produto)</h3>
+          <div class="muted">Com repro, evidência e impacto para priorização.</div>
+          <div class="hr"></div>
+          <div class="formgrid">
+            <div class="col-12"><input id="bTitle" placeholder="Título do bug (ex: Totais do dashboard divergentes)" /></div>
+            <div class="col-4">
+              <select id="bPriority">
+                <option value="P3">Prioridade: P3</option>
+                <option value="P2" selected>P2</option>
+                <option value="P1">P1</option>
+                <option value="P0">P0 (Crítica)</option>
+              </select>
+            </div>
+            <div class="col-4"><input id="bSystem" placeholder="Sistema/Produto" /></div>
+            <div class="col-4"><input id="bPO" placeholder="PO responsável" /></div>
+            <div class="col-12"><textarea id="bImpact" placeholder="Impacto na experiência do usuário (quem, quanto, o que trava)"></textarea></div>
+            <div class="col-6"><textarea id="bRepro" placeholder="Reprodução (passos)"></textarea></div>
+            <div class="col-6"><textarea id="bEvidence" placeholder="Logs/Evidências (prints, IDs, horários)"></textarea></div>
+            <div class="col-6">
+              <select id="bStatus">
+                <option value="Triagem" selected>Status: Triagem</option>
+                <option value="Backlog">Backlog</option>
+                <option value="Em Correcao">Em correção</option>
+                <option value="Validacao">Validação</option>
+                <option value="Done">Done</option>
+              </select>
+            </div>
+            <div class="col-6"><input id="bLink" placeholder="Link Jira/Linear/Doc (opcional)" /></div>
+            <div class="col-12"><button class="btn primary" id="btnCreateBug">Registrar bug</button></div>
+          </div>
+        </div>
+
+        <div class="card" style="grid-column:span 7;">
+          <h3>Backlog de Bugs</h3>
+          <div class="muted">Avalie impacto e acompanhe até correção definitiva.</div>
+          <div class="hr"></div>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Título</th>
+                <th>Prio</th>
+                <th>Status</th>
+                <th>PO</th>
+                <th>Produto</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="bugsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-kb" class="page" style="display:none;">
+      <div class="grid">
+        <div class="card" style="grid-column:span 5;">
+          <h3>Base de conhecimento (Wiki / Notion / Confluence)</h3>
+          <div class="muted">Manuais, FAQs, tutoriais e fluxos operacionais sempre atualizados.</div>
+          <div class="hr"></div>
+          <div class="formgrid">
+            <div class="col-12"><input id="kTitle" placeholder="Título (ex: Como reprocessar integração X)" /></div>
+            <div class="col-6">
+              <select id="kType">
+                <option value="FAQ">Tipo: FAQ</option>
+                <option value="Manual" selected>Manual</option>
+                <option value="Tutorial">Tutorial</option>
+                <option value="Fluxo Operacional">Fluxo operacional</option>
+                <option value="Playbook Incidente">Playbook incidente</option>
+              </select>
+            </div>
+            <div class="col-6"><input id="kTags" placeholder="Tags (ex: conciliação, integração, pagamentos)" /></div>
+            <div class="col-12"><textarea id="kContent" placeholder="Conteúdo (passo a passo, imagens/links, observações)"></textarea></div>
+            <div class="col-12"><button class="btn primary" id="btnCreateKB">Publicar artigo</button></div>
+          </div>
+        </div>
+
+        <div class="card" style="grid-column:span 7;">
+          <div class="split">
+            <div>
+              <h3>Artigos</h3>
+              <div class="muted">Use para reduzir retrabalho e acelerar suporte.</div>
+            </div>
+            <input id="kbSearch" placeholder="Buscar na base..." style="width:240px"/>
+          </div>
+          <div class="hr"></div>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Título</th>
+                <th>Tipo</th>
+                <th>Tags</th>
+                <th>Atualizado</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="kbTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-training" class="page" style="display:none;">
+      <div class="grid">
+        <div class="card" style="grid-column:span 5;">
+          <h3>Treinamentos internos</h3>
+          <div class="muted">Apoie times internos sobre funcionalidades novas.</div>
+          <div class="hr"></div>
+          <div class="formgrid">
+            <div class="col-12"><input id="trTitle" placeholder="Tema (ex: Nova tela de conciliação)" /></div>
+            <div class="col-6"><input id="trAudience" placeholder="Público (ex: Operações, Comercial)" /></div>
+            <div class="col-6"><input id="trDate" placeholder="Data (ex: 15/03/2026 14:00)" /></div>
+            <div class="col-12"><textarea id="trNotes" placeholder="Conteúdo, links, pré-requisitos, exercícios"></textarea></div>
+            <div class="col-12"><button class="btn primary" id="btnCreateTraining">Registrar treinamento</button></div>
+          </div>
+        </div>
+
+        <div class="card" style="grid-column:span 7;">
+          <h3>Agenda & Materiais</h3>
+          <div class="muted">Centraliza capacitações e documentação.</div>
+          <div class="hr"></div>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Tema</th>
+                <th>Público</th>
+                <th>Data</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="trainingTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-automation" class="page" style="display:none;">
+      <div class="grid">
+        <div class="card" style="grid-column:span 5;">
+          <h3>Validação de processos automatizados</h3>
+          <div class="muted">Conciliações, integrações, relatórios e checagens.</div>
+          <div class="hr"></div>
+          <div class="formgrid">
+            <div class="col-12"><input id="aName" placeholder="Processo (ex: Integração Bancária XYZ)" /></div>
+            <div class="col-6">
+              <select id="aType">
+                <option value="Conciliacao">Tipo: Conciliação</option>
+                <option value="Integracao" selected>Integração</option>
+                <option value="Relatorio">Relatório</option>
+                <option value="Rotina">Rotina/Job</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <select id="aStatus">
+                <option value="Em Teste" selected>Status: Em teste</option>
+                <option value="Aprovado">Aprovado</option>
+                <option value="Reprovado">Reprovado</option>
+                <option value="Monitorando">Monitorando</option>
+              </select>
+            </div>
+            <div class="col-12"><textarea id="aCriteria" placeholder="Critérios de validação (o que checar, evidências, thresholds)"></textarea></div>
+            <div class="col-12"><textarea id="aResult" placeholder="Resultado/Execução (datas, logs, prints, divergências)"></textarea></div>
+            <div class="col-12"><button class="btn primary" id="btnCreateAutomation">Registrar validação</button></div>
+          </div>
+        </div>
+
+        <div class="card" style="grid-column:span 7;">
+          <h3>Histórico de validações</h3>
+          <div class="muted">Garante confiabilidade operacional.</div>
+          <div class="hr"></div>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Processo</th>
+                <th>Tipo</th>
+                <th>Status</th>
+                <th>Atualizado</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="automationTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-reports" class="page" style="display:none;">
+      <div class="grid">
+        <div class="card" style="grid-column:span 12;">
+          <div class="split">
+            <div>
+              <h3>Relatórios (semanal/mensal)</h3>
+              <div class="muted">Resumo para Produto e Tecnologia: volume, SLA, incidentes, bugs, padrões.</div>
+            </div>
+            <div class="row2">
+              <select id="rRange" style="width:220px">
+                <option value="7">Últimos 7 dias</option>
+                <option value="30" selected>Últimos 30 dias</option>
+                <option value="90">Últimos 90 dias</option>
+              </select>
+              <button class="btn primary" id="btnGenerateReport">Gerar</button>
+              <button class="btn" id="btnExportReport">Exportar TXT</button>
+            </div>
+          </div>
+          <div class="hr"></div>
+          <textarea id="reportOutput" style="min-height:320px" placeholder="Clique em Gerar..."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-actions" class="page" style="display:none;">
+      <div class="grid">
+        <div class="card" style="grid-column:span 5;">
+          <h3>Plano de ação (redução de falhas & retrabalho)</h3>
+          <div class="muted">Registre lições aprendidas e ações preventivas.</div>
+          <div class="hr"></div>
+          <div class="formgrid">
+            <div class="col-12"><input id="pTitle" placeholder="Título (ex: Reduzir chamados de divergência de saldo)" /></div>
+            <div class="col-6">
+              <select id="pType">
+                <option value="Preventivo" selected>Tipo: Preventivo</option>
+                <option value="Corretivo">Corretivo</option>
+                <option value="Treinamento">Treinamento</option>
+                <option value="Documentacao">Documentação</option>
+              </select>
+            </div>
+            <div class="col-6"><input id="pOwner" placeholder="Responsável" /></div>
+            <div class="col-12"><textarea id="pCause" placeholder="Causa raiz (hipótese/5 porquês)"></textarea></div>
+            <div class="col-12"><textarea id="pSteps" placeholder="Ações (uma por linha)"></textarea></div>
+            <div class="col-6">
+              <select id="pStatus">
+                <option value="Planejado" selected>Status: Planejado</option>
+                <option value="Em Andamento">Em andamento</option>
+                <option value="Concluido">Concluído</option>
+              </select>
+            </div>
+            <div class="col-6"><input id="pDue" placeholder="Prazo (ex: 20/03/2026)" /></div>
+            <div class="col-12"><button class="btn primary" id="btnCreatePlan">Criar plano</button></div>
+          </div>
+        </div>
+
+        <div class="card" style="grid-column:span 7;">
+          <h3>Planos & Lições aprendidas</h3>
+          <div class="muted">Retroalimenta o ciclo de melhoria contínua.</div>
+          <div class="hr"></div>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Título</th>
+                <th>Tipo</th>
+                <th>Status</th>
+                <th>Responsável</th>
+                <th>Prazo</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="plansTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-settings" class="page" style="display:none;">
+      <div class="grid">
+        <div class="card" style="grid-column:span 6;">
+          <h3>Configurações gerais</h3>
+          <div class="muted">Defina SLA alvo, usuários e categorias.</div>
+          <div class="hr"></div>
+          <div class="formgrid">
+            <div class="col-6">
+              <label class="muted">Seu nome</label>
+              <input id="sUser" placeholder="Ex: Poly Batista" />
+            </div>
+            <div class="col-6">
+              <label class="muted">Perfil</label>
+              <select id="sRole">
+                <option value="Suporte">Suporte (N1)</option>
+                <option value="Operacoes">Operações</option>
+                <option value="TI">TI</option>
+                <option value="Produto">Produto</option>
+                <option value="Gestao">Gestão</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="muted">SLA alvo (horas)</label>
+              <input id="sSla" type="number" min="1" placeholder="24" />
+            </div>
+            <div class="col-6">
+              <label class="muted">Lista de responsáveis (separe por vírgula)</label>
+              <input id="sAssignees" placeholder="Poly, Ana, João" />
+            </div>
+            <div class="col-12">
+              <button class="btn primary" id="btnSaveSettings">Salvar configurações</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="grid-column:span 6;">
+          <h3>Como evoluir esse site</h3>
+          <div class="muted">Próximos passos (quando você quiser integrar).</div>
+          <div class="hr"></div>
+          <div class="hint">
+            ✅ 1) Trocar localStorage por API (Apps Script) <br/>
+            ✅ 2) Autenticação (login real) <br/>
+            ✅ 3) Upload de anexos (prints/logs) para Drive <br/>
+            ✅ 4) Notificações (email/Slack) ao abrir incidente/bug <br/>
+            ✅ 5) Painéis por sprint/time/produto
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+/* =======================
+   STORAGE + HELPERS
+======================= */
+const DBKEY = "central_incidentes_db_v1";
+const SETTINGS_KEY = "central_incidentes_settings_v1";
+
+function nowISO(){ return new Date().toISOString(); }
+function fmtDate(iso){
+  try{
+    const d = new Date(iso);
+    return d.toLocaleString("pt-BR");
+  }catch{ return iso }
+}
+function uid(prefix){
+  return prefix + "-" + Math.random().toString(16).slice(2,8).toUpperCase() + "-" + Date.now().toString().slice(-4);
+}
+function loadDB(){
+  const raw = localStorage.getItem(DBKEY);
+  if(raw) return JSON.parse(raw);
+  return { tickets:[], incidents:[], bugs:[], kb:[], training:[], automation:[], plans:[], logs:[] };
+}
+function saveDB(db){ localStorage.setItem(DBKEY, JSON.stringify(db)); }
+
+function loadSettings(){
+  const raw = localStorage.getItem(SETTINGS_KEY);
+  if(raw) return JSON.parse(raw);
+  return { user:"Anônimo", role:"Suporte", slaHours:24, assignees:["Poly","Ana","João"] };
+}
+function saveSettings(s){ localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); }
+
+function priRank(p){
+  const map = { "Critica":0, "Alta":1, "Media":2, "Baixa":3 };
+  return map[p] ?? 9;
+}
+function statusRank(s){
+  const map = { "Novo":0, "Em Atendimento":1, "Aguardando":2, "Resolvido":3, "Cancelado":4 };
+  return map[s] ?? 9;
+}
+
+function slaState(ticket, slaHours){
+  const created = new Date(ticket.createdAt).getTime();
+  const end = (ticket.resolvedAt ? new Date(ticket.resolvedAt).getTime() : Date.now());
+  const hours = (end - created) / 36e5;
+  const ok = hours <= slaHours;
+  return { ok, hours };
+}
+
+function badgeForSla(ticket){
+  const s = loadSettings();
+  const { ok, hours } = slaState(ticket, s.slaHours);
+  const left = Math.max(0, s.slaHours - hours);
+  if(ticket.status === "Resolvido") return ok ? `<span class="badge green">Resolvido (SLA OK)</span>` : `<span class="badge red">Resolvido (SLA Est.)</span>`;
+  if(ok) return `<span class="badge blue">${left.toFixed(1)}h p/ SLA</span>`;
+  return `<span class="badge red">SLA estourado</span>`;
+}
+
+function addLog(db, refType, refId, action, desc){
+  const s = loadSettings();
+  db.logs.unshift({
+    id: uid("LOG"),
+    refType, refId,
+    action,
+    desc,
+    user: s.user,
+    at: nowISO()
+  });
+}
+
+/* =======================
+   NAV
+======================= */
+const pages = [
+  { id:"dashboard", title:"Dashboard", sub:"Acompanhe SLA, volume, gargalos e saúde do produto." },
+  { id:"tickets", title:"Chamados", sub:"Registrar, classificar, analisar e acompanhar até correção." },
+  { id:"incidents", title:"Incidentes", sub:"Gerencie incidentes críticos, comunicação e continuidade." },
+  { id:"bugs", title:"Bugs / Produto", sub:"Reporte inconsistências para PO e acompanhe priorização." },
+  { id:"kb", title:"Base de Conhecimento", sub:"Manuais, FAQs, tutoriais e fluxos operacionais." },
+  { id:"training", title:"Treinamentos", sub:"Capacitação de times internos sobre novas funcionalidades." },
+  { id:"automation", title:"Validação / Automações", sub:"Teste e valide conciliações, integrações e rotinas." },
+  { id:"reports", title:"Relatórios", sub:"Gere relatórios semanais/mensais para Produto e Tecnologia." },
+  { id:"actions", title:"Planos de Ação", sub:"Ações preventivas e lições aprendidas (melhoria contínua)." },
+  { id:"settings", title:"Configurações", sub:"SLA, usuários, responsáveis e evolução do sistema." }
+];
+
+function showPage(id){
+  document.querySelectorAll(".page").forEach(p=>p.style.display="none");
+  document.getElementById("page-"+id).style.display="block";
+  document.querySelectorAll("#nav button").forEach(b=>{
+    b.classList.toggle("active", b.dataset.page === id);
+  });
+  const meta = pages.find(p=>p.id===id);
+  document.getElementById("pageTitle").innerText = meta?.title ?? "";
+  document.getElementById("pageSubtitle").innerText = meta?.sub ?? "";
+  renderAll();
+}
+
+document.getElementById("nav").addEventListener("click", (e)=>{
+  const btn = e.target.closest("button[data-page]");
+  if(!btn) return;
+  showPage(btn.dataset.page);
+});
+
+/* =======================
+   SETTINGS / LOGIN
+======================= */
+function syncSettingsUI(){
+  const s = loadSettings();
+  document.getElementById("userName").innerText = s.user || "Anônimo";
+  document.getElementById("badgeRole").innerText = "Perfil: " + (s.role || "Suporte");
+  document.getElementById("badgeSla").innerText = "SLA alvo: " + (s.slaHours || 24) + "h";
+
+  // settings inputs
+  document.getElementById("sUser").value = s.user || "";
+  document.getElementById("sRole").value = s.role || "Suporte";
+  document.getElementById("sSla").value = s.slaHours ?? 24;
+  document.getElementById("sAssignees").value = (s.assignees || []).join(", ");
+
+  // assignee select in tickets
+  const sel = document.getElementById("tAssignee");
+  sel.innerHTML = `<option value="">Responsável (N1)</option>` + (s.assignees||[]).map(a=>`<option value="${a}">${a}</option>`).join("");
+}
+
+document.getElementById("btnSaveSettings").addEventListener("click", ()=>{
+  const s = loadSettings();
+  s.user = document.getElementById("sUser").value.trim() || "Anônimo";
+  s.role = document.getElementById("sRole").value;
+  s.slaHours = Math.max(1, Number(document.getElementById("sSla").value || 24));
+  s.assignees = document.getElementById("sAssignees").value.split(",").map(x=>x.trim()).filter(Boolean);
+  saveSettings(s);
+  syncSettingsUI();
+  alert("Configurações salvas!");
+});
+
+document.getElementById("btnLogin").addEventListener("click", ()=>{
+  showPage("settings");
+  alert("Defina seu nome e perfil em Configurações e clique em Salvar.");
+});
+
+/* =======================
+   CREATE: TICKET
+======================= */
+document.getElementById("btnCreateTicket").addEventListener("click", ()=>{
+  const db = loadDB();
+  const s = loadSettings();
+
+  const ticket = {
+    id: uid("TCK"),
+    subject: document.getElementById("tSubject").value.trim(),
+    channel: document.getElementById("tChannel").value,
+    requesterType: document.getElementById("tRequesterType").value,
+    requester: document.getElementById("tRequester").value.trim(),
+    cedente: document.getElementById("tCedente").value.trim(),
+    system: document.getElementById("tSystem").value.trim(),
+    priority: document.getElementById("tPriority").value,
+    type: document.getElementById("tType").value,
+    assignee: document.getElementById("tAssignee").value || s.user,
+    desc: document.getElementById("tDesc").value.trim(),
+    repro: document.getElementById("tRepro").value.trim(),
+    evidence: document.getElementById("tEvidence").value.trim(),
+    escalatedTo: document.getElementById("tEscalateTo").value,
+    status: document.getElementById("tStatus").value,
+    createdAt: nowISO(),
+    updatedAt: nowISO(),
+    resolvedAt: null,
+    timeline: [
+      { at: nowISO(), by: s.user, note: "Chamado registrado e classificado (N1)." }
+    ]
+  };
+
+  if(!ticket.subject){
+    alert("Informe o assunto do chamado.");
+    return;
+  }
+
+  db.tickets.unshift(ticket);
+  addLog(db, "ticket", ticket.id, "CREATE", `Criado: ${ticket.subject}`);
+  saveDB(db);
+
+  // reset fields
+  ["tSubject","tRequester","tCedente","tSystem"].forEach(id=>document.getElementById(id).value="");
+  ["tDesc","tRepro","tEvidence"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("tEscalateTo").value = "";
+  document.getElementById("tStatus").value = "Novo";
+
+  renderAll();
+  alert("Chamado registrado!");
+});
+
+/* =======================
+   CREATE: INCIDENT
+======================= */
+document.getElementById("btnCreateIncident").addEventListener("click", ()=>{
+  const db = loadDB();
+  const s = loadSettings();
+
+  const inc = {
+    id: uid("INC"),
+    title: document.getElementById("iTitle").value.trim(),
+    severity: document.getElementById("iSeverity").value,
+    status: document.getElementById("iStatus").value,
+    owner: document.getElementById("iOwner").value.trim() || s.user,
+    impact: document.getElementById("iImpact").value.trim(),
+    updates: document.getElementById("iUpdates").value.trim(),
+    comms: document.getElementById("iComms").value.trim(),
+    workaround: document.getElementById("iWorkaround").value.trim(),
+    createdAt: nowISO(),
+    updatedAt: nowISO(),
+    resolvedAt: null
+  };
+
+  if(!inc.title){ alert("Informe o título do incidente."); return; }
+
+  db.incidents.unshift(inc);
+  addLog(db, "incident", inc.id, "CREATE", `Incidente aberto: ${inc.title} (${inc.severity})`);
+  saveDB(db);
+
+  ["iTitle","iOwner","iComms","iWorkaround"].forEach(id=>document.getElementById(id).value="");
+  ["iImpact","iUpdates"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("iSeverity").value = "Sev2";
+  document.getElementById("iStatus").value = "Investigando";
+
+  renderAll();
+  alert("Incidente aberto!");
+});
+
+/* =======================
+   CREATE: BUG
+======================= */
+document.getElementById("btnCreateBug").addEventListener("click", ()=>{
+  const db = loadDB();
+  const s = loadSettings();
+
+  const bug = {
+    id: uid("BUG"),
+    title: document.getElementById("bTitle").value.trim(),
+    priority: document.getElementById("bPriority").value,
+    system: document.getElementById("bSystem").value.trim(),
+    po: document.getElementById("bPO").value.trim(),
+    impact: document.getElementById("bImpact").value.trim(),
+    repro: document.getElementById("bRepro").value.trim(),
+    evidence: document.getElementById("bEvidence").value.trim(),
+    status: document.getElementById("bStatus").value,
+    link: document.getElementById("bLink").value.trim(),
+    createdAt: nowISO(),
+    updatedAt: nowISO()
+  };
+
+  if(!bug.title){ alert("Informe o título do bug."); return; }
+
+  db.bugs.unshift(bug);
+  addLog(db, "bug", bug.id, "CREATE", `Bug registrado: ${bug.title} (${bug.priority})`);
+  saveDB(db);
+
+  ["bTitle","bSystem","bPO","bLink"].forEach(id=>document.getElementById(id).value="");
+  ["bImpact","bRepro","bEvidence"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("bPriority").value="P2";
+  document.getElementById("bStatus").value="Triagem";
+
+  renderAll();
+  alert("Bug registrado!");
+});
+
+/* =======================
+   CREATE: KB
+======================= */
+document.getElementById("btnCreateKB").addEventListener("click", ()=>{
+  const db = loadDB();
+  const s = loadSettings();
+  const art = {
+    id: uid("KB"),
+    title: document.getElementById("kTitle").value.trim(),
+    type: document.getElementById("kType").value,
+    tags: document.getElementById("kTags").value.trim(),
+    content: document.getElementById("kContent").value.trim(),
+    createdAt: nowISO(),
+    updatedAt: nowISO(),
+    author: s.user
+  };
+  if(!art.title){ alert("Informe o título do artigo."); return; }
+  db.kb.unshift(art);
+  addLog(db, "kb", art.id, "CREATE", `Artigo publicado: ${art.title}`);
+  saveDB(db);
+  ["kTitle","kTags"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("kContent").value="";
+  renderAll();
+  alert("Artigo publicado!");
+});
+
+/* =======================
+   CREATE: TRAINING
+======================= */
+document.getElementById("btnCreateTraining").addEventListener("click", ()=>{
+  const db = loadDB();
+  const s = loadSettings();
+  const tr = {
+    id: uid("TRN"),
+    title: document.getElementById("trTitle").value.trim(),
+    audience: document.getElementById("trAudience").value.trim(),
+    date: document.getElementById("trDate").value.trim(),
+    notes: document.getElementById("trNotes").value.trim(),
+    createdAt: nowISO(),
+    updatedAt: nowISO(),
+    owner: s.user
+  };
+  if(!tr.title){ alert("Informe o tema do treinamento."); return; }
+  db.training.unshift(tr);
+  addLog(db, "training", tr.id, "CREATE", `Treinamento registrado: ${tr.title}`);
+  saveDB(db);
+  ["trTitle","trAudience","trDate"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("trNotes").value="";
+  renderAll();
+  alert("Treinamento registrado!");
+});
+
+/* =======================
+   CREATE: AUTOMATION VALIDATION
+======================= */
+document.getElementById("btnCreateAutomation").addEventListener("click", ()=>{
+  const db = loadDB();
+  const s = loadSettings();
+  const v = {
+    id: uid("VAL"),
+    name: document.getElementById("aName").value.trim(),
+    type: document.getElementById("aType").value,
+    status: document.getElementById("aStatus").value,
+    criteria: document.getElementById("aCriteria").value.trim(),
+    result: document.getElementById("aResult").value.trim(),
+    createdAt: nowISO(),
+    updatedAt: nowISO(),
+    owner: s.user
+  };
+  if(!v.name){ alert("Informe o processo."); return; }
+  db.automation.unshift(v);
+  addLog(db, "automation", v.id, "CREATE", `Validação registrada: ${v.name} (${v.status})`);
+  saveDB(db);
+  document.getElementById("aName").value="";
+  document.getElementById("aCriteria").value="";
+  document.getElementById("aResult").value="";
+  document.getElementById("aStatus").value="Em Teste";
+  renderAll();
+  alert("Validação registrada!");
+});
+
+/* =======================
+   CREATE: PLAN
+======================= */
+document.getElementById("btnCreatePlan").addEventListener("click", ()=>{
+  const db = loadDB();
+  const s = loadSettings();
+  const p = {
+    id: uid("PLAN"),
+    title: document.getElementById("pTitle").value.trim(),
+    type: document.getElementById("pType").value,
+    owner: document.getElementById("pOwner").value.trim() || s.user,
+    cause: document.getElementById("pCause").value.trim(),
+    steps: document.getElementById("pSteps").value.trim(),
+    status: document.getElementById("pStatus").value,
+    due: document.getElementById("pDue").value.trim(),
+    createdAt: nowISO(),
+    updatedAt: nowISO()
+  };
+  if(!p.title){ alert("Informe o título do plano."); return; }
+  db.plans.unshift(p);
+  addLog(db, "plan", p.id, "CREATE", `Plano criado: ${p.title} (${p.type})`);
+  saveDB(db);
+  ["pTitle","pOwner","pDue"].forEach(id=>document.getElementById(id).value="");
+  ["pCause","pSteps"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("pStatus").value="Planejado";
+  renderAll();
+  alert("Plano criado!");
+});
+
+/* =======================
+   ACTIONS (UPDATE/VIEW/DELETE)
+======================= */
+function promptUpdate(entityName, obj, fields){
+  // fields: [{key,label,type:"text"|"textarea"|"select", options?}]
+  // simple prompt-based editor (rápido e prático)
+  fields.forEach(f=>{
+    let val = obj[f.key] ?? "";
+    if(f.type === "textarea"){
+      const next = prompt(`${entityName} • ${f.label}\n(Dica: você pode colar texto grande)`, val);
+      if(next !== null) obj[f.key] = next;
+    }else if(f.type === "select"){
+      const next = prompt(`${entityName} • ${f.label}\nOpções: ${f.options.join(", ")}`, val);
+      if(next !== null && f.options.includes(next)) obj[f.key] = next;
+    }else{
+      const next = prompt(`${entityName} • ${f.label}`, val);
+      if(next !== null) obj[f.key] = next;
+    }
+  });
+}
+
+function updateTicketStatus(id){
+  const db = loadDB();
+  const t = db.tickets.find(x=>x.id===id);
+  if(!t) return;
+  const s = loadSettings();
+
+  const next = prompt("Novo status (Novo | Em Atendimento | Aguardando | Resolvido | Cancelado):", t.status);
+  if(!next) return;
+  t.status = next;
+  t.updatedAt = nowISO();
+  if(next === "Resolvido") t.resolvedAt = nowISO();
+  t.timeline.unshift({ at: nowISO(), by: s.user, note: `Status alterado para: ${next}` });
+  addLog(db, "ticket", t.id, "UPDATE_STATUS", `Status: ${next}`);
+  saveDB(db);
+  renderAll();
+}
+
+function viewTicket(id){
+  const db = loadDB();
+  const t = db.tickets.find(x=>x.id===id);
+  if(!t) return;
+  alert(
+    `Chamado ${t.id}\n` +
+    `Assunto: ${t.subject}\n` +
+    `Tipo: ${t.type} | Prioridade: ${t.priority}\n` +
+    `Status: ${t.status} | Encaminhado: ${t.escalatedTo || "-"}\n\n` +
+    `Descrição:\n${t.desc || "-"}\n\n` +
+    `Reprodução:\n${t.repro || "-"}\n\n` +
+    `Evidências:\n${t.evidence || "-"}\n\n` +
+    `Timeline:\n${(t.timeline||[]).slice(0,8).map(x=>`- ${fmtDate(x.at)} • ${x.by}: ${x.note}`).join("\n")}`
+  );
+}
+
+function editTicket(id){
+  const db = loadDB();
+  const t = db.tickets.find(x=>x.id===id);
+  if(!t) return;
+  const s = loadSettings();
+
+  promptUpdate("Chamado", t, [
+    {key:"subject", label:"Assunto", type:"text"},
+    {key:"type", label:"Tipo", type:"select", options:["Duvida","Erro Operacional","Falha de Processo","Bug Tecnico"]},
+    {key:"priority", label:"Prioridade", type:"select", options:["Baixa","Media","Alta","Critica"]},
+    {key:"assignee", label:"Responsável", type:"text"},
+    {key:"escalatedTo", label:"Encaminhar para (TI/Produto/Operacoes...)", type:"text"},
+    {key:"desc", label:"Descrição", type:"textarea"},
+    {key:"repro", label:"Reprodução", type:"textarea"},
+    {key:"evidence", label:"Logs/Evidências", type:"textarea"}
+  ]);
+
+  t.updatedAt = nowISO();
+  t.timeline.unshift({ at: nowISO(), by: s.user, note: "Chamado atualizado (detalhes/reprodução/evidências)." });
+  addLog(db, "ticket", t.id, "EDIT", "Atualização manual do chamado.");
+  saveDB(db);
+  renderAll();
+}
+
+function delEntity(kind, id){
+  if(!confirm("Tem certeza que deseja excluir?")) return;
+  const db = loadDB();
+  db[kind] = db[kind].filter(x=>x.id!==id);
+  addLog(db, kind, id, "DELETE", `Excluído de ${kind}: ${id}`);
+  saveDB(db);
+  renderAll();
+}
+
+function editIncident(id){
+  const db = loadDB();
+  const inc = db.incidents.find(x=>x.id===id);
+  if(!inc) return;
+  promptUpdate("Incidente", inc, [
+    {key:"title", label:"Título", type:"text"},
+    {key:"severity", label:"Severidade", type:"select", options:["Sev4","Sev3","Sev2","Sev1"]},
+    {key:"status", label:"Status", type:"select", options:["Investigando","Mitigando","Monitorando","Resolvido"]},
+    {key:"owner", label:"Dono/IC", type:"text"},
+    {key:"impact", label:"Impacto", type:"textarea"},
+    {key:"updates", label:"Atualizações (timeline)", type:"textarea"},
+    {key:"workaround", label:"Workaround", type:"text"},
+    {key:"comms", label:"Stakeholders", type:"text"}
+  ]);
+  inc.updatedAt = nowISO();
+  if(inc.status === "Resolvido") inc.resolvedAt = nowISO();
+  const s = loadSettings();
+  addLog(db, "incident", inc.id, "EDIT", `Incidente atualizado: ${inc.status}`);
+  saveDB(db);
+  renderAll();
+}
+
+function editBug(id){
+  const db = loadDB();
+  const bug = db.bugs.find(x=>x.id===id);
+  if(!bug) return;
+  promptUpdate("Bug", bug, [
+    {key:"title", label:"Título", type:"text"},
+    {key:"priority", label:"Prioridade", type:"select", options:["P3","P2","P1","P0"]},
+    {key:"status", label:"Status", type:"select", options:["Triagem","Backlog","Em Correcao","Validacao","Done"]},
+    {key:"po", label:"PO", type:"text"},
+    {key:"system", label:"Produto/Sistema", type:"text"},
+    {key:"impact", label:"Impacto", type:"textarea"},
+    {key:"repro", label:"Reprodução", type:"textarea"},
+    {key:"evidence", label:"Evidências", type:"textarea"},
+    {key:"link", label:"Link (Jira/Linear)", type:"text"}
+  ]);
+  bug.updatedAt = nowISO();
+  addLog(db, "bug", bug.id, "EDIT", `Bug atualizado: ${bug.status}`);
+  saveDB(db);
+  renderAll();
+}
+
+function editKB(id){
+  const db = loadDB();
+  const art = db.kb.find(x=>x.id===id);
+  if(!art) return;
+  promptUpdate("KB", art, [
+    {key:"title", label:"Título", type:"text"},
+    {key:"type", label:"Tipo", type:"select", options:["FAQ","Manual","Tutorial","Fluxo Operacional","Playbook Incidente"]},
+    {key:"tags", label:"Tags", type:"text"},
+    {key:"content", label:"Conteúdo", type:"textarea"}
+  ]);
+  art.updatedAt = nowISO();
+  addLog(db, "kb", art.id, "EDIT", "Artigo atualizado.");
+  saveDB(db);
+  renderAll();
+}
+
+function viewKB(id){
+  const db = loadDB();
+  const art = db.kb.find(x=>x.id===id);
+  if(!art) return;
+  alert(
+    `${art.title}\n` +
+    `Tipo: ${art.type}\nTags: ${art.tags || "-"}\nAtualizado: ${fmtDate(art.updatedAt)}\n\n` +
+    `${art.content || "-"}`
+  );
+}
+
+function editTraining(id){
+  const db = loadDB();
+  const tr = db.training.find(x=>x.id===id);
+  if(!tr) return;
+  promptUpdate("Treinamento", tr, [
+    {key:"title", label:"Tema", type:"text"},
+    {key:"audience", label:"Público", type:"text"},
+    {key:"date", label:"Data", type:"text"},
+    {key:"notes", label:"Notas/Materiais", type:"textarea"}
+  ]);
+  tr.updatedAt = nowISO();
+  addLog(db, "training", tr.id, "EDIT", "Treinamento atualizado.");
+  saveDB(db);
+  renderAll();
+}
+
+function editAutomation(id){
+  const db = loadDB();
+  const v = db.automation.find(x=>x.id===id);
+  if(!v) return;
+  promptUpdate("Validação", v, [
+    {key:"name", label:"Processo", type:"text"},
+    {key:"type", label:"Tipo", type:"select", options:["Conciliacao","Integracao","Relatorio","Rotina"]},
+    {key:"status", label:"Status", type:"select", options:["Em Teste","Aprovado","Reprovado","Monitorando"]},
+    {key:"criteria", label:"Critérios", type:"textarea"},
+    {key:"result", label:"Resultado", type:"textarea"}
+  ]);
+  v.updatedAt = nowISO();
+  addLog(db, "automation", v.id, "EDIT", `Validação atualizada: ${v.status}`);
+  saveDB(db);
+  renderAll();
+}
+
+function editPlan(id){
+  const db = loadDB();
+  const p = db.plans.find(x=>x.id===id);
+  if(!p) return;
+  promptUpdate("Plano", p, [
+    {key:"title", label:"Título", type:"text"},
+    {key:"type", label:"Tipo", type:"select", options:["Preventivo","Corretivo","Treinamento","Documentacao"]},
+    {key:"status", label:"Status", type:"select", options:["Planejado","Em Andamento","Concluido"]},
+    {key:"owner", label:"Responsável", type:"text"},
+    {key:"due", label:"Prazo", type:"text"},
+    {key:"cause", label:"Causa raiz", type:"textarea"},
+    {key:"steps", label:"Ações", type:"textarea"}
+  ]);
+  p.updatedAt = nowISO();
+  addLog(db, "plan", p.id, "EDIT", `Plano atualizado: ${p.status}`);
+  saveDB(db);
+  renderAll();
+}
+
+/* =======================
+   RENDERERS
+======================= */
+function renderKPIs(){
+  const db = loadDB();
+  const s = loadSettings();
+
+  const open = db.tickets.filter(t=>["Novo","Em Atendimento","Aguardando"].includes(t.status)).length;
+  document.getElementById("kpiOpen").innerText = open;
+
+  const tickets30 = db.tickets.slice(0,200);
+  const okCount = tickets30.filter(t=>slaState(t, s.slaHours).ok).length;
+  const perc = tickets30.length ? Math.round(okCount / tickets30.length * 100) : 0;
+  document.getElementById("kpiSlaOk").innerText = perc + "%";
+
+  const incActive = db.incidents.filter(i=>i.status!=="Resolvido").length;
+  document.getElementById("kpiInc").innerText = incActive;
+
+  const bugsOpen = db.bugs.filter(b=>b.status!=="Done").length;
+  document.getElementById("kpiBugs").innerText = bugsOpen;
+}
+
+function renderDashboardTable(){
+  const db = loadDB();
+  const q = (document.getElementById("dashSearch").value || "").toLowerCase();
+  const st = document.getElementById("dashStatus").value;
+  const tp = document.getElementById("dashType").value;
+
+  let list = [...db.tickets];
+
+  if(q){
+    list = list.filter(t => (
+      t.id + " " + t.subject + " " + (t.cedente||"") + " " + (t.system||"") + " " + (t.requester||"")
+    ).toLowerCase().includes(q));
+  }
+  if(st) list = list.filter(t=>t.status===st);
+  if(tp) list = list.filter(t=>t.type===tp);
+
+  // order status -> priority -> date (desc)
+  list.sort((a,b)=>{
+    const s1 = statusRank(a.status) - statusRank(b.status);
+    if(s1!==0) return s1;
+    const p1 = priRank(a.priority) - priRank(b.priority);
+    if(p1!==0) return p1;
+    return new Date(b.createdAt) - new Date(a.createdAt);
+  });
+
+  const tbody = document.getElementById("dashTable");
+  tbody.innerHTML = list.slice(0,12).map(t=>`
+    <tr>
+      <td>${t.id}</td>
+      <td>
+        <b>${escapeHtml(t.subject)}</b><br/>
+        <span class="muted">${escapeHtml(t.system||"-")} • ${escapeHtml(t.cedente||"-")}</span>
+      </td>
+      <td>${escapeHtml(t.type)}</td>
+      <td>${prioBadge(t.priority)}</td>
+      <td>${statusBadge(t.status)}</td>
+      <td>${badgeForSla(t)}</td>
+      <td>${escapeHtml(t.escalatedTo || "-")}</td>
+      <td class="actions">
+        <button class="smallbtn" onclick="viewTicket('${t.id}')">Ver</button>
+        <button class="smallbtn" onclick="editTicket('${t.id}')">Editar</button>
+        <button class="smallbtn" onclick="updateTicketStatus('${t.id}')">Status</button>
+      </td>
+    </tr>
+  `).join("") || `<tr><td colspan="8" class="muted">Nenhum chamado encontrado.</td></tr>`;
+}
+
+function renderTickets(){
+  const db = loadDB();
+  const q = (document.getElementById("tListSearch").value || "").toLowerCase();
+  const st = document.getElementById("tListStatus").value;
+
+  let list = [...db.tickets];
+  if(q){
+    list = list.filter(t => (
+      t.id + " " + t.subject + " " + (t.cedente||"") + " " + (t.system||"") + " " + (t.requester||"")
+    ).toLowerCase().includes(q));
+  }
+  if(st) list = list.filter(t=>t.status===st);
+
+  list.sort((a,b)=>{
+    const s1 = statusRank(a.status) - statusRank(b.status);
+    if(s1!==0) return s1;
+    const p1 = priRank(a.priority) - priRank(b.priority);
+    if(p1!==0) return p1;
+    return new Date(b.createdAt) - new Date(a.createdAt);
+  });
+
+  const tbody = document.getElementById("ticketsTable");
+  tbody.innerHTML = list.map(t=>`
+    <tr>
+      <td>${t.id}</td>
+      <td><b>${escapeHtml(t.subject)}</b><br/><span class="muted">${escapeHtml(t.system||"-")} • ${escapeHtml(t.cedente||"-")}</span></td>
+      <td>${escapeHtml(t.type)}<br/>${prioBadge(t.priority)}</td>
+      <td>${escapeHtml(t.assignee||"-")}</td>
+      <td>${statusBadge(t.status)}</td>
+      <td>${badgeForSla(t)}</td>
+      <td><span class="muted">${fmtDate(t.updatedAt)}</span></td>
+      <td class="actions">
+        <button class="smallbtn" onclick="viewTicket('${t.id}')">Ver</button>
+        <button class="smallbtn" onclick="editTicket('${t.id}')">Editar</button>
+        <button class="smallbtn" onclick="updateTicketStatus('${t.id}')">Status</button>
+        <button class="smallbtn danger" onclick="delEntity('tickets','${t.id}')">Excluir</button>
+      </td>
+    </tr>
+  `).join("") || `<tr><td colspan="8" class="muted">Sem chamados.</td></tr>`;
+}
+
+function renderIncidents(){
+  const db = loadDB();
+  const tbody = document.getElementById("incidentsTable");
+  tbody.innerHTML = db.incidents.map(i=>`
+    <tr>
+      <td>${i.id}</td>
+      <td><b>${escapeHtml(i.title)}</b><br/><span class="muted">${escapeHtml(i.impact||"")}</span></td>
+      <td>${sevBadge(i.severity)}</td>
+      <td>${incidentStatusBadge(i.status)}</td>
+      <td>${escapeHtml(i.owner||"-")}</td>
+      <td><span class="muted">${fmtDate(i.createdAt)}</span></td>
+      <td class="actions">
+        <button class="smallbtn" onclick="editIncident('${i.id}')">Editar</button>
+        <button class="smallbtn danger" onclick="delEntity('incidents','${i.id}')">Excluir</button>
+      </td>
+    </tr>
+  `).join("") || `<tr><td colspan="7" class="muted">Sem incidentes.</td></tr>`;
+}
+
+function renderBugs(){
+  const db = loadDB();
+  const tbody = document.getElementById("bugsTable");
+  tbody.innerHTML = db.bugs.map(b=>`
+    <tr>
+      <td>${b.id}</td>
+      <td><b>${escapeHtml(b.title)}</b><br/><span class="muted">${escapeHtml(b.impact||"")}</span></td>
+      <td>${bugPrioBadge(b.priority)}</td>
+      <td>${bugStatusBadge(b.status)}</td>
+      <td>${escapeHtml(b.po||"-")}</td>
+      <td>${escapeHtml(b.system||"-")}</td>
+      <td class="actions">
+        <button class="smallbtn" onclick="editBug('${b.id}')">Editar</button>
+        <button class="smallbtn danger" onclick="delEntity('bugs','${b.id}')">Excluir</button>
+      </td>
+    </tr>
+  `).join("") || `<tr><td colspan="7" class="muted">Sem bugs.</td></tr>`;
+}
+
+function renderKB(){
+  const db = loadDB();
+  const q = (document.getElementById("kbSearch").value || "").toLowerCase();
+  let list = [...db.kb];
+  if(q){
+    list = list.filter(a => (a.title + " " + (a.tags||"") + " " + (a.content||"")).toLowerCase().includes(q));
+  }
+  const tbody = document.getElementById("kbTable");
+  tbody.innerHTML = list.map(a=>`
+    <tr>
+      <td>${a.id}</td>
+      <td><b>${escapeHtml(a.title)}</b><br/><span class="muted">por ${escapeHtml(a.author||"-")}</span></td>
+      <td>${escapeHtml(a.type)}</td>
+      <td><span class="muted">${escapeHtml(a.tags||"-")}</span></td>
+      <td><span class="muted">${fmtDate(a.updatedAt)}</span></td>
+      <td class="actions">
+        <button class="smallbtn" onclick="viewKB('${a.id}')">Ver</button>
+        <button class="smallbtn" onclick="editKB('${a.id}')">Editar</button>
+        <button class="smallbtn danger" onclick="delEntity('kb','${a.id}')">Excluir</button>
+      </td>
+    </tr>
+  `).join("") || `<tr><td colspan="6" class="muted">Sem artigos.</td></tr>`;
+}
+
+function renderTraining(){
+  const db = loadDB();
+  const tbody = document.getElementById("trainingTable");
+  tbody.innerHTML = db.training.map(t=>`
+    <tr>
+      <td>${t.id}</td>
+      <td><b>${escapeHtml(t.title)}</b><br/><span class="muted">${escapeHtml(t.notes||"")}</span></td>
+      <td>${escapeHtml(t.audience||"-")}</td>
+      <td>${escapeHtml(t.date||"-")}</td>
+      <td class="actions">
+        <button class="smallbtn" onclick="editTraining('${t.id}')">Editar</button>
+        <button class="smallbtn danger" onclick="delEntity('training','${t.id}')">Excluir</button>
+      </td>
+    </tr>
+  `).join("") || `<tr><td colspan="5" class="muted">Sem treinamentos.</td></tr>`;
+}
+
+function renderAutomation(){
+  const db = loadDB();
+  const tbody = document.getElementById("automationTable");
+  tbody.innerHTML = db.automation.map(v=>`
+    <tr>
+      <td>${v.id}</td>
+      <td><b>${escapeHtml(v.name)}</b><br/><span class="muted">${escapeHtml(v.result||"")}</span></td>
+      <td>${escapeHtml(v.type)}</td>
+      <td>${automationStatusBadge(v.status)}</td>
+      <td><span class="muted">${fmtDate(v.updatedAt)}</span></td>
+      <td class="actions">
+        <button class="smallbtn" onclick="editAutomation('${v.id}')">Editar</button>
+        <button class="smallbtn danger" onclick="delEntity('automation','${v.id}')">Excluir</button>
+      </td>
+    </tr>
+  `).join("") || `<tr><td colspan="6" class="muted">Sem validações.</td></tr>`;
+}
+
+function renderPlans(){
+  const db = loadDB();
+  const tbody = document.getElementById("plansTable");
+  tbody.innerHTML = db.plans.map(p=>`
+    <tr>
+      <td>${p.id}</td>
+      <td><b>${escapeHtml(p.title)}</b><br/><span class="muted">${escapeHtml(p.cause||"")}</span></td>
+      <td>${escapeHtml(p.type)}</td>
+      <td>${planStatusBadge(p.status)}</td>
+      <td>${escapeHtml(p.owner||"-")}</td>
+      <td>${escapeHtml(p.due||"-")}</td>
+      <td class="actions">
+        <button class="smallbtn" onclick="editPlan('${p.id}')">Editar</button>
+        <button class="smallbtn danger" onclick="delEntity('plans','${p.id}')">Excluir</button>
+      </td>
+    </tr>
+  `).join("") || `<tr><td colspan="7" class="muted">Sem planos.</td></tr>`;
+}
+
+function renderPatterns(){
+  const db = loadDB();
+  // pega top sistemas e top tipos
+  const counts = {};
+  db.tickets.forEach(t=>{
+    const key = (t.system || "Sem sistema") + " • " + t.type;
+    counts[key] = (counts[key]||0)+1;
+  });
+  const top = Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,5);
+
+  const el = document.getElementById("patterns");
+  if(top.length < 2){
+    el.innerHTML = "Sem dados suficientes ainda. Cadastre mais chamados/bugs para detectar padrões.";
+    return;
+  }
+
+  el.innerHTML = `
+    <b>Padrões mais comuns:</b><br/>
+    ${top.map(([k,v])=>`• ${escapeHtml(k)}: <b>${v}</b>`).join("<br/>")}
+    <div class="hr"></div>
+    <b>Sugestões preventivas:</b><br/>
+    • Criar/atualizar artigo na Base de Conhecimento para os 2 principais padrões<br/>
+    • Se for “Falha de Processo”, criar Plano de Ação (treinamento/fluxo)<br/>
+    • Se for “Bug Técnico”, abrir Bug com impacto e evidências para priorização
+  `;
+}
+
+function renderChart(){
+  const db = loadDB();
+  const canvas = document.getElementById("chartTickets");
+  const ctx = canvas.getContext("2d");
+
+  // ajusta resolução
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = Math.floor(rect.width * devicePixelRatio);
+  canvas.height = Math.floor(240 * devicePixelRatio);
+  ctx.scale(devicePixelRatio, devicePixelRatio);
+
+  const days = 14;
+  const buckets = [];
+  const today = new Date();
+  for(let i=days-1;i>=0;i--){
+    const d = new Date(today);
+    d.setDate(today.getDate()-i);
+    const key = d.toISOString().slice(0,10);
+    buckets.push({ key, label: d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"}), v:0 });
+  }
+  db.tickets.forEach(t=>{
+    const key = (t.createdAt||"").slice(0,10);
+    const b = buckets.find(x=>x.key===key);
+    if(b) b.v++;
+  });
+
+  // drawing
+  ctx.clearRect(0,0,rect.width,240);
+
+  // axes
+  const pad = 18, h=240, w=rect.width;
+  const max = Math.max(3, ...buckets.map(b=>b.v));
+  const plotW = w - pad*2;
+  const plotH = h - pad*2;
+
+  ctx.globalAlpha = 1;
+  ctx.lineWidth = 1;
+  // grid
+  for(let i=0;i<=4;i++){
+    const y = pad + (plotH*(i/4));
+    ctx.strokeStyle = "rgba(255,255,255,.08)";
+    ctx.beginPath(); ctx.moveTo(pad,y); ctx.lineTo(w-pad,y); ctx.stroke();
+  }
+
+  // bars
+  const bw = plotW / buckets.length;
+  buckets.forEach((b, idx)=>{
+    const x = pad + idx*bw + 2;
+    const barH = (b.v / max) * (plotH-10);
+    const y = pad + (plotH - barH);
+    ctx.fillStyle = "rgba(124,92,255,.55)";
+    ctx.fillRect(x, y, Math.max(6, bw-4), barH);
+
+    // labels (a cada 2)
+    if(idx % 2 === 0){
+      ctx.fillStyle = "rgba(255,255,255,.55)";
+      ctx.font = "11px Inter, system-ui";
+      ctx.fillText(b.label, x, h-6);
+    }
+  });
+
+  // title value max
+  ctx.fillStyle = "rgba(255,255,255,.55)";
+  ctx.font = "12px Inter, system-ui";
+  ctx.fillText(`Máx: ${max}`, pad, pad-4);
+}
+
+function escapeHtml(s){
+  return String(s ?? "")
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+/* =======================
+   BADGES
+======================= */
+function prioBadge(p){
+  if(p==="Critica") return `<span class="badge red">Crítica</span>`;
+  if(p==="Alta") return `<span class="badge yellow">Alta</span>`;
+  if(p==="Media") return `<span class="badge blue">Média</span>`;
+  return `<span class="badge">Baixa</span>`;
+}
+function statusBadge(s){
+  if(s==="Resolvido") return `<span class="badge green">Resolvido</span>`;
+  if(s==="Em Atendimento") return `<span class="badge blue">Em Atendimento</span>`;
+  if(s==="Aguardando") return `<span class="badge yellow">Aguardando</span>`;
+  if(s==="Cancelado") return `<span class="badge red">Cancelado</span>`;
+  return `<span class="badge">Novo</span>`;
+}
+function sevBadge(sev){
+  if(sev==="Sev1") return `<span class="badge red">Sev1</span>`;
+  if(sev==="Sev2") return `<span class="badge yellow">Sev2</span>`;
+  if(sev==="Sev3") return `<span class="badge blue">Sev3</span>`;
+  return `<span class="badge">Sev4</span>`;
+}
+function incidentStatusBadge(s){
+  if(s==="Resolvido") return `<span class="badge green">Resolvido</span>`;
+  if(s==="Mitigando") return `<span class="badge yellow">Mitigando</span>`;
+  if(s==="Monitorando") return `<span class="badge blue">Monitorando</span>`;
+  return `<span class="badge red">Investigando</span>`;
+}
+function bugPrioBadge(p){
+  if(p==="P0") return `<span class="badge red">P0</span>`;
+  if(p==="P1") return `<span class="badge yellow">P1</span>`;
+  if(p==="P2") return `<span class="badge blue">P2</span>`;
+  return `<span class="badge">P3</span>`;
+}
+function bugStatusBadge(s){
+  if(s==="Done") return `<span class="badge green">Done</span>`;
+  if(s==="Validacao") return `<span class="badge blue">Validação</span>`;
+  if(s==="Em Correcao") return `<span class="badge yellow">Em correção</span>`;
+  if(s==="Backlog") return `<span class="badge">Backlog</span>`;
+  return `<span class="badge red">Triagem</span>`;
+}
+function automationStatusBadge(s){
+  if(s==="Aprovado") return `<span class="badge green">Aprovado</span>`;
+  if(s==="Monitorando") return `<span class="badge blue">Monitorando</span>`;
+  if(s==="Reprovado") return `<span class="badge red">Reprovado</span>`;
+  return `<span class="badge yellow">Em teste</span>`;
+}
+function planStatusBadge(s){
+  if(s==="Concluido") return `<span class="badge green">Concluído</span>`;
+  if(s==="Em Andamento") return `<span class="badge yellow">Em andamento</span>`;
+  return `<span class="badge blue">Planejado</span>`;
+}
+
+/* =======================
+   REPORTS
+======================= */
+document.getElementById("btnGenerateReport").addEventListener("click", ()=>{
+  const db = loadDB();
+  const rangeDays = Number(document.getElementById("rRange").value || 30);
+  const since = Date.now() - rangeDays*864e5;
+
+  const tickets = db.tickets.filter(t=>new Date(t.createdAt).getTime() >= since);
+  const incidents = db.incidents.filter(i=>new Date(i.createdAt).getTime() >= since);
+  const bugs = db.bugs.filter(b=>new Date(b.createdAt).getTime() >= since);
+
+  const s = loadSettings();
+  const slaOk = tickets.length ? Math.round(tickets.filter(t=>slaState(t, s.slaHours).ok).length / tickets.length * 100) : 0;
+
+  const byType = groupCount(tickets, "type");
+  const bySystem = groupCount(tickets, "system");
+  const topSystem = Object.entries(bySystem).sort((a,b)=>b[1]-a[1]).slice(0,5);
+
+  const out =
+`RELATÓRIO • Últimos ${rangeDays} dias
+Gerado em: ${new Date().toLocaleString("pt-BR")}
+SLA alvo: ${s.slaHours}h
+
+1) Atendimento (Chamados)
+- Total: ${tickets.length}
+- SLA OK: ${slaOk}%
+- Abertos: ${tickets.filter(t=>["Novo","Em Atendimento","Aguardando"].includes(t.status)).length}
+- Resolvidos: ${tickets.filter(t=>t.status==="Resolvido").length}
+
+2) Classificação (Tipo)
+${Object.entries(byType).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`- ${k || "Sem tipo"}: ${v}`).join("\n") || "- sem dados"}
+
+3) Top Sistemas/Produtos com maior volume
+${topSystem.map(([k,v])=>`- ${k || "Sem sistema"}: ${v}`).join("\n") || "- sem dados"}
+
+4) Incidentes
+- Total: ${incidents.length}
+- Ativos: ${incidents.filter(i=>i.status!=="Resolvido").length}
+- Severidade: ${Object.entries(groupCount(incidents,"severity")).map(([k,v])=>`${k}:${v}`).join(" | ") || "sem dados"}
+
+5) Bugs / Produto
+- Total: ${bugs.length}
+- Abertos: ${bugs.filter(b=>b.status!=="Done").length}
+- Prioridades: ${Object.entries(groupCount(bugs,"priority")).map(([k,v])=>`${k}:${v}`).join(" | ") || "sem dados"}
+
+6) Recomendações (melhoria contínua)
+- Criar/atualizar artigos na base para os padrões mais frequentes.
+- Abrir planos preventivos para falhas de processo recorrentes.
+- Consolidar evidências (logs/prints) e impacto para priorização de bugs.
+
+FIM`;
+  document.getElementById("reportOutput").value = out;
+});
+
+document.getElementById("btnExportReport").addEventListener("click", ()=>{
+  const txt = document.getElementById("reportOutput").value || "";
+  if(!txt.trim()){ alert("Gere o relatório antes."); return; }
+  const blob = new Blob([txt], {type:"text/plain;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "relatorio_central_atendimento.txt";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+function groupCount(list, key){
+  const c = {};
+  list.forEach(x=>{
+    const k = (x[key] || "Sem");
+    c[k] = (c[k]||0)+1;
+  });
+  return c;
+}
+
+/* =======================
+   FILTER BUTTONS
+======================= */
+document.getElementById("dashApply").addEventListener("click", renderDashboardTable);
+document.getElementById("tListApply").addEventListener("click", renderTickets);
+document.getElementById("kbSearch").addEventListener("input", renderKB);
+
+/* =======================
+   SEED / RESET
+======================= */
+document.getElementById("btnReset").addEventListener("click", ()=>{
+  if(!confirm("Isso apaga todos os dados locais. Continuar?")) return;
+  localStorage.removeItem(DBKEY);
+  renderAll();
+});
+
+document.getElementById("btnSeed").addEventListener("click", ()=>{
+  const db = loadDB();
+  const s = loadSettings();
+  if(db.tickets.length || db.incidents.length || db.bugs.length){
+    if(!confirm("Já existem dados. Adicionar mesmo assim?")) return;
+  }
+
+  const sampleTickets = [
+    {subject:"Erro ao gerar relatório mensal", type:"Bug Tecnico", priority:"Alta", status:"Em Atendimento", system:"Relatórios", cedente:"Cliente A", escalatedTo:"Produto"},
+    {subject:"Dúvida sobre novo fluxo de conciliação", type:"Duvida", priority:"Media", status:"Novo", system:"Conciliação", cedente:"Operações", escalatedTo:""},
+    {subject:"Processo interno de reprocessamento desatualizado", type:"Falha de Processo", priority:"Media", status:"Aguardando", system:"Integrações", cedente:"Operações", escalatedTo:"Operacoes"},
+    {subject:"Usuário não consegue resetar senha", type:"Erro Operacional", priority:"Baixa", status:"Resolvido", system:"Acesso", cedente:"Cliente B", escalatedTo:""}
+  ];
+  sampleTickets.forEach((t,i)=>{
+    const created = new Date(Date.now() - (i+1)*36e5).toISOString();
+    db.tickets.unshift({
+      id: uid("TCK"),
+      channel:"Portal",
+      requesterType: (i%2? "Externo":"Interno"),
+      requester: (i%2? "user@email.com":"Time Operações"),
+      cedente:t.cedente, system:t.system,
+      subject:t.subject,
+      type:t.type, priority:t.priority,
+      assignee: s.user,
+      desc:"Descrição exemplo.",
+      repro:"Passo 1... Passo 2...",
+      evidence:"LogID=123 | horário=10:21",
+      escalatedTo: t.escalatedTo,
+      status:t.status,
+      createdAt: created,
+      updatedAt: nowISO(),
+      resolvedAt: t.status==="Resolvido" ? nowISO() : null,
+      timeline:[{at: nowISO(), by:s.user, note:"Exemplo de acompanhamento e priorização."}]
+    });
+  });
+
+  db.incidents.unshift({
+    id: uid("INC"),
+    title:"Integração PIX instável",
+    severity:"Sev2",
+    status:"Mitigando",
+    owner:s.user,
+    impact:"Pagamentos com atraso/intermitência desde 09:40.",
+    updates:"09:40 detectado\n09:55 workaround aplicado\n10:10 monitorando filas",
+    comms:"Operações, Comercial",
+    workaround:"Reprocessar fila a cada 15 min",
+    createdAt: nowISO(),
+    updatedAt: nowISO(),
+    resolvedAt: null
+  });
+
+  db.bugs.unshift({
+    id: uid("BUG"),
+    title:"Dashboard: total de produtos divergente",
+    priority:"P1",
+    system:"Dashboard",
+    po:"PO Exemplo",
+    impact:"Indicadores incorretos afetam decisão do time.",
+    repro:"Abrir tela X e filtrar sprint Y",
+    evidence:"Print + log do endpoint",
+    status:"Triagem",
+    link:"",
+    createdAt: nowISO(),
+    updatedAt: nowISO()
+  });
+
+  db.kb.unshift({
+    id: uid("KB"),
+    title:"Como reprocessar integração bancária",
+    type:"Manual",
+    tags:"integração, reprocessamento, operação",
+    content:"1) Acesse...\n2) Verifique logs...\n3) Reprocesse...\nObs: se falhar, abrir incidente.",
+    createdAt: nowISO(),
+    updatedAt: nowISO(),
+    author:s.user
+  });
+
+  db.plans.unshift({
+    id: uid("PLAN"),
+    title:"Reduzir chamados de reset de senha",
+    type:"Preventivo",
+    owner:s.user,
+    cause:"Usuários não encontram a opção / fluxo confuso.",
+    steps:"Atualizar FAQ\nAjustar copy do botão\nTreinar suporte N1",
+    status:"Em Andamento",
+    due:"30/03/2026",
+    createdAt: nowISO(),
+    updatedAt: nowISO()
+  });
+
+  saveDB(db);
+  renderAll();
+  alert("Dados de exemplo criados!");
+});
+
+/* =======================
+   RENDER ALL
+======================= */
+function renderAll(){
+  syncSettingsUI();
+  renderKPIs();
+  renderDashboardTable();
+  renderTickets();
+  renderIncidents();
+  renderBugs();
+  renderKB();
+  renderTraining();
+  renderAutomation();
+  renderPlans();
+  renderPatterns();
+  setTimeout(()=>{ if(document.getElementById("page-dashboard").style.display!=="none") renderChart(); }, 50);
+}
+
+window.addEventListener("resize", ()=>{ if(document.getElementById("page-dashboard").style.display!=="none") renderChart(); });
+
+renderAll();
+showPage("dashboard");
+</script>
+</body>
+</html>

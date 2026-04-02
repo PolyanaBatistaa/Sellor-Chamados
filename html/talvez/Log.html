@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Log de Chamados</title>
+
+  <style>
+    :root{
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --text:#111827;
+      --muted:#6b7280;
+      --border:#e5e7eb;
+      --primary:#2563eb;
+      --shadow:0 10px 30px rgba(17,24,39,.08);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      background:var(--bg);
+      color:var(--text);
+      padding:24px;
+    }
+    .wrap{max-width:1100px;margin:0 auto}
+    header{
+      display:flex; gap:12px; align-items:flex-end; justify-content:space-between;
+      margin-bottom:16px;
+    }
+    h1{margin:0;font-size:22px;letter-spacing:.2px}
+    .sub{margin:6px 0 0;color:var(--muted);font-size:13px}
+
+    .toolbar{
+      display:flex; gap:10px; flex-wrap:wrap;
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:12px;
+      box-shadow: var(--shadow);
+      margin-bottom:14px;
+    }
+    .input, .select{
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:10px 12px;
+      background:#fff;
+      min-width: 220px;
+      outline:none;
+    }
+    .btn{
+      border:1px solid var(--border);
+      background:var(--primary);
+      color:#fff;
+      padding:10px 14px;
+      border-radius:12px;
+      cursor:pointer;
+      font-weight:600;
+    }
+    .btn:active{transform:translateY(1px)}
+    .ghost{
+      background:#fff;
+      color:var(--text);
+    }
+
+    .cards{display:grid; gap:12px}
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:14px;
+      box-shadow: var(--shadow);
+    }
+    .top{
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      margin-bottom:8px;
+    }
+    .id{
+      font-weight:800;
+      font-size:14px;
+    }
+    .meta{
+      color:var(--muted);
+      font-size:12px;
+      display:flex; gap:10px; flex-wrap:wrap;
+    }
+    .badge{
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:#fff;
+      white-space:nowrap;
+    }
+    .desc{
+      margin:10px 0 0;
+      color:#1f2937;
+      line-height:1.35;
+      white-space:pre-wrap;
+    }
+    .status{
+      font-weight:700;
+    }
+    .erro, .okbar{
+      border-radius:12px;
+      padding:12px;
+      border:1px solid var(--border);
+      margin:12px 0;
+      background:#fff;
+    }
+    .erro{border-color:#fecaca; background:#fff5f5; color:#991b1b}
+    .okbar{color:var(--muted)}
+    .muted{color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Log de Chamados</h1>
+        <div class="sub">Lendo dados da aba <b>Log</b> (ID CHAMADO, DATA_ALTERACAO, DESCRICAO, STATUS, ACAO, USUARIO)</div>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <input id="q" class="input" placeholder="Buscar por ID, usuário, ação, status..." />
+      <select id="fStatus" class="select">
+        <option value="">Todos os status</option>
+      </select>
+      <button class="btn" id="btnReload">Atualizar</button>
+      <button class="btn ghost" id="btnClear">Limpar</button>
+      <div class="okbar" id="info">—</div>
+    </div>
+
+    <div id="msg"></div>
+    <div class="cards" id="list"></div>
+  </div>
+
+  <script>
+    // ✅ TROQUE AQUI
+    const BASE_URL = "https://script.google.com/macros/s/AKfycbzhHF3nsMu9TZhmQkv_2CYQykMMNtRXHNGF5Xkw3mlsR-sNbHhZeV9Kn9oSRAmgnWWk/exec"; // ex: https://script.google.com/macros/s/XXXX/exec
+
+    let RAW = [];
+
+    function jsonp(url) {
+      return new Promise((resolve, reject) => {
+        const cb = "cb_" + Math.random().toString(36).slice(2);
+        const s = document.createElement("script");
+        const sep = url.includes("?") ? "&" : "?";
+        s.src = `${url}${sep}callback=${cb}`;
+        s.onerror = () => { cleanup(); reject(new Error("Falha ao carregar o endpoint (URL / deploy / permissão).")); };
+
+        function cleanup(){
+          delete window[cb];
+          s.remove();
+        }
+
+        window[cb] = (data) => { cleanup(); resolve(data); };
+        document.body.appendChild(s);
+      });
+    }
+
+    function setMsg(html, isError=false){
+      const el = document.getElementById("msg");
+      if(!html){ el.innerHTML=""; return; }
+      el.innerHTML = `<div class="${isError ? "erro" : "okbar"}">${html}</div>`;
+    }
+
+    function escapeHTML(str){
+      return String(str || "")
+        .replaceAll("&","&amp;").replaceAll("<","&lt;")
+        .replaceAll(">","&gt;").replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    function render(){
+      const q = document.getElementById("q").value.trim().toLowerCase();
+      const fStatus = document.getElementById("fStatus").value;
+
+      let data = [...RAW];
+
+      if (fStatus) data = data.filter(x => (x.status || "") === fStatus);
+
+      if (q) {
+        data = data.filter(x => {
+          const blob = [
+            x.idChamado, x.dataAlteracao, x.descricao, x.status, x.acao, x.usuario
+          ].join(" ").toLowerCase();
+          return blob.includes(q);
+        });
+      }
+
+      document.getElementById("info").textContent =
+        `${data.length} registros exibidos • ${RAW.length} no total`;
+
+      const list = document.getElementById("list");
+      if (!data.length){
+        list.innerHTML = `<div class="card"><div class="muted">Nenhum registro encontrado.</div></div>`;
+        return;
+      }
+
+      list.innerHTML = data.map(x => `
+        <div class="card">
+          <div class="top">
+            <div class="id">#${escapeHTML(x.idChamado)}</div>
+            <div class="badge"><span class="status">${escapeHTML(x.status)}</span></div>
+          </div>
+
+          <div class="meta">
+            <span>🕒 ${escapeHTML(x.dataAlteracao)}</span>
+            <span>⚙️ ${escapeHTML(x.acao)}</span>
+            <span>👤 ${escapeHTML(x.usuario)}</span>
+          </div>
+
+          <div class="desc">${escapeHTML(x.descricao)}</div>
+        </div>
+      `).join("");
+    }
+
+    function fillStatusOptions(){
+      const sel = document.getElementById("fStatus");
+      const statuses = Array.from(new Set(RAW.map(x => x.status).filter(Boolean))).sort();
+      sel.innerHTML = `<option value="">Todos os status</option>` + statuses.map(s =>
+        `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`
+      ).join("");
+    }
+
+    async function load(){
+      try{
+        setMsg("Carregando...", false);
+
+        const url = `${BASE_URL}?acao=listar`;
+        const res = await jsonp(url);
+
+        if (!res || res.ok !== true) {
+          const err = res?.error ? escapeHTML(res.error) : "Resposta inválida do servidor.";
+          const more = res?.missing ? `<br><b>Faltando:</b> ${escapeHTML(res.missing.join(", "))}` : "";
+          const head = res?.headersEncontrados ? `<br><b>Encontrados:</b> ${escapeHTML(res.headersEncontrados.join(" | "))}` : "";
+          setMsg(err + more + head, true);
+          return;
+        }
+
+        RAW = Array.isArray(res.data) ? res.data : [];
+        fillStatusOptions();
+        render();
+        setMsg("", false);
+      } catch(e){
+        setMsg(escapeHTML(e.message), true);
+      }
+    }
+
+    // eventos
+    document.getElementById("btnReload").addEventListener("click", load);
+    document.getElementById("btnClear").addEventListener("click", () => {
+      document.getElementById("q").value = "";
+      document.getElementById("fStatus").value = "";
+      render();
+    });
+    document.getElementById("q").addEventListener("input", render);
+    document.getElementById("fStatus").addEventListener("change", render);
+
+    // start
+    load();
+  </script>
+</body>
+</html>

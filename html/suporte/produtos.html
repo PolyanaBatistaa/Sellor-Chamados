@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acompanhamento Produto</title>
+  <link rel="icon" type="image/png" href="../../img/logo1.png">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: #F4F6F9;
+      color: #0E3B2E;
+    }
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 270px;
+      background: linear-gradient(180deg, #0E3B2E 0%, #145A3A 100%);
+      color: #fff;
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 4px 0 18px rgba(14, 59, 46, 0.15);
+    }
+
+    .sidebar-top {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .logo-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 6px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.14);
+    }
+
+    .logo-box img {
+      width: 46px;
+      height: 46px;
+      object-fit: contain;
+      padding: 5px;
+    }
+
+    .logo-text h1 {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .logo-text p {
+      font-size: 12px;
+      opacity: 0.8;
+    }
+
+    .user-box {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .user-box small {
+      display: block;
+      font-size: 12px;
+      opacity: 0.8;
+      margin-bottom: 6px;
+    }
+
+    .user-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .menu-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .menu-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.7;
+      padding: 0 8px 6px;
+    }
+
+    .menu-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #fff;
+      border-radius: 12px;
+      padding: 13px 14px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .menu-btn i {
+      font-size: 18px;
+      min-width: 18px;
+    }
+
+    .menu-btn:hover {
+      background: rgba(255,255,255,0.10);
+    }
+
+    .menu-btn.active {
+      background: #fff;
+      color: #0E3B2E;
+      font-weight: 700;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+    }
+
+    .sidebar-bottom {
+      padding-top: 18px;
+      border-top: 1px solid rgba(255,255,255,0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .logout-btn,
+    .btn-topo,
+    .btn-card,
+    .btn-cancelar,
+    .btn-salvar {
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-weight: 600;
+    }
+
+    .logout-btn {
+      width: 100%;
+      background: rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.86);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 500;
+      border: 1px solid rgba(255,255,255,0.10);
+    }
+
+    .logout-btn:hover {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+    }
+
+    .main {
+      flex: 1;
+      padding: 28px;
+      overflow-x: hidden;
+    }
+
+    .topbar {
+      background: #fff;
+      border-radius: 18px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(14, 59, 46, 0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .topbar-left img {
+      height: 42px;
+      object-fit: contain;
+    }
+
+    .topbar-text h2 {
+      font-size: 24px;
+      color: #0E3B2E;
+      margin-bottom: 4px;
+    }
+
+    .topbar-text p {
+      font-size: 14px;
+      color: #6B7280;
+    }
+
+    .btn-topo {
+      background: #145A3A;
+      color: #fff;
+      padding: 11px 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      box-shadow: 0 8px 18px rgba(20, 90, 58, 0.18);
+    }
+
+    .btn-topo:hover {
+      background: #0b4b31;
+      transform: translateY(-1px);
+    }
+
+    .content-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(14, 59, 46, 0.08);
+    }
+
+    .abas {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .aba {
+      background: #EAF5F2;
+      color: #0E3B2E;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .aba:hover {
+      background: #d7ece7;
+    }
+
+    .aba.ativa {
+      background: #145A3A;
+      color: #FFFFFF;
+      box-shadow: 0 8px 18px rgba(20, 90, 58, 0.18);
+    }
+
+    .filtros {
+      background: #FFFFFF;
+      padding: 16px;
+      border-radius: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 6px 16px rgba(14, 59, 46, 0.08);
+    }
+
+    .filtros input,
+    .filtros select,
+    .campo input,
+    .campo textarea,
+    .campo select {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #D1D5DB;
+      font-size: 13px;
+      background: #fff;
+      outline: none;
+      width: 100%;
+    }
+
+    .filtros input:focus,
+    .filtros select:focus,
+    .campo input:focus,
+    .campo textarea:focus,
+    .campo select:focus {
+      border-color: #145A3A;
+      box-shadow: 0 0 0 3px rgba(20, 90, 58, 0.10);
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .coluna {
+      background: #FFFFFF;
+      border-radius: 14px;
+      box-shadow: 0 6px 16px rgba(14, 59, 46, 0.10);
+      padding: 14px;
+      min-height: 500px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .coluna-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #E5E7EB;
+      padding-bottom: 10px;
+    }
+
+    .coluna-header h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #0E3B2E;
+    }
+
+    .contador {
+      min-width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: #EAF5F2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: bold;
+      color: #0E3B2E;
+    }
+
+    .lista-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .postit {
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.08);
+      position: relative;
+      transition: 0.2s;
+      border-left: 6px solid transparent;
+    }
+
+    .postit:hover {
+      transform: translateY(-2px);
+    }
+
+    .postit.aberto {
+      background: #FEF3C7;
+      border-left-color: #F59E0B;
+    }
+
+    .postit.andamento {
+      background: #DBEAFE;
+      border-left-color: #2563EB;
+    }
+
+    .postit.finalizado {
+      background: #DCFCE7;
+      border-left-color: #16A34A;
+    }
+
+    .topo-card {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      align-items: flex-start;
+    }
+
+    .tag-id {
+      background: rgba(255,255,255,0.78);
+      color: #0E3B2E;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .prioridade {
+      font-size: 12px;
+      font-weight: bold;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(14, 59, 46, 0.08);
+      color: #0E3B2E;
+      white-space: nowrap;
+    }
+
+    .postit h4 {
+      font-size: 15px;
+      margin-bottom: 8px;
+      color: #0E3B2E;
+      line-height: 1.4;
+    }
+
+    .meta {
+      font-size: 12px;
+      color: #374151;
+      display: grid;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .descricao {
+      font-size: 13px;
+      color: #374151;
+      line-height: 1.5;
+      margin-bottom: 12px;
+      white-space: pre-wrap;
+    }
+
+    .acoes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-principal {
+      background: #145A3A;
+      color: #fff;
+      padding: 7px 10px;
+    }
+
+    .btn-principal:hover {
+      background: #0b4b31;
+    }
+
+    .btn-secundario {
+      background: rgba(255,255,255,0.85);
+      color: #0E3B2E;
+      padding: 7px 10px;
+    }
+
+    .btn-secundario:hover {
+      background: #fff;
+    }
+
+    .vazio {
+      border: 2px dashed #D1D5DB;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      color: #6B7280;
+      font-size: 13px;
+      background: #FAFAFA;
+    }
+
+    .loading {
+      background: #fff;
+      border-radius: 14px;
+      padding: 24px;
+      text-align: center;
+      color: #145A3A;
+      box-shadow: 0 6px 16px rgba(14, 59, 46, 0.12);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.50);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+
+    .modal-overlay.ativo {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 900px;
+      background: #fff;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.24);
+      animation: aparecer 0.2s ease;
+    }
+
+    @keyframes aparecer {
+      from {
+        opacity: 0;
+        transform: scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .modal-header {
+      background: #0E3B2E;
+      color: #fff;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h2 {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .fechar-modal {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 20px;
+      max-height: 75vh;
+      overflow: auto;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .campo.full {
+      grid-column: 1 / -1;
+    }
+
+    .campo label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #0E3B2E;
+    }
+
+    .campo textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .readonly-box {
+      background: #F9FAFB !important;
+    }
+
+    .impactos-box {
+      border: 1px solid #D1D5DB;
+      border-radius: 10px;
+      padding: 14px;
+      background: #FAFAFA;
+      display: grid;
+      gap: 10px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: #374151;
+    }
+
+    .check-item input {
+      width: 16px;
+      height: 16px;
+      accent-color: #145A3A;
+      flex: 0 0 auto;
+    }
+
+    .outros-box {
+      display: grid;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .modal-footer {
+      padding: 0 20px 20px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-cancelar {
+      background: #E5E7EB;
+      color: #374151;
+      padding: 10px 16px;
+    }
+
+    .btn-salvar {
+      background: #145A3A;
+      color: #fff;
+      padding: 10px 16px;
+    }
+
+    .btn-cancelar:hover {
+      background: #D1D5DB;
+    }
+
+    .btn-salvar:hover {
+      background: #0b4b31;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #EAF5F2;
+      color: #0E3B2E;
+      margin-right: 6px;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 1000px) {
+      .board {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 980px) {
+      .layout {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+      }
+
+      .main {
+        padding: 18px;
+      }
+
+      .menu-group {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .main {
+        padding: 16px;
+      }
+
+      .topbar-text h2 {
+        font-size: 22px;
+      }
+
+      .content-card {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="logo-box">
+        <img src="../../img/logob.png" alt="Logo">
+        <div class="logo-text">
+          <h1>Portal Interno</h1>
+          <p>Central de navegação</p>
+        </div>
+      </div>
+
+      <div class="user-box">
+        <small>Usuário logado</small>
+        <div class="user-name">
+          <i class="ri-user-3-line"></i>
+          <span id="userName"></span>
+        </div>
+      </div>
+
+      <div class="menu-group">
+        <div class="menu-title">Menu principal</div>
+
+   <button class="menu-btn" onclick="window.location.href='../suporte.html'">
+          <i class="ri-line-chart-line"></i>
+          <span>Dashboard</span>
+        </button>
+
+        <button class="menu-btn" onclick="window.location.href='abrirchamadosuporte.html'">
+          <i class="ri-add-circle-line"></i>
+          <span>Novo Chamado</span>
+        </button>
+
+        <button class="menu-btn" onclick="window.location.href='pegarchamado.html'">
+          <i class="ri-file-list-3-line"></i>
+          <span>Acompanhar Chamado</span>
+        </button>
+
+        <button class="menu-btn" onclick="window.location.href='acompanhamentoprocedimento.html'">
+          <i class="ri-settings-3-line"></i>
+          <span>Procedimentos</span>
+        </button>
+
+        <button class="menu-btn active" onclick="window.location.href='produtos.html'">
+          <i class="ri-box-3-line"></i>
+          <span>Produtos</span>
+        </button>
+
+        <button class="menu-btn " onclick="window.location.href='manuais.html'">
+          <i class="ri-book-2-line"></i>
+          <span>Manuais</span>
+        </button>
+ <button class="menu-btn" onclick="window.location.href='usuarios.html'">
+            <i class="ri-book-2-line"></i>
+            <span>Usuários</span>
+          </button>
+      </div>
+    </div>
+
+    <div class="sidebar-bottom">
+
+      <button class="logout-btn" onclick="sairSistema()">
+        <i class="ri-logout-box-r-line"></i>
+        <span>Sair</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <img src="../../img/logo1.png" alt="Logo">
+        <div class="topbar-text">
+          <h2>Acompanhamento Solicitações Produto</h2>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-card">
+      <div class="abas">
+        <button class="aba ativa" data-aba="encaminhar">Encaminhar</button>
+        <button class="aba" data-aba="encaminhados">Encaminhados</button>
+      </div>
+
+      <div class="filtros">
+        <input id="fBusca" placeholder="Buscar por ID, chamado, solicitante, sistema...">
+        <select id="fPrioridade">
+          <option value="">Prioridade</option>
+          <option>Crítica</option>
+          <option>Alta</option>
+          <option>Média</option>
+          <option>Baixa</option>
+        </select>
+        <select id="fStatus">
+          <option value="">Status</option>
+          <option>Aberto</option>
+          <option>Andamento</option>
+          <option>Finalizado</option>
+          <option>Em Aberto</option>
+          <option>Em Atendimento</option>
+          <option>Aguardando Solicitante</option>
+          <option>Aguardando Terceiros</option>
+        </select>
+      </div>
+
+      <div id="conteudo">
+        <div class="loading">Carregando...</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2><i class="ri-send-plane-line"></i> Abrir solicitação para produto</h2>
+      <button class="fechar-modal" onclick="fecharModal()">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <input type="hidden" id="mId">
+
+      <div class="form-grid">
+        <div class="campo">
+          <label>ID</label>
+          <input type="text" id="mIdLabel" class="readonly-box" readonly>
+        </div>
+
+        <div class="campo">
+          <label>Chamado</label>
+          <input type="text" id="mChamado" class="readonly-box" readonly>
+        </div>
+
+        <div class="campo">
+          <label>Solicitante</label>
+          <input type="text" id="mSolicitante" class="readonly-box" readonly>
+        </div>
+
+        <div class="campo">
+          <label>Prioridade</label>
+          <input type="text" id="mPrioridade" class="readonly-box" readonly>
+        </div>
+
+        <div class="campo">
+          <label>Sistema</label>
+          <input type="text" id="mSistema" class="readonly-box" readonly>
+        </div>
+
+        <div class="campo">
+          <label>Serviço</label>
+          <input type="text" id="mServico" class="readonly-box" readonly>
+        </div>
+
+        <div class="campo full">
+          <label>Descrição do problema</label>
+          <textarea id="mDescricaoProblema" class="readonly-box" readonly></textarea>
+        </div>
+
+        <div class="campo full">
+          <label>1. Situação Atual</label>
+          <textarea id="mSituacaoAtual" placeholder="Descrever o problema, dificuldade ou situação que exige uma mudança/alteração, tal como ela acontece hoje"></textarea>
+        </div>
+
+        <div class="campo full">
+          <label>2. Solicitação</label>
+          <textarea id="mSolicitacao" placeholder="Descrever o que deseja que seja realizado e/ou como espera que a situação fique depois do desenvolvimento proposto"></textarea>
+        </div>
+
+        <div class="campo full">
+          <label>3. Impactos</label>
+          <div class="impactos-box">
+            <label class="check-item">
+              <input type="checkbox" name="impactos" value="Redução de custos">
+              <span>Redução de custos</span>
+            </label>
+
+            <label class="check-item">
+              <input type="checkbox" name="impactos" value="Incremento de receita">
+              <span>Incremento de receita</span>
+            </label>
+
+            <label class="check-item">
+              <input type="checkbox" name="impactos" value="Melhoria Operacional">
+              <span>Melhoria Operacional</span>
+            </label>
+
+            <label class="check-item">
+              <input type="checkbox" name="impactos" value="Redução de Perda">
+              <span>Redução de Perda</span>
+            </label>
+
+            <label class="check-item">
+              <input type="checkbox" name="impactos" value="Melhoria sistêmica">
+              <span>Melhoria sistêmica</span>
+            </label>
+
+            <label class="check-item">
+              <input type="checkbox" name="impactos" value="Inovação">
+              <span>Inovação</span>
+            </label>
+
+            <div class="outros-box">
+              <label class="check-item">
+                <input type="checkbox" id="impactoOutrosCheck">
+                <span>Outros. Qual(is)?</span>
+              </label>
+              <input type="text" id="impactoOutrosTexto" placeholder="Descreva outros impactos">
+            </div>
+          </div>
+        </div>
+
+        <div class="campo full">
+          <label>4. Comentários</label>
+          <textarea id="mComentarios" placeholder="Comentários adicionais"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancelar" onclick="fecharModal()">Cancelar</button>
+      <button class="btn-salvar" onclick="salvarSolicitacao()">Salvar solicitação</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API_URL = "https://script.google.com/macros/s/AKfycbyLjFdg6IySwyMi1G8Hl2l0IoZvQHr8BoEf72h17iXRCx5nrwcT-SFtwF9b6bIDM_0/exec";
+
+  let usuario = (localStorage.getItem("nomeUsuario") || "").trim();
+  if (!usuario) {
+    alert("Você precisa estar logado para acessar esta página.");
+    window.location.href = "../../index.html";
+  } else {
+    document.getElementById("userName").textContent = usuario;
+  }
+
+  let abaAtual = "encaminhar";
+  let listaPendentes = [];
+  let listaEncaminhados = [];
+  let chamadoSelecionado = null;
+
+  function jsonp(url) {
+    return new Promise((resolve, reject) => {
+      const cb = "cb_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+      const script = document.createElement("script");
+
+      window[cb] = (data) => {
+        resolve(data);
+        try { delete window[cb]; } catch (e) {}
+        script.remove();
+      };
+
+      script.src = url + (url.includes("?") ? "&" : "?") + "callback=" + cb;
+
+      script.onerror = () => {
+        reject(new Error("Erro ao chamar API."));
+        try { delete window[cb]; } catch (e) {}
+        script.remove();
+      };
+
+      document.body.appendChild(script);
+    });
+  }
+
+  async function carregarDados() {
+    try {
+      document.getElementById("conteudo").innerHTML = '<div class="loading">Carregando...</div>';
+
+      const [pendentes, encaminhados] = await Promise.all([
+        jsonp(API_URL + "?action=listarPendentesProduto"),
+        jsonp(API_URL + "?action=listarEncaminhadosProduto")
+      ]);
+
+      if (!pendentes.ok) throw new Error(pendentes.error || "Erro ao carregar pendentes.");
+      if (!encaminhados.ok) throw new Error(encaminhados.error || "Erro ao carregar encaminhados.");
+
+      listaPendentes = pendentes.chamados || [];
+      listaEncaminhados = encaminhados.chamados || [];
+
+      render();
+    } catch (err) {
+      document.getElementById("conteudo").innerHTML = `
+        <div class="loading">
+          ${err.message || "Erro ao carregar dados."}
+        </div>
+      `;
+    }
+  }
+
+  function getListaAtual() {
+    return abaAtual === "encaminhar" ? listaPendentes : listaEncaminhados;
+  }
+
+  function getStatusNormalizado(status) {
+    const s = String(status || "").trim().toLowerCase();
+
+    if (s === "aberto" || s === "em aberto") return "Aberto";
+    if (s === "andamento" || s === "em andamento" || s === "em atendimento") return "Andamento";
+    if (s === "finalizado") return "Finalizado";
+
+    return status || "";
+  }
+
+  function getClasseStatus(status) {
+    if (abaAtual === "encaminhar") return "andamento";
+
+    const st = getStatusNormalizado(status);
+    if (st === "Aberto") return "aberto";
+    if (st === "Andamento") return "andamento";
+    return "finalizado";
+  }
+
+  function render() {
+    const conteudo = document.getElementById("conteudo");
+    const busca = document.getElementById("fBusca").value.toLowerCase().trim();
+    const prioridade = document.getElementById("fPrioridade").value;
+    const statusFiltro = document.getElementById("fStatus").value;
+
+    let lista = [...getListaAtual()];
+
+    lista = lista.filter(item => {
+      const texto = `
+        ${item.ID || ""}
+        ${item.Chamado || ""}
+        ${item.Solicitante || ""}
+        ${item.Cedente || ""}
+        ${item.Responsavel || ""}
+        ${item.Prioridade || ""}
+        ${item.Sistema || ""}
+        ${item.Servico || ""}
+        ${item.DescricaoProblema || ""}
+        ${item.SituacaoAtual || ""}
+        ${item.Solicitacao || ""}
+        ${item.StatusProduto || ""}
+        ${item.StatusTI || ""}
+        ${item.Status || ""}
+      `.toLowerCase();
+
+      const statusItem = abaAtual === "encaminhar"
+        ? "Andamento"
+        : getStatusNormalizado(item.StatusProduto);
+
+      return (
+        (!busca || texto.includes(busca)) &&
+        (!prioridade || item.Prioridade === prioridade) &&
+        (!statusFiltro || statusItem === getStatusNormalizado(statusFiltro))
+      );
+    });
+
+    if (abaAtual === "encaminhar") {
+      conteudo.innerHTML = `
+        <div class="board" style="grid-template-columns: 1fr;">
+          ${renderColuna("Andamento", lista)}
+        </div>
+      `;
+      return;
+    }
+
+    const abertos = lista.filter(i => getStatusNormalizado(i.StatusProduto) === "Aberto");
+    const andamentos = lista.filter(i => getStatusNormalizado(i.StatusProduto) === "Andamento");
+    const finalizados = lista.filter(i => getStatusNormalizado(i.StatusProduto) === "Finalizado");
+
+    conteudo.innerHTML = `
+      <div class="board">
+        ${renderColuna("Aberto", abertos)}
+        ${renderColuna("Andamento", andamentos)}
+        ${renderColuna("Finalizados", finalizados)}
+      </div>
+    `;
+  }
+
+  function renderColuna(titulo, lista) {
+    return `
+      <div class="coluna">
+        <div class="coluna-header">
+          <h3>${titulo}</h3>
+          <span class="contador">${lista.length}</span>
+        </div>
+
+        <div class="lista-cards">
+          ${
+            lista.length
+              ? lista.map(item => renderCard(item)).join("")
+              : `<div class="vazio">Nenhum item nesta etapa.</div>`
+          }
+        </div>
+      </div>
+    `;
+  }
+
+  function renderCard(item) {
+    const statusAtual = abaAtual === "encaminhar"
+      ? "Andamento"
+      : getStatusNormalizado(item.StatusProduto);
+
+    const botaoAbrir = abaAtual === "encaminhar"
+      ? `<button class="btn-card btn-principal" onclick="abrirModal('${escapeHtmlAttr(item.ID)}')">
+          <i class="ri-send-plane-line"></i> Abrir solicitação
+        </button>`
+      : "";
+
+    const botoesStatus = abaAtual === "encaminhados"
+      ? `
+        <button class="btn-card btn-secundario" onclick="atualizarStatus('${escapeHtmlAttr(item.ID)}', 'Aberto')">Aberto</button>
+        <button class="btn-card btn-secundario" onclick="atualizarStatus('${escapeHtmlAttr(item.ID)}', 'Andamento')">Andamento</button>
+        <button class="btn-card btn-secundario" onclick="atualizarStatus('${escapeHtmlAttr(item.ID)}', 'Finalizado')">Finalizado</button>
+      `
+      : "";
+
+    const impactosHtml = item.Impactos
+      ? item.Impactos.split("|").map(x => `<span class="badge">${escapeHtml(x.trim())}</span>`).join("")
+      : "";
+
+    return `
+      <div class="postit ${getClasseStatus(statusAtual)}">
+        <div class="topo-card">
+          <span class="tag-id">${escapeHtml(item.Chamado || ("ID " + item.ID))}</span>
+          <span class="prioridade">${escapeHtml(item.Prioridade || "-")}</span>
+        </div>
+
+        <h4>${escapeHtml(item.Sistema || item.Servico || item.Chamado || "Solicitação")}</h4>
+
+        <div class="meta">
+          <span><strong>ID:</strong> ${escapeHtml(item.ID || "-")}</span>
+          <span><strong>Solicitante:</strong> ${escapeHtml(item.Solicitante || "-")}</span>
+          <span><strong>Responsável:</strong> ${escapeHtml(item.Responsavel || "-")}</span>
+          <span><strong>Status:</strong> ${escapeHtml(statusAtual || "-")}</span>
+        </div>
+
+        <div class="descricao">${escapeHtml(
+          abaAtual === "encaminhar"
+            ? (item.DescricaoProblema || "Sem descrição.")
+            : (item.Solicitacao || item.DescricaoProblema || "Sem descrição.")
+        )}</div>
+
+        ${abaAtual === "encaminhados" && impactosHtml ? `<div>${impactosHtml}</div>` : ""}
+
+        <div class="acoes" style="margin-top:10px;">
+          ${botaoAbrir}
+          ${botoesStatus}
+        </div>
+      </div>
+    `;
+  }
+
+  function abrirModal(id) {
+    const item = listaPendentes.find(x => String(x.ID) === String(id));
+    if (!item) return;
+
+    chamadoSelecionado = item;
+
+    document.getElementById("mId").value = item.ID || "";
+    document.getElementById("mIdLabel").value = item.ID || "";
+    document.getElementById("mChamado").value = item.Chamado || "";
+    document.getElementById("mSolicitante").value = item.Solicitante || "";
+    document.getElementById("mPrioridade").value = item.Prioridade || "";
+    document.getElementById("mSistema").value = item.Sistema || "";
+    document.getElementById("mServico").value = item.Servico || "";
+    document.getElementById("mDescricaoProblema").value = item.DescricaoProblema || "";
+
+    document.getElementById("mSituacaoAtual").value = item.DescricaoProblema || "";
+    document.getElementById("mSolicitacao").value = "";
+    document.getElementById("mComentarios").value = "";
+    document.getElementById("impactoOutrosCheck").checked = false;
+    document.getElementById("impactoOutrosTexto").value = "";
+
+    document.querySelectorAll("input[name='impactos']").forEach(el => {
+      el.checked = false;
+    });
+
+    document.getElementById("modalOverlay").classList.add("ativo");
+  }
+
+  function fecharModal() {
+    document.getElementById("modalOverlay").classList.remove("ativo");
+    chamadoSelecionado = null;
+  }
+
+  function coletarImpactos() {
+    const selecionados = [...document.querySelectorAll("input[name='impactos']:checked")]
+      .map(el => el.value);
+
+    const outrosCheck = document.getElementById("impactoOutrosCheck").checked;
+    const outrosTexto = document.getElementById("impactoOutrosTexto").value.trim();
+
+    if (outrosCheck && outrosTexto) {
+      selecionados.push("Outros: " + outrosTexto);
+    } else if (outrosCheck) {
+      selecionados.push("Outros");
+    }
+
+    return selecionados.join(" | ");
+  }
+
+  async function salvarSolicitacao() {
+    try {
+      const id = document.getElementById("mId").value.trim();
+      const situacaoAtual = document.getElementById("mSituacaoAtual").value.trim();
+      const solicitacao = document.getElementById("mSolicitacao").value.trim();
+      const impactos = coletarImpactos();
+      const comentarios = document.getElementById("mComentarios").value.trim();
+
+      if (!id) {
+        alert("ID do chamado não encontrado.");
+        return;
+      }
+
+      if (!situacaoAtual) {
+        alert("Preencha a Situação Atual.");
+        return;
+      }
+
+      if (!solicitacao) {
+        alert("Preencha a Solicitação.");
+        return;
+      }
+
+      if (!impactos) {
+        alert("Selecione pelo menos um impacto.");
+        return;
+      }
+
+      const qs = new URLSearchParams({
+        action: "abrirSolicitacaoProduto",
+        id,
+        situacaoAtual,
+        solicitacao,
+        impactos,
+        comentarios,
+        usuario
+      });
+
+      const r = await jsonp(API_URL + "?" + qs.toString());
+
+      if (!r.ok) {
+        alert(r.error || "Erro ao salvar solicitação.");
+        return;
+      }
+
+      sessionStorage.setItem("emailProduto", JSON.stringify(r.email || {}));
+      fecharModal();
+      await carregarDados();
+      window.location.href = "emailproduto.html";
+    } catch (err) {
+      alert(err.message || "Erro ao salvar solicitação.");
+    }
+  }
+
+  async function atualizarStatus(id, status) {
+    try {
+      const confirmado = confirm(`Deseja alterar o status para "${status}"?`);
+      if (!confirmado) return;
+
+      const qs = new URLSearchParams({
+        action: "atualizarStatusProduto",
+        id,
+        status
+      });
+
+      const r = await jsonp(API_URL + "?" + qs.toString());
+
+      if (!r.ok) {
+        alert(r.error || "Erro ao atualizar status.");
+        return;
+      }
+
+      await carregarDados();
+    } catch (err) {
+      alert(err.message || "Erro ao atualizar status.");
+    }
+  }
+
+  function sairSistema() {
+    localStorage.clear();
+    window.location.href = "../../index.html";
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+  }
+
+  function escapeHtmlAttr(value) {
+    return String(value ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;");
+  }
+
+  document.querySelectorAll(".aba").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".aba").forEach(b => b.classList.remove("ativa"));
+      btn.classList.add("ativa");
+      abaAtual = btn.dataset.aba;
+      render();
+    });
+  });
+
+  document.getElementById("fBusca").addEventListener("input", render);
+  document.getElementById("fPrioridade").addEventListener("change", render);
+  document.getElementById("fStatus").addEventListener("change", render);
+
+  document.getElementById("modalOverlay").addEventListener("click", (e) => {
+    if (e.target.id === "modalOverlay") {
+      fecharModal();
+    }
+  });
+
+  carregarDados();
+  setInterval(carregarDados, 180000);
+</script>
+</body>
+</html>

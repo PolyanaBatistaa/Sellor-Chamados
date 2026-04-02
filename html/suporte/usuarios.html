@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestão de Usuários</title>
+
+  <link rel="icon" type="image/png" href="../img/logo1.png" />
+  <link href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" rel="stylesheet" />
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: #F4F6F9;
+      color: #0E3B2E;
+    }
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 270px;
+      background: linear-gradient(180deg, #0E3B2E 0%, #145A3A 100%);
+      color: #fff;
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 4px 0 18px rgba(14, 59, 46, 0.15);
+    }
+
+    .sidebar-top {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .logo-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 6px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.14);
+    }
+
+    .logo-box img {
+      width: 46px;
+      height: 46px;
+      object-fit: contain;
+      padding: 5px;
+    }
+
+    .logo-text h1 {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .logo-text p {
+      font-size: 12px;
+      opacity: 0.8;
+    }
+
+    .user-box {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .user-box small {
+      display: block;
+      font-size: 12px;
+      opacity: 0.8;
+      margin-bottom: 6px;
+    }
+
+    .user-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .menu-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .menu-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.7;
+      padding: 0 8px 6px;
+    }
+
+    .menu-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #fff;
+      border-radius: 12px;
+      padding: 13px 14px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .menu-btn i {
+      font-size: 18px;
+      min-width: 18px;
+    }
+
+    .menu-btn:hover {
+      background: rgba(255,255,255,0.10);
+    }
+
+    .menu-btn.active {
+      background: #fff;
+      color: #0E3B2E;
+      font-weight: 700;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+    }
+
+    .sidebar-bottom {
+      padding-top: 18px;
+      border-top: 1px solid rgba(255,255,255,0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .logout-btn,
+    .btn-topo,
+    .btn-refresh,
+    .btn,
+    .btn-secondary,
+    .btn-warning,
+    .btn-success,
+    .btn-danger {
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-weight: 600;
+    }
+
+    .logout-btn {
+      width: 100%;
+      background: rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.86);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 500;
+      border: 1px solid rgba(255,255,255,0.10);
+    }
+
+    .logout-btn:hover {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+    }
+
+    .main {
+      flex: 1;
+      padding: 28px;
+      overflow-x: hidden;
+    }
+
+    .topbar {
+      background: #fff;
+      border-radius: 18px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(14, 59, 46, 0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .topbar-left img {
+      height: 42px;
+      object-fit: contain;
+    }
+
+    .topbar-text h2 {
+      font-size: 24px;
+      color: #0E3B2E;
+      margin-bottom: 4px;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 20px;
+    }
+
+    .content-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(14, 59, 46, 0.08);
+      min-width: 0;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .page-header h3 {
+      font-size: 22px;
+      color: #0E3B2E;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .muted {
+      color: #6B7280;
+      font-size: 13px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .search-box input,
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #D1D5DB;
+      font-size: 14px;
+      outline: none;
+      background: #fff;
+      transition: 0.2s;
+    }
+
+    .search-box input:focus,
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: #145A3A;
+      box-shadow: 0 0 0 3px rgba(20, 90, 58, 0.10);
+    }
+
+    .btn-refresh {
+      background: #EAF5F2;
+      color: #0E3B2E;
+      padding: 11px 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-refresh:hover {
+      background: #d7ece7;
+    }
+
+    .btn {
+      background: #145A3A;
+      color: #fff;
+      padding: 11px 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn:hover {
+      background: #0b4b31;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: #E5E7EB;
+      color: #374151;
+      padding: 11px 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-secondary:hover {
+      background: #D1D5DB;
+    }
+
+    .btn-success {
+      background: #177245;
+      color: #fff;
+      padding: 11px 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-success:hover {
+      background: #125b37;
+    }
+
+    .btn-danger {
+      background: #B53636;
+      color: #fff;
+      padding: 11px 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-danger:hover {
+      background: #932c2c;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow: auto;
+      border: 1px solid #eef2f1;
+      border-radius: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 900px;
+    }
+
+    th, td {
+      padding: 14px;
+      text-align: left;
+      border-bottom: 1px solid #edf1f0;
+      font-size: 14px;
+      vertical-align: middle;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: #f7faf9;
+      color: #0c442c;
+      z-index: 2;
+    }
+
+    tbody tr {
+      transition: .18s ease;
+      cursor: pointer;
+    }
+
+    tbody tr:hover {
+      background: #f6fbfa;
+    }
+
+    tbody tr.active {
+      background: rgba(172,243,243,.28);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 90px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .badge.ok {
+      background: #daf4e7;
+      color: #177245;
+    }
+
+    .badge.no {
+      background: #fde5e5;
+      color: #b53636;
+    }
+
+    .badge.empty {
+      background: #f3f1df;
+      color: #7b6a19;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: none;
+      background: #edf6f4;
+      color: #0c442c;
+      cursor: pointer;
+      font-size: 18px;
+      transition: .2s;
+    }
+
+    .icon-btn:hover {
+      background: #dcefeb;
+      transform: translateY(-1px);
+    }
+
+    .empty-state {
+      padding: 30px 22px;
+      text-align: center;
+      color: #6d8078;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 8px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #355047;
+    }
+
+    .readonly {
+      background: #f2f5f4 !important;
+      color: #61706a;
+      cursor: not-allowed;
+    }
+
+    .form-footer {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    .status-box {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 14px;
+      display: none;
+      line-height: 1.45;
+    }
+
+    .status-success {
+      display: block;
+      background: #e5f7ee;
+      color: #196c43;
+      border: 1px solid #ccecd8;
+    }
+
+    .status-error {
+      display: block;
+      background: #fdecec;
+      color: #a62d2d;
+      border: 1px solid #f4c9c9;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 620px;
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.18);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 18px 20px;
+      background: #0E3B2E;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .modal-header h4 {
+      font-size: 18px;
+      margin: 0;
+    }
+
+    .close-modal {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 20px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .modal-footer {
+      padding: 0 20px 20px;
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 1200px) {
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 980px) {
+      .layout {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+      }
+
+      .main {
+        padding: 18px;
+      }
+
+      .menu-group {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .content-card {
+        padding: 18px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="logo-box">
+          <img src="../../img/logob.png" alt="Logo" />
+          <div class="logo-text">
+            <h1>Portal Interno</h1>
+            <p>Central de navegação</p>
+          </div>
+        </div>
+
+        <div class="user-box">
+          <small>Usuário logado</small>
+          <div class="user-name">
+            <i class="ri-user-3-line"></i>
+            <span id="userName"></span>
+          </div>
+        </div>
+
+        <div class="menu-group">
+          <div class="menu-title">Menu principal</div>
+
+          <button class="menu-btn" onclick="window.location.href='../suporte.html'">
+            <i class="ri-line-chart-line"></i>
+            <span>Dashboard</span>
+          </button>
+
+          <button class="menu-btn" onclick="window.location.href='abrirchamadosuporte.html'">
+            <i class="ri-add-circle-line"></i>
+            <span>Novo Chamado</span>
+          </button>
+
+          <button class="menu-btn" onclick="window.location.href='pegarchamado.html'">
+            <i class="ri-file-list-3-line"></i>
+            <span>Acompanhar Chamado</span>
+          </button>
+
+          <button class="menu-btn" onclick="window.location.href='acompanhamentoprocedimento.html'">
+            <i class="ri-settings-3-line"></i>
+            <span>Procedimentos</span>
+          </button>
+
+          <button class="menu-btn" onclick="window.location.href='produtos.html'">
+            <i class="ri-box-3-line"></i>
+            <span>Produtos</span>
+          </button>
+
+          <button class="menu-btn" onclick="window.location.href='manuais.html'">
+            <i class="ri-book-2-line"></i>
+            <span>Manuais</span>
+          </button>
+
+          <button class="menu-btn active" onclick="window.location.href='usuarios.html'">
+            <i class="ri-user-settings-line"></i>
+            <span>Usuários</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-bottom">
+        <button class="logout-btn" onclick="sairSistema()">
+          <i class="ri-logout-box-r-line"></i>
+          <span>Sair</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <img src="../../img/logo1.png" alt="Logo" />
+          <div class="topbar-text">
+            <h2>Gestão de Usuários</h2>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button onclick="carregarUsuarios()" class="btn-refresh">
+            <i class="ri-refresh-line"></i> Atualizar
+          </button>
+        </div>
+      </div>
+
+      <div class="content-grid">
+        <div class="content-card">
+          <div class="page-header">
+            <h3><i class="ri-file-list-3-line"></i> Usuários cadastrados</h3>
+            <span class="muted" id="totalRegistros">0 registros</span>
+          </div>
+
+          <div class="controls">
+            <div class="search-box">
+              <input
+                type="text"
+                id="filtro"
+                placeholder="Pesquisar por nome, email, tipo, status..."
+                oninput="filtrarTabela()"
+              />
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Data Cadastro</th>
+                  <th>Email</th>
+                  <th>Liberado</th>
+                  <th>Tipo</th>
+                  <th>Nome</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyUsuarios">
+                <tr>
+                  <td colspan="7" class="empty-state">Carregando usuários...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="content-card">
+          <div class="page-header">
+            <h3><i class="ri-user-settings-line"></i> Dados do usuário</h3>
+            <span class="muted">Edite apenas liberado, tipo e nome</span>
+          </div>
+
+          <form id="formUsuario" onsubmit="salvarUsuario(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="id">ID</label>
+                <input type="text" id="id" class="readonly" readonly />
+              </div>
+
+              <div class="form-group">
+                <label for="dataCadastro">Data de Cadastro</label>
+                <input type="text" id="dataCadastro" class="readonly" readonly />
+              </div>
+
+              <div class="form-group full">
+                <label for="email">Email</label>
+                <input type="email" id="email" class="readonly" readonly />
+              </div>
+
+              <div class="form-group">
+                <label for="liberado">Liberado</label>
+                <select id="liberado">
+                  <option value="">Selecione</option>
+                  <option value="Sim">Sim</option>
+                  <option value="Não">Não</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="tipo">Tipo</label>
+                <select id="tipo">
+                  <option value="">Selecione</option>
+                  <option value="solicitante">solicitante</option>
+                  <option value="suporte">suporte</option>
+                </select>
+              </div>
+
+              <div class="form-group full">
+                <label for="nome">Nome</label>
+                <input type="text" id="nome" placeholder="Digite o nome" />
+              </div>
+            </div>
+
+            <div class="form-footer">
+              <button type="submit" class="btn">
+                <i class="ri-save-line"></i> Salvar
+              </button>
+
+              <button type="button" class="btn-secondary" onclick="limparFormulario()">
+                <i class="ri-eraser-line"></i> Limpar
+              </button>
+            </div>
+
+            <div id="statusBox" class="status-box"></div>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-overlay" id="emailModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h4><i class="ri-mail-send-line"></i> Encaminhar e-mail de liberação</h4>
+        <button class="close-modal" type="button" onclick="fecharModalEmail()">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="modalEmailDestino">Destinatário</label>
+          <input type="email" id="modalEmailDestino" readonly class="readonly" />
+        </div>
+
+        <div class="form-group">
+          <label for="modalEmailAssunto">Assunto</label>
+          <input type="text" id="modalEmailAssunto" />
+        </div>
+
+        <div class="form-group">
+          <label for="modalEmailMensagem">Mensagem</label>
+          <textarea id="modalEmailMensagem" rows="8"></textarea>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="fecharModalEmail()">
+          <i class="ri-close-line"></i> Cancelar
+        </button>
+
+        <button type="button" class="btn-success" onclick="enviarEmailLiberacao()">
+          <i class="ri-send-plane-fill"></i> Enviar e-mail
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbyxLmGe69pN2JuzZpYVAgEuIIUdS53Op7dmng_B07Qd0ZnzskLd5zuMTaT8JL3OQork/exec";
+
+    let listaUsuarios = [];
+    let usuarioSelecionadoId = "";
+    let senhaAtualUsuario = "";
+    let dadosUltimoSalvo = null;
+
+    (function carregarNomeUsuario() {
+      const nomeUsuario =
+        localStorage.getItem("nomeUsuario") ||
+        localStorage.getItem("Nome") ||
+        localStorage.getItem("nome") ||
+        "Usuário";
+
+      document.getElementById("userName").textContent = nomeUsuario;
+    })();
+
+    function jsonp(url) {
+      return new Promise((resolve, reject) => {
+        const callbackName = "jsonp_callback_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+        const script = document.createElement("script");
+
+        window[callbackName] = function(data) {
+          resolve(data);
+          script.remove();
+          delete window[callbackName];
+        };
+
+        script.src = url + (url.includes("?") ? "&" : "?") + "callback=" + callbackName;
+
+        script.onerror = function() {
+          reject(new Error("Falha ao conectar ao Apps Script."));
+          script.remove();
+          delete window[callbackName];
+        };
+
+        document.body.appendChild(script);
+      });
+    }
+
+    function montarUrl(params = {}) {
+      const query = new URLSearchParams(params);
+      return URL_SCRIPT + "?" + query.toString();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      carregarUsuarios();
+    });
+
+    function mostrarStatus(msg, tipo = "success") {
+      const box = document.getElementById("statusBox");
+      box.className = "status-box " + (tipo === "success" ? "status-success" : "status-error");
+      box.textContent = msg;
+    }
+
+    function limparStatus() {
+      const box = document.getElementById("statusBox");
+      box.className = "status-box";
+      box.textContent = "";
+    }
+
+    function escapeHtml(texto) {
+      if (texto == null) return "";
+      return String(texto)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function escapeJsString(texto) {
+      return String(texto ?? "")
+        .replace(/\\/g, "\\\\")
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '\\"')
+        .replace(/\n/g, "\\n")
+        .replace(/\r/g, "");
+    }
+
+    function badgeLiberado(valor) {
+      if (!valor) return `<span class="badge empty">Vazio</span>`;
+      if (String(valor).toLowerCase() === "sim") return `<span class="badge ok">Sim</span>`;
+      if (String(valor).toLowerCase() === "não" || String(valor).toLowerCase() === "nao") return `<span class="badge no">Não</span>`;
+      return `<span class="badge empty">${escapeHtml(valor)}</span>`;
+    }
+
+    function valorOuVazio(v) {
+      return v == null ? "" : String(v);
+    }
+
+    async function carregarUsuarios() {
+      try {
+        document.getElementById("tbodyUsuarios").innerHTML = `
+          <tr><td colspan="7" class="empty-state">Carregando usuários...</td></tr>
+        `;
+
+        const url = montarUrl({ action: "listarUsuarios" });
+        const resp = await jsonp(url);
+
+        if (!resp.ok) {
+          throw new Error(resp.message || "Erro ao listar usuários.");
+        }
+
+        listaUsuarios = Array.isArray(resp.data) ? resp.data : [];
+        renderizarTabela(listaUsuarios);
+
+      } catch (err) {
+        document.getElementById("tbodyUsuarios").innerHTML = `
+          <tr><td colspan="7" class="empty-state">Erro ao carregar: ${escapeHtml(err.message)}</td></tr>
+        `;
+      }
+    }
+
+    function renderizarTabela(lista) {
+      const tbody = document.getElementById("tbodyUsuarios");
+      const total = document.getElementById("totalRegistros");
+
+      total.textContent = `${lista.length} registro${lista.length !== 1 ? "s" : ""}`;
+
+      if (!lista.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-state">Nenhum registro encontrado.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = lista.map(user => {
+        const id = valorOuVazio(user.ID);
+        const idJs = escapeJsString(id);
+
+        return `
+          <tr class="${usuarioSelecionadoId === id ? "active" : ""}" onclick="selecionarUsuario('${idJs}')">
+            <td>${escapeHtml(id)}</td>
+            <td>${escapeHtml(user["Data de Cadastro"] || "")}</td>
+            <td>${escapeHtml(user.Email || "")}</td>
+            <td>${badgeLiberado(user.Liberado)}</td>
+            <td>${escapeHtml(user.Tipo || "")}</td>
+            <td>${escapeHtml(user.Nome || "")}</td>
+            <td>
+              <div class="actions">
+                <button class="icon-btn" type="button" title="Editar" onclick="event.stopPropagation(); selecionarUsuario('${idJs}')">
+                  <i class="ri-pencil-line"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function filtrarTabela() {
+      const termo = document.getElementById("filtro").value.trim().toLowerCase();
+
+      if (!termo) {
+        renderizarTabela(listaUsuarios);
+        return;
+      }
+
+      const filtrados = listaUsuarios.filter(u => {
+        return [
+          u.ID,
+          u["Data de Cadastro"],
+          u.Email,
+          u.Liberado,
+          u.Tipo,
+          u.Nome
+        ].some(v => String(v || "").toLowerCase().includes(termo));
+      });
+
+      renderizarTabela(filtrados);
+    }
+
+    function preencherFormulario(user) {
+      document.getElementById("id").value = valorOuVazio(user.ID);
+      document.getElementById("dataCadastro").value = valorOuVazio(user["Data de Cadastro"]);
+      document.getElementById("email").value = valorOuVazio(user.Email);
+      document.getElementById("liberado").value = valorOuVazio(user.Liberado);
+      document.getElementById("tipo").value = valorOuVazio(user.Tipo);
+      document.getElementById("nome").value = valorOuVazio(user.Nome);
+
+      senhaAtualUsuario = valorOuVazio(user.Senha);
+    }
+
+    function limparFormulario() {
+      document.getElementById("formUsuario").reset();
+      document.getElementById("id").value = "";
+      document.getElementById("dataCadastro").value = "";
+      document.getElementById("email").value = "";
+      usuarioSelecionadoId = "";
+      senhaAtualUsuario = "";
+      dadosUltimoSalvo = null;
+      limparStatus();
+      renderizarTabela(listaUsuarios);
+    }
+
+    async function selecionarUsuario(id) {
+      try {
+        usuarioSelecionadoId = String(id);
+        renderizarTabela(listaUsuarios);
+
+        const url = montarUrl({
+          action: "buscarUsuario",
+          id: id
+        });
+
+        const resp = await jsonp(url);
+
+        if (!resp.ok) {
+          throw new Error(resp.message || "Usuário não encontrado.");
+        }
+
+        preencherFormulario(resp.data);
+        limparStatus();
+
+      } catch (err) {
+        mostrarStatus(err.message, "error");
+      }
+    }
+
+    async function salvarUsuario(event) {
+      event.preventDefault();
+
+      try {
+        limparStatus();
+
+        const payload = {
+          action: "salvarUsuario",
+          id: document.getElementById("id").value.trim(),
+          dataCadastro: document.getElementById("dataCadastro").value.trim(),
+          email: document.getElementById("email").value.trim(),
+          senha: senhaAtualUsuario,
+          liberado: document.getElementById("liberado").value.trim(),
+          tipo: document.getElementById("tipo").value.trim(),
+          nome: document.getElementById("nome").value.trim()
+        };
+
+        if (!payload.id) {
+          mostrarStatus("Selecione um usuário para editar.", "error");
+          return;
+        }
+
+        if (!payload.email) {
+          mostrarStatus("Email não encontrado para este usuário.", "error");
+          return;
+        }
+
+        const url = montarUrl(payload);
+        const resp = await jsonp(url);
+
+        if (!resp.ok) {
+          throw new Error(resp.message || "Erro ao salvar usuário.");
+        }
+
+        mostrarStatus(resp.message || "Usuário salvo com sucesso.");
+        usuarioSelecionadoId = resp.id || payload.id || "";
+
+        dadosUltimoSalvo = {
+          id: usuarioSelecionadoId,
+          email: payload.email,
+          nome: payload.nome,
+          tipo: payload.tipo,
+          liberado: payload.liberado
+        };
+
+        await carregarUsuarios();
+
+        if (usuarioSelecionadoId) {
+          const registro = listaUsuarios.find(x => String(x.ID) === String(usuarioSelecionadoId));
+          if (registro) {
+            preencherFormulario(registro);
+          }
+        }
+
+        if (String(payload.liberado).toLowerCase() === "sim") {
+          abrirModalEmail({
+            email: payload.email,
+            nome: payload.nome,
+            tipo: payload.tipo,
+            id: usuarioSelecionadoId
+          });
+        }
+
+      } catch (err) {
+        mostrarStatus(err.message, "error");
+      }
+    }
+
+    function abrirModalEmail(dados) {
+      document.getElementById("modalEmailDestino").value = dados.email || "";
+      document.getElementById("modalEmailAssunto").value = "Acesso liberado ao sistema - Portal de Chamados Sellor";
+      document.getElementById("modalEmailMensagem").value =
+`Olá, ${dados.nome || ""}.
+
+Seu acesso ao sistema foi liberado com sucesso.
+
+Perfil de acesso: ${dados.tipo || ""}
+E-mail: ${dados.email || ""}
+
+Acesse o portal pelo link:
+https://polyanabatistaa.github.io/Sellor-Chamados/index.html
+
+Você já pode utilizar a plataforma normalmente.
+
+Atenciosamente,
+Equipe de Suporte`;
+
+      document.getElementById("emailModal").classList.add("show");
+    }
+
+    function fecharModalEmail() {
+      document.getElementById("emailModal").classList.remove("show");
+    }
+
+    function enviarEmailLiberacao() {
+      const email = document.getElementById("modalEmailDestino").value.trim();
+      const assunto = document.getElementById("modalEmailAssunto").value.trim();
+      const mensagem = document.getElementById("modalEmailMensagem").value.trim();
+
+      if (!email) {
+        alert("Email do destinatário não encontrado.");
+        return;
+      }
+
+      if (!assunto) {
+        alert("Informe o assunto do e-mail.");
+        return;
+      }
+
+      if (!mensagem) {
+        alert("Informe a mensagem do e-mail.");
+        return;
+      }
+
+      const outlookWebUrl =
+        "https://outlook.office.com/mail/deeplink/compose?" +
+        "to=" + encodeURIComponent(email) +
+        "&subject=" + encodeURIComponent(assunto) +
+        "&body=" + encodeURIComponent(mensagem);
+
+      const outlookAppUrl =
+        "ms-outlook://compose?to=" + encodeURIComponent(email) +
+        "&subject=" + encodeURIComponent(assunto) +
+        "&body=" + encodeURIComponent(mensagem);
+
+      const novaAba = window.open(outlookWebUrl, "_blank");
+
+      if (!novaAba) {
+        window.location.href = outlookAppUrl;
+      }
+
+      fecharModalEmail();
+      mostrarStatus("Tela de composição do Outlook aberta com sucesso.");
+    }
+
+    function sairSistema() {
+      localStorage.removeItem("nomeUsuario");
+      localStorage.removeItem("Nome");
+      localStorage.removeItem("nome");
+      window.location.href = "../index.html";
+    }
+  </script>
+</body>
+</html>

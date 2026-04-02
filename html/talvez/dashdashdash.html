@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard - Log de Chamados</title>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root{
+      --bg:#f4f4f4;
+      --card:#ffffff;
+      --text:#1f2937;
+      --muted:#6b7280;
+      --primary:#1e88e5;
+      --danger:#e53935;
+      --ok:#2e7d32;
+      --warn:#f9a825;
+      --border:#e5e7eb;
+      --shadow:0 6px 18px rgba(0,0,0,.08);
+      --radius:14px;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0; padding:18px;
+      font-family: Arial, sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+
+    header{
+      display:flex; gap:12px;
+      align-items:flex-start; justify-content:space-between;
+      flex-wrap:wrap;
+      margin-bottom:14px;
+    }
+
+    h1{
+      margin:0;
+      font-size:20px;
+      letter-spacing:.2px;
+    }
+
+    .sub{
+      margin-top:6px;
+      color:var(--muted);
+      font-size:12px;
+    }
+
+    .controls{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:end;
+      justify-content:flex-end;
+    }
+
+    .control{
+      background:var(--card);
+      padding:10px;
+      border:1px solid var(--border);
+      border-radius:12px;
+      box-shadow:var(--shadow);
+      min-width:160px;
+    }
+
+    label{
+      display:block;
+      font-size:11px;
+      color:var(--muted);
+      margin-bottom:6px;
+    }
+
+    input, select{
+      width:100%;
+      padding:9px 10px;
+      border-radius:10px;
+      border:1px solid var(--border);
+      outline:none;
+      background:#fff;
+      font-size:13px;
+    }
+
+    button{
+      border:none;
+      background:var(--primary);
+      color:white;
+      padding:10px 14px;
+      border-radius:12px;
+      cursor:pointer;
+      box-shadow:var(--shadow);
+      font-weight:700;
+    }
+    button.secondary{
+      background:#111827;
+    }
+    button:disabled{
+      opacity:.6;
+      cursor:not-allowed;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap:12px;
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:12px;
+    }
+
+    .kpis{
+      grid-column:1 / -1;
+      display:grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap:12px;
+    }
+
+    .kpi{
+      grid-column: span 3;
+      padding:14px;
+      border-radius:16px;
+      border:1px solid var(--border);
+      background:linear-gradient(180deg, #fff, #fafafa);
+    }
+    .kpi .t{ font-size:11px; color:var(--muted); }
+    .kpi .v{ font-size:20px; font-weight:800; margin-top:6px; }
+    .kpi .b{ margin-top:6px; font-size:12px; color:var(--muted); }
+
+    .col-6{ grid-column: span 6; }
+    .col-4{ grid-column: span 4; }
+    .col-8{ grid-column: span 8; }
+    .col-12{ grid-column: 1 / -1; }
+
+    .card h2{
+      margin:0 0 10px 0;
+      font-size:14px;
+    }
+
+    .muted{ color:var(--muted); font-size:12px; }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      background:white;
+      border-radius:12px;
+      overflow:hidden;
+      border:1px solid var(--border);
+    }
+    th, td{
+      border-bottom:1px solid var(--border);
+      padding:8px;
+      text-align:left;
+      font-size:12px;
+      vertical-align:top;
+      max-width:340px;
+      word-break:break-word;
+    }
+    th{
+      background:var(--primary);
+      color:white;
+      position:sticky;
+      top:0;
+      z-index:1;
+    }
+    tr:hover td{ background:#fafafa; }
+
+    .row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:10px;
+    }
+
+    .small{
+      font-size:11px;
+      color:var(--muted);
+    }
+
+    .badge{
+      font-weight:800;
+      font-size:11px;
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      display:inline-block;
+    }
+    .badge.ok{ color:var(--ok); }
+    .badge.bad{ color:var(--danger); }
+    .badge.warn{ color:var(--warn); }
+
+    .scroll{
+      max-height:420px;
+      overflow:auto;
+      border-radius:12px;
+    }
+
+    @media (max-width: 1100px){
+      .kpi{ grid-column: span 6; }
+      .col-6{ grid-column: span 12; }
+      .col-4{ grid-column: span 12; }
+      .col-8{ grid-column: span 12; }
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div>
+    <h1>Dashboard - Log de Chamados</h1>
+    <div class="sub" id="statusCarregamento">Carregando dados...</div>
+  </div>
+
+  <div class="controls">
+    <div class="control">
+      <label>SLA Atendimento (min)</label>
+      <input id="slaAtendimento" type="number" min="1" value="30"/>
+    </div>
+    <div class="control">
+      <label>SLA Resolução (min)</label>
+      <input id="slaResolucao" type="number" min="1" value="480"/>
+    </div>
+    <div class="control">
+      <label>Status</label>
+      <select id="fStatus"></select>
+    </div>
+    <div class="control">
+      <label>Usuário</label>
+      <select id="fUsuario"></select>
+    </div>
+    <div class="control">
+      <label>De (data)</label>
+      <input id="fDe" type="date"/>
+    </div>
+    <div class="control">
+      <label>Até (data)</label>
+      <input id="fAte" type="date"/>
+    </div>
+    <div class="control">
+      <label>Buscar ID</label>
+      <input id="fBusca" placeholder="ex: 1770318238690"/>
+    </div>
+    <button id="btnAplicar">Aplicar</button>
+    <button class="secondary" id="btnReset">Reset</button>
+  </div>
+</header>
+
+<div class="grid">
+
+  <div class="card col-12">
+    <div class="row">
+      <div>
+        <div class="small">Pausas descontadas no “Tempo ativo”:</div>
+        <div class="small"><b>Aguardando Solicitante</b>, <b>Aguardando Terceiros</b></div>
+      </div>
+      <div class="small" id="metaResumo"></div>
+    </div>
+  </div>
+
+  <div class="kpis card col-12" id="kpis"></div>
+
+  <div class="card col-6">
+    <h2>Chamados por Status</h2>
+    <canvas id="chartStatus" height="120"></canvas>
+  </div>
+
+  <div class="card col-6">
+    <h2>Chamados por Usuário (dono/atendente)</h2>
+    <canvas id="chartUsuario" height="120"></canvas>
+  </div>
+
+  <div class="card col-6">
+    <h2>SLA Atendimento (TMA) - OK x Estourado</h2>
+    <canvas id="chartSlaAt" height="120"></canvas>
+  </div>
+
+  <div class="card col-6">
+    <h2>SLA Resolução (TMR) - OK x Estourado</h2>
+    <canvas id="chartSlaRes" height="120"></canvas>
+  </div>
+
+  <div class="card col-12">
+    <div class="row">
+      <h2 style="margin:0">Criados por dia</h2>
+      <div class="muted" id="rangeInfo"></div>
+    </div>
+    <canvas id="chartCriadosDia" height="90"></canvas>
+  </div>
+
+  <div class="card col-12">
+    <div class="row">
+      <div>
+        <h2 style="margin:0">Tabela de Chamados (métricas)</h2>
+        <div class="muted">Agrupado por ID_CHAMADO (pega a última informação de status/usuário e calcula tempos)</div>
+      </div>
+      <div class="muted" id="countChamados"></div>
+    </div>
+
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Criação</th>
+            <th>Último Status</th>
+            <th>Último Usuário</th>
+            <th>TMA (criação→assumido)</th>
+            <th>TMR (assumido→finalizado)</th>
+            <th>Ciclo (criação→finalizado)</th>
+            <th>Tempo ativo (desconta pausas)</th>
+            <th>SLA Atend.</th>
+            <th>SLA Resol.</th>
+          </tr>
+        </thead>
+        <tbody id="tbChamados"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/** ========= CONFIG ========= **/
+const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbzhHF3nsMu9TZhmQkv_2CYQykMMNtRXHNGF5Xkw3mlsR-sNbHhZeV9Kn9oSRAmgnWWk/exec";
+
+// Status que consideramos "pausa" (não conta no tempo ativo)
+const STATUS_PAUSA = new Set([
+  "Aguardando Solicitante",
+  "Aguardando Terceiros"
+]);
+
+// Ações / sinais de finalização (tolerante)
+const ACOES_FINALIZACAO = new Set([
+  "FINALIZAR", "FINALIZADO", "FINALIZADA", "ENCERRAR", "ENCERRADO", "FECHAR", "FECHADO"
+]);
+
+/** ========= JSONP (pra HTML fora do Apps Script) ========= **/
+function jsonp(url){
+  return new Promise((resolve, reject) => {
+    const cb = "cb_" + Math.random().toString(36).slice(2);
+    const s = document.createElement("script");
+    const sep = url.includes("?") ? "&" : "?";
+    s.src = `${url}${sep}callback=${cb}`;
+    s.onerror = () => { cleanup(); reject(new Error("Falha ao carregar endpoint (URL / deploy / permissão / precisa ser /exec).")); };
+
+    function cleanup(){
+      try{ delete window[cb]; }catch(e){}
+      s.remove();
+    }
+
+    window[cb] = (data) => { cleanup(); resolve(data); };
+    document.body.appendChild(s);
+  });
+}
+
+/** ========= HELPERS ========= **/
+function parseDateAny(s){
+  if(!s) return null;
+
+  // ISO
+  const d1 = new Date(s);
+  if(!isNaN(d1.getTime())) return d1;
+
+  // dd/MM/yyyy HH:mm:ss  ou dd/MM/yyyy HH:mm
+  const m = String(s).match(/^(\d{2})\/(\d{2})\/(\d{4})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?/);
+  if(m){
+    const [_, dd, mm, yyyy, HH, MM, SS] = m;
+    const dt = new Date(Number(yyyy), Number(mm)-1, Number(dd), Number(HH||0), Number(MM||0), Number(SS||0));
+    if(!isNaN(dt.getTime())) return dt;
+  }
+  return null;
+}
+
+function pad2(n){ return String(n).padStart(2,'0'); }
+function fmtDate(d){
+  if(!d) return "-";
+  return `${pad2(d.getDate())}/${pad2(d.getMonth()+1)}/${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+}
+
+function minsToHuman(mins){
+  if(mins == null || isNaN(mins)) return "-";
+  const m = Math.max(0, Math.round(mins));
+  const h = Math.floor(m/60);
+  const mm = m % 60;
+  if(h <= 0) return `${mm} min`;
+  const d = Math.floor(h/24);
+  const hh = h % 24;
+  if(d > 0) return `${d}d ${hh}h ${mm}m`;
+  return `${h}h ${mm}m`;
+}
+
+function diffMinutes(a,b){
+  if(!a || !b) return null;
+  return (b.getTime() - a.getTime()) / 60000;
+}
+
+function safeUpper(s){ return String(s||"").trim().toUpperCase(); }
+
+/** ========= DATA TRANSFORM ========= **/
+function groupById(rows){
+  const map = new Map();
+  for(const r of rows){
+    const id = String(r.ID_CHAMADO ?? "").trim();
+    if(!id) continue;
+
+    const ev = {
+      id,
+      dt: parseDateAny(r.DATA_ALTERACAO),
+      descricao: r.DESCRICAO ?? "",
+      status: (r.STATUS ?? "").trim(),
+      acao: (r.ACAO ?? "").trim(),
+      usuario: (r.USUARIO ?? "").trim()
+    };
+    if(!map.has(id)) map.set(id, []);
+    map.get(id).push(ev);
+  }
+  for(const [id, arr] of map){
+    arr.sort((a,b)=> (a.dt?.getTime()||0) - (b.dt?.getTime()||0));
+  }
+  return map;
+}
+
+function computeTicketMetrics(events, slaAtMin, slaResMin){
+  const createdAt = events.find(e=>e.dt)?.dt || null;
+
+  // assumido: acao contém "ASSUM" ou status contém "EM ATENDIMENTO"
+  const assumedEv = events.find(e => {
+    const ac = safeUpper(e.acao);
+    const st = safeUpper(e.status);
+    return ac.includes("ASSUM") || st.includes("EM ATENDIMENTO");
+  }) || null;
+  const assumedAt = assumedEv?.dt || null;
+
+  // finalizado: ação contém FINAL/FECH/ENCERR ou status finalizado
+  const resolvedEv = events.find(e => {
+    const ac = safeUpper(e.acao);
+    const st = safeUpper(e.status);
+    if (ACOES_FINALIZACAO.has(ac)) return true;
+    if (ac.includes("FINAL") || ac.includes("FECH") || ac.includes("ENCERR")) return true;
+    if (st.includes("FINALIZ")) return true;
+    return false;
+  }) || null;
+  const resolvedAt = resolvedEv?.dt || null;
+
+  const last = events[events.length-1] || {};
+  const lastStatus = (last.status || "").trim() || "-";
+  const lastUser = (last.usuario || "").trim() || "-";
+
+  const tma = diffMinutes(createdAt, assumedAt);
+  const tmr = diffMinutes(assumedAt, resolvedAt);
+  const ciclo = diffMinutes(createdAt, resolvedAt);
+
+  // tempo ativo (desconta pausas)
+  let ativoMin = 0;
+  for(let i=0;i<events.length-1;i++){
+    const a = events[i], b = events[i+1];
+    if(!a.dt || !b.dt) continue;
+    const delta = diffMinutes(a.dt, b.dt);
+    const st = (a.status || "").trim();
+    if(delta != null && delta >= 0 && !STATUS_PAUSA.has(st)){
+      ativoMin += delta;
+    }
+  }
+
+  const now = new Date();
+  const aging = resolvedAt ? null : diffMinutes(createdAt, now);
+
+  const slaAtOk = (tma == null) ? null : (tma <= slaAtMin);
+  const slaResOk = (tmr == null) ? null : (tmr <= slaResMin);
+
+  return {
+    id: events[0]?.id,
+    createdAt, assumedAt, resolvedAt,
+    lastStatus, lastUser,
+    tma, tmr, ciclo,
+    ativoMin,
+    aging,
+    slaAtOk, slaResOk
+  };
+}
+
+/** ========= UI ========= **/
+let charts = {};
+function destroyChart(key){
+  if(charts[key]){
+    charts[key].destroy();
+    delete charts[key];
+  }
+}
+
+function setSelectOptions(selectEl, options, placeholder){
+  selectEl.innerHTML = "";
+  const opt0 = document.createElement("option");
+  opt0.value = "";
+  opt0.textContent = placeholder || "Todos";
+  selectEl.appendChild(opt0);
+
+  for(const v of options){
+    const op = document.createElement("option");
+    op.value = v;
+    op.textContent = v;
+    selectEl.appendChild(op);
+  }
+}
+
+function renderKpis(metricsList, slaAtMin, slaResMin){
+  const k = document.getElementById("kpis");
+
+  const total = metricsList.length;
+  const abertos = metricsList.filter(m => String(m.lastStatus).toLowerCase().includes("aberto")).length;
+  const emAt = metricsList.filter(m => String(m.lastStatus).toLowerCase().includes("atendimento")).length;
+  const aguard = metricsList.filter(m => String(m.lastStatus).toLowerCase().includes("aguardando")).length;
+  const final = metricsList.filter(m => String(m.lastStatus).toLowerCase().includes("finaliz")).length;
+
+  const tmas = metricsList.map(m=>m.tma).filter(v=>v!=null && isFinite(v));
+  const tmrs = metricsList.map(m=>m.tmr).filter(v=>v!=null && isFinite(v));
+
+  const avg = arr => arr.length ? (arr.reduce((a,b)=>a+b,0)/arr.length) : null;
+  const median = arr => {
+    if(!arr.length) return null;
+    const s = [...arr].sort((a,b)=>a-b);
+    const mid = Math.floor(s.length/2);
+    return s.length%2 ? s[mid] : (s[mid-1]+s[mid])/2;
+  };
+
+  const slaAtOkCount = metricsList.filter(m=>m.slaAtOk === true).length;
+  const slaAtHas = metricsList.filter(m=>m.slaAtOk !== null).length;
+  const slaAtPct = slaAtHas ? (slaAtOkCount/slaAtHas)*100 : null;
+
+  const slaResOkCount = metricsList.filter(m=>m.slaResOk === true).length;
+  const slaResHas = metricsList.filter(m=>m.slaResOk !== null).length;
+  const slaResPct = slaResHas ? (slaResOkCount/slaResHas)*100 : null;
+
+  const agingOpen = metricsList.filter(m=>m.aging!=null).map(m=>m.aging);
+  const avgAging = avg(agingOpen);
+
+  const items = [
+    {t:"Total de chamados", v: total, b:`abertos: ${abertos} • atendimento: ${emAt} • aguard.: ${aguard} • final.: ${final}`},
+    {t:`SLA Atendimento (≤ ${slaAtMin} min)`, v: slaAtPct==null ? "-" : `${slaAtPct.toFixed(0)}%`, b:`OK: ${slaAtOkCount} de ${slaAtHas}`},
+    {t:`SLA Resolução (≤ ${slaResMin} min)`, v: slaResPct==null ? "-" : `${slaResPct.toFixed(0)}%`, b:`OK: ${slaResOkCount} de ${slaResHas}`},
+    {t:"TMA (média / mediana)", v: `${minsToHuman(avg(tmas))}`, b:`mediana: ${minsToHuman(median(tmas))}`},
+    {t:"TMR (média / mediana)", v: `${minsToHuman(avg(tmrs))}`, b:`mediana: ${minsToHuman(median(tmrs))}`},
+    {t:"Backlog (aging médio)", v: `${minsToHuman(avgAging)}`, b:`considera não finalizados`},
+    {t:"Em Atendimento", v: emAt, b:`status contém "Atendimento"`},
+    {t:"Aguardando", v: aguard, b:`status contém "Aguardando"`},
+  ];
+
+  k.innerHTML = items.map(it=>`
+    <div class="kpi">
+      <div class="t">${it.t}</div>
+      <div class="v">${it.v}</div>
+      <div class="b">${it.b}</div>
+    </div>
+  `).join("");
+}
+
+function renderCharts(metricsList){
+  const statusCount = {};
+  for(const m of metricsList){
+    statusCount[m.lastStatus] = (statusCount[m.lastStatus] || 0) + 1;
+  }
+  const statusLabels = Object.keys(statusCount);
+  const statusVals = statusLabels.map(k=>statusCount[k]);
+
+  destroyChart("status");
+  charts.status = new Chart(document.getElementById("chartStatus"), {
+    type:"bar",
+    data:{ labels: statusLabels, datasets:[{ label:"Qtd", data: statusVals }] },
+    options:{ responsive:true, plugins:{ legend:{ display:false } } }
+  });
+
+  const userCount = {};
+  for(const m of metricsList){
+    userCount[m.lastUser] = (userCount[m.lastUser] || 0) + 1;
+  }
+  const userLabels = Object.keys(userCount);
+  const userVals = userLabels.map(k=>userCount[k]);
+
+  destroyChart("usuario");
+  charts.usuario = new Chart(document.getElementById("chartUsuario"), {
+    type:"bar",
+    data:{ labels: userLabels, datasets:[{ label:"Qtd", data: userVals }] },
+    options:{ responsive:true, plugins:{ legend:{ display:false } } }
+  });
+
+  const atOk = metricsList.filter(m=>m.slaAtOk === true).length;
+  const atBad = metricsList.filter(m=>m.slaAtOk === false).length;
+  destroyChart("slaAt");
+  charts.slaAt = new Chart(document.getElementById("chartSlaAt"), {
+    type:"doughnut",
+    data:{ labels:["OK","Estourado"], datasets:[{ data:[atOk, atBad] }] },
+    options:{ responsive:true }
+  });
+
+  const resOk = metricsList.filter(m=>m.slaResOk === true).length;
+  const resBad = metricsList.filter(m=>m.slaResOk === false).length;
+  destroyChart("slaRes");
+  charts.slaRes = new Chart(document.getElementById("chartSlaRes"), {
+    type:"doughnut",
+    data:{ labels:["OK","Estourado"], datasets:[{ data:[resOk, resBad] }] },
+    options:{ responsive:true }
+  });
+
+  const createdByDay = {};
+  for(const m of metricsList){
+    if(!m.createdAt) continue;
+    const k = `${m.createdAt.getFullYear()}-${pad2(m.createdAt.getMonth()+1)}-${pad2(m.createdAt.getDate())}`;
+    createdByDay[k] = (createdByDay[k] || 0) + 1;
+  }
+  const days = Object.keys(createdByDay).sort();
+  const dayVals = days.map(d=>createdByDay[d]);
+
+  destroyChart("criDia");
+  charts.criDia = new Chart(document.getElementById("chartCriadosDia"), {
+    type:"line",
+    data:{ labels: days, datasets:[{ label:"Criados", data: dayVals }] },
+    options:{ responsive:true }
+  });
+}
+
+function badgeSla(ok){
+  if(ok === null) return `<span class="badge warn">n/a</span>`;
+  if(ok === true) return `<span class="badge ok">OK</span>`;
+  return `<span class="badge bad">Estourado</span>`;
+}
+
+function renderTable(metricsList){
+  const tb = document.getElementById("tbChamados");
+  tb.innerHTML = metricsList.map(m=>`
+    <tr>
+      <td><b>${m.id}</b></td>
+      <td>${fmtDate(m.createdAt)}</td>
+      <td>${m.lastStatus}</td>
+      <td>${m.lastUser}</td>
+      <td>${minsToHuman(m.tma)}</td>
+      <td>${minsToHuman(m.tmr)}</td>
+      <td>${minsToHuman(m.ciclo)}</td>
+      <td>${minsToHuman(m.ativoMin)}</td>
+      <td>${badgeSla(m.slaAtOk)}</td>
+      <td>${badgeSla(m.slaResOk)}</td>
+    </tr>
+  `).join("");
+
+  document.getElementById("countChamados").textContent = `Mostrando ${metricsList.length} chamados`;
+}
+
+function applyFilters(allMetrics){
+  const st = document.getElementById("fStatus").value.trim();
+  const us = document.getElementById("fUsuario").value.trim();
+  const de = document.getElementById("fDe").value ? new Date(document.getElementById("fDe").value + "T00:00:00") : null;
+  const ate = document.getElementById("fAte").value ? new Date(document.getElementById("fAte").value + "T23:59:59") : null;
+  const busca = document.getElementById("fBusca").value.trim();
+
+  return allMetrics.filter(m=>{
+    if(st && m.lastStatus !== st) return false;
+    if(us && m.lastUser !== us) return false;
+    if(de && m.createdAt && m.createdAt < de) return false;
+    if(ate && m.createdAt && m.createdAt > ate) return false;
+    if(busca && !String(m.id).includes(busca)) return false;
+    return true;
+  });
+}
+
+/** ========= MAIN ========= **/
+let RAW_ROWS = [];
+let ALL_METRICS = [];
+
+function normalizeFromAppScript(payload){
+  // payload: { ok:true, data:[{idChamado, dataAlteracao, descricao, status, acao, usuario}] }
+  const arr = Array.isArray(payload?.data) ? payload.data : [];
+  // converte pro formato que o seu dashboard espera:
+  return arr.map(x => ({
+    ID_CHAMADO: x.idChamado ?? "",
+    DATA_ALTERACAO: x.dataAlteracao ?? "",
+    DESCRICAO: x.descricao ?? "",
+    STATUS: x.status ?? "",
+    ACAO: x.acao ?? "",
+    USUARIO: x.usuario ?? ""
+  }));
+}
+
+async function load(){
+  const statusEl = document.getElementById("statusCarregamento");
+  statusEl.textContent = "Carregando dados do Apps Script...";
+  document.getElementById("btnAplicar").disabled = true;
+
+  try{
+    // ✅ chama o endpoint do seu script sem mudar o Apps Script
+    const res = await jsonp(URL_SCRIPT + "?acao=listar");
+
+    if(!res || res.ok !== true){
+      const err = res?.error ? String(res.error) : "Resposta inválida do endpoint.";
+      statusEl.textContent = "Erro ao carregar: " + err;
+      return;
+    }
+
+    RAW_ROWS = normalizeFromAppScript(res);
+    statusEl.textContent = `Dados carregados: ${RAW_ROWS.length} linhas no LOG`;
+
+    const allStatus = [...new Set(RAW_ROWS.map(r=>String(r.STATUS||"").trim()).filter(Boolean))].sort();
+    const allUsers  = [...new Set(RAW_ROWS.map(r=>String(r.USUARIO||"").trim()).filter(Boolean))].sort();
+
+    setSelectOptions(document.getElementById("fStatus"), allStatus, "Todos");
+    setSelectOptions(document.getElementById("fUsuario"), allUsers, "Todos");
+
+    const dts = RAW_ROWS.map(r=>parseDateAny(r.DATA_ALTERACAO)).filter(Boolean).sort((a,b)=>a-b);
+    if(dts.length){
+      document.getElementById("metaResumo").textContent =
+        `Período do log: ${fmtDate(dts[0])} → ${fmtDate(dts[dts.length-1])}`;
+    } else {
+      document.getElementById("metaResumo").textContent = "Período do log: —";
+    }
+
+    recalcAndRender();
+    document.getElementById("btnAplicar").disabled = false;
+
+  }catch(err){
+    console.error(err);
+    statusEl.textContent = "Erro ao carregar o LOG. Confira a URL_SCRIPT (/exec) e permissões do Web App.";
+  }
+}
+
+function recalcAndRender(){
+  const slaAtMin = Number(document.getElementById("slaAtendimento").value || 30);
+  const slaResMin = Number(document.getElementById("slaResolucao").value || 480);
+
+  const grouped = groupById(RAW_ROWS);
+
+  ALL_METRICS = [];
+  for(const [id, events] of grouped){
+    if(!events.length) continue;
+    const m = computeTicketMetrics(events, slaAtMin, slaResMin);
+    ALL_METRICS.push(m);
+  }
+
+  ALL_METRICS.sort((a,b)=>{
+    const aFin = !!a.resolvedAt, bFin = !!b.resolvedAt;
+    if(aFin !== bFin) return aFin ? 1 : -1;
+    return (b.createdAt?.getTime()||0) - (a.createdAt?.getTime()||0);
+  });
+
+  const filtered = applyFilters(ALL_METRICS);
+
+  renderKpis(filtered, slaAtMin, slaResMin);
+  renderCharts(filtered);
+  renderTable(filtered);
+
+  const dts = filtered.map(m=>m.createdAt).filter(Boolean).sort((a,b)=>a-b);
+  document.getElementById("rangeInfo").textContent =
+    dts.length ? `Range filtrado: ${fmtDate(dts[0]).slice(0,10)} → ${fmtDate(dts[dts.length-1]).slice(0,10)}` : "Sem dados no filtro";
+}
+
+document.getElementById("btnAplicar").addEventListener("click", recalcAndRender);
+document.getElementById("btnReset").addEventListener("click", ()=>{
+  document.getElementById("fStatus").value = "";
+  document.getElementById("fUsuario").value = "";
+  document.getElementById("fDe").value = "";
+  document.getElementById("fAte").value = "";
+  document.getElementById("fBusca").value = "";
+  recalcAndRender();
+});
+
+document.getElementById("slaAtendimento").addEventListener("change", recalcAndRender);
+document.getElementById("slaResolucao").addEventListener("change", recalcAndRender);
+
+load();
+</script>
+</body>
+</html>

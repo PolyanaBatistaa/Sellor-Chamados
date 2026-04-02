@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Procedimentos</title>
+
+  <link rel="icon" type="image/png" href="../img/logo1.png" />
+  <link href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" rel="stylesheet" />
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: #F4F6F9;
+      color: #0E3B2E;
+    }
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 270px;
+      background: linear-gradient(180deg, #0E3B2E 0%, #145A3A 100%);
+      color: #fff;
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 4px 0 18px rgba(14, 59, 46, 0.15);
+    }
+
+    .sidebar-top {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .logo-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 6px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.14);
+    }
+
+    .logo-box img {
+      width: 46px;
+      height: 46px;
+      object-fit: contain;
+      padding: 5px;
+    }
+
+    .logo-text h1 {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .logo-text p {
+      font-size: 12px;
+      opacity: 0.8;
+    }
+
+    .user-box {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .user-box small {
+      display: block;
+      font-size: 12px;
+      opacity: 0.8;
+      margin-bottom: 6px;
+    }
+
+    .user-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .menu-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .menu-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.7;
+      padding: 0 8px 6px;
+    }
+
+    .menu-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #fff;
+      border-radius: 12px;
+      padding: 13px 14px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .menu-btn i {
+      font-size: 18px;
+      min-width: 18px;
+    }
+
+    .menu-btn:hover {
+      background: rgba(255,255,255,0.10);
+    }
+
+    .menu-btn.active {
+      background: #fff;
+      color: #0E3B2E;
+      font-weight: 700;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+    }
+
+    .sidebar-bottom {
+      padding-top: 18px;
+      border-top: 1px solid rgba(255,255,255,0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .logout-btn,
+    .btn-topo,
+    .btn-refresh,
+    .btn,
+    .btn-secondary {
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-weight: 600;
+    }
+
+    .logout-btn {
+      width: 100%;
+      background: rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.86);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 500;
+      border: 1px solid rgba(255,255,255,0.10);
+    }
+
+    .logout-btn:hover {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+    }
+
+    .main {
+      flex: 1;
+      padding: 28px;
+      overflow-x: hidden;
+    }
+
+    .topbar {
+      background: #fff;
+      border-radius: 18px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(14, 59, 46, 0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .topbar-left img {
+      height: 42px;
+      object-fit: contain;
+    }
+
+    .topbar-text h2 {
+      font-size: 24px;
+      color: #0E3B2E;
+      margin-bottom: 4px;
+    }
+
+    .topbar-text p {
+      font-size: 14px;
+      color: #6B7280;
+    }
+
+    .btn-topo {
+      background: #145A3A;
+      color: #fff;
+      padding: 11px 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      box-shadow: 0 8px 18px rgba(20, 90, 58, 0.18);
+    }
+
+    .btn-topo:hover {
+      background: #0b4b31;
+      transform: translateY(-1px);
+    }
+
+    .content-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(14, 59, 46, 0.08);
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .page-header h3 {
+      font-size: 22px;
+      color: #0E3B2E;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-refresh {
+      background: #EAF5F2;
+      color: #0E3B2E;
+      padding: 11px 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-refresh:hover {
+      background: #d7ece7;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 25px;
+    }
+
+    .search-box input {
+      flex: 1;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #D1D5DB;
+      font-size: 14px;
+      outline: none;
+      background: #fff;
+      transition: 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: #145A3A;
+      box-shadow: 0 0 0 3px rgba(20, 90, 58, 0.10);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .card-item {
+      background: white;
+      padding: 18px;
+      border-radius: 16px;
+      box-shadow: 0 6px 16px rgba(14, 59, 46, 0.08);
+      cursor: pointer;
+      transition: 0.2s;
+      border-left: 5px solid #0c442c;
+    }
+
+    .card-item:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 22px rgba(0,0,0,0.12);
+    }
+
+    .card-title {
+      font-weight: bold;
+      color: #0c442c;
+      line-height: 1.4;
+    }
+
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 9999;
+      padding: 20px;
+    }
+
+    .modal {
+      background: white;
+      max-width: 700px;
+      margin: 60px auto;
+      border-radius: 16px;
+      padding: 25px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.24);
+    }
+
+    .modal h3 {
+      margin-top: 0;
+      margin-bottom: 18px;
+      color: #0c442c;
+      font-size: 22px;
+    }
+
+    .modal p {
+      margin-bottom: 10px;
+      color: #374151;
+    }
+
+    .modal pre {
+      background: #f4f4f4;
+      padding: 12px;
+      border-radius: 10px;
+      white-space: pre-wrap;
+      margin-bottom: 14px;
+      color: #374151;
+    }
+
+    .modal-actions {
+      margin-top: 18px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: #145A3A;
+      color: #fff;
+      padding: 10px 16px;
+    }
+
+    .btn:hover {
+      background: #0b4b31;
+    }
+
+    .btn-secondary {
+      background: #E5E7EB;
+      color: #374151;
+      padding: 10px 16px;
+    }
+
+    .btn-secondary:hover {
+      background: #D1D5DB;
+    }
+
+    #mAnexo {
+      color: #0c442c;
+      font-weight: bold;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    #mAnexo:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 980px) {
+      .layout {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+      }
+
+      .main {
+        padding: 18px;
+      }
+
+      .menu-group {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar {
+        padding: 18px;
+      }
+
+      .topbar-left {
+        align-items: flex-start;
+      }
+
+      .topbar-text h2 {
+        font-size: 22px;
+      }
+
+      .content-card {
+        padding: 18px;
+      }
+
+      .page-header {
+        align-items: stretch;
+      }
+
+      .modal {
+        margin: 20px auto;
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="logo-box">
+          <img src="../../img/logob.png" alt="Logo" />
+          <div class="logo-text">
+            <h1>Portal Interno</h1>
+            <p>Central de navegação</p>
+          </div>
+        </div>
+
+        <div class="user-box">
+          <small>Usuário logado</small>
+          <div class="user-name">
+            <i class="ri-user-3-line"></i>
+            <span id="userName"></span>
+          </div>
+        </div>
+
+        <div class="menu-group">
+          <div class="menu-title">Menu principal</div>
+
+          <button class="menu-btn" onclick="window.location.href='../suporte.html'">
+            <i class="ri-line-chart-line"></i>
+            <span>Dashboard</span>
+          </button>
+
+          <button class="menu-btn" onclick="window.location.href='abrirchamadosuporte.html'">
+            <i class="ri-add-circle-line"></i>
+            <span>Novo Chamado</span>
+          </button>
+
+          <button class="menu-btn" onclick="window.location.href='pegarchamado.html'">
+            <i class="ri-file-list-3-line"></i>
+            <span>Acompanhar Chamado</span>
+          </button>
+
+          <button class="menu-btn active" onclick="window.location.href='acompanhamentoprocedimento.html'">
+            <i class="ri-settings-3-line"></i>
+            <span>Procedimentos</span>
+          </button>
+
+          <button class="menu-btn" onclick="window.location.href='produtos.html'">
+            <i class="ri-box-3-line"></i>
+            <span>Produtos</span>
+          </button>
+
+          <button class="menu-btn" onclick="window.location.href='manuais.html'">
+            <i class="ri-book-2-line"></i>
+            <span>Manuais</span>
+          </button>
+		    <button class="menu-btn" onclick="window.location.href='usuarios.html'">
+            <i class="ri-book-2-line"></i>
+            <span>Usuários</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-bottom">
+        <button class="logout-btn" onclick="window.location.href='../../index.html'">
+          <i class="ri-logout-box-r-line"></i>
+          <span>Sair</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+  <div class="topbar-left">
+    <img src="../../img/logo1.png" alt="Logo" />
+    <div class="topbar-text">
+      <h2>Procedimentos</h2>
+    </div>
+  </div>
+
+  <div style="display:flex; gap:10px; flex-wrap:wrap;">
+    <button onclick="loadProcedimentos()" class="btn-refresh">
+      <i class="ri-refresh-line"></i> Atualizar
+    </button>
+
+    <button onclick="window.location.href='procedimento.html'" class="btn-topo">
+      <i class="ri-add-line"></i> Incluir novo procedimento
+    </button>
+  </div>
+</div>
+
+      <div class="content-card">
+        <div class="page-header">
+          <h3><i class="ri-file-list-3-line"></i> Lista de Procedimentos</h3>
+        </div>
+
+        <div class="search-box">
+          <input type="text" id="search" placeholder="Buscar por ID ou título..." />
+        </div>
+
+        <div id="cards" class="cards"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modalBg" class="modal-bg" onclick="fecharModalFora(event)">
+    <div class="modal">
+      <h3 id="mTitulo"></h3>
+
+      <p><b>ID:</b> <span id="mId"></span></p>
+      <p><b>Nível:</b> <span id="mNivel"></span></p>
+
+      <p><b>Descrição</b></p>
+      <pre id="mDescricao"></pre>
+
+      <p><b>Anexo</b></p>
+      <p>
+        <a id="mAnexo" href="#" target="_blank">
+          <i class="ri-attachment-2"></i> Abrir Anexo
+        </a>
+        <span id="mSemAnexo" style="display:none;color:#777;">Sem anexo</span>
+      </p>
+
+      <div class="modal-actions">
+        <button class="btn" onclick="copiarProcedimento()">Copiar</button>
+        <button class="btn-secondary" onclick="fecharModal()">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzdL1Mvyq902s0k4keWj9CGrHzSqoTlKaQy1uNUHXE6h5RjRRqeexjPHSyw0M-ib6LT/exec";
+
+    let procedimentos = [];
+    const nomeUsuario = localStorage.getItem("nomeUsuario") || "Usuário";
+    document.getElementById("userName").textContent = nomeUsuario;
+
+    async function loadProcedimentos() {
+      const res = await fetch(WEBAPP_URL + "?action=list");
+      const data = await res.json();
+
+      console.log("Resposta completa do WebApp:", data);
+
+      procedimentos = data.data || [];
+
+      console.log("Primeiro item:", procedimentos[0]);
+      if (procedimentos[0]) console.log("Chaves do primeiro item:", Object.keys(procedimentos[0]));
+
+      renderCards(procedimentos);
+    }
+
+    function renderCards(lista) {
+      const cards = document.getElementById("cards");
+
+      if (!lista.length) {
+        cards.innerHTML = "<p>Nenhum procedimento encontrado</p>";
+        return;
+      }
+
+      cards.innerHTML = lista.map(p => `
+        <div class="card-item" onclick="abrirModal('${escapeHtmlAttr(p.id)}')">
+          <div class="card-title">${escapeHtml(p.titulo || "")}</div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("search").addEventListener("input", () => {
+      const termo = document.getElementById("search").value.toLowerCase().trim();
+
+      const filtrado = procedimentos.filter(p => {
+        const id = (p.id || "").toLowerCase();
+        const titulo = (p.titulo || "").toLowerCase();
+        return id.includes(termo) || titulo.includes(termo);
+      });
+
+      renderCards(filtrado);
+    });
+
+    function abrirModal(id) {
+      const p = procedimentos.find(x => String(x.id) === String(id));
+      if (!p) return;
+
+      document.getElementById("mTitulo").innerText = p.titulo ?? p.Titulo ?? "";
+      document.getElementById("mId").innerText = p.id ?? p.Id ?? "";
+      document.getElementById("mNivel").innerText = p.nivel ?? p["Nível"] ?? p.Nivel ?? p["Nivel"] ?? "";
+      document.getElementById("mDescricao").innerText = p.descricao ?? p.Descricao ?? p["Descrição"] ?? p["Descricao"] ?? "";
+
+      const candidates = [
+        p.anexo, p.Anexo, p["Anexo"],
+        p.anexoUrl, p.AnexoUrl, p["AnexoUrl"],
+        p.urlAnexo, p.UrlAnexo, p["UrlAnexo"],
+        p.anexo_link, p["anexo_link"],
+        p.linkAnexo, p.LinkAnexo, p["LinkAnexo"],
+        p.link, p.Link, p["Link"],
+        p.url, p.URL, p["URL"]
+      ];
+
+      let link = "";
+      for (const c of candidates) {
+        if (c !== undefined && c !== null && String(c).trim() !== "") {
+          link = String(c).trim();
+          break;
+        }
+      }
+
+      if (link && /^=HYPERLINK\(/i.test(link)) {
+        const m = link.match(/HYPERLINK\(\s*"([^"]+)"/i);
+        if (m && m[1]) link = m[1].trim();
+      }
+
+      if (link && link.includes("drive.google.com/open?id=")) {
+        const m = link.match(/[?&]id=([^&]+)/);
+        if (m && m[1]) link = `https://drive.google.com/file/d/${m[1]}/view`;
+      }
+
+      if (link && !link.startsWith("http")) {
+        if (/^[a-zA-Z0-9_-]{20,}$/.test(link)) {
+          link = "https://drive.google.com/file/d/" + link + "/view";
+        }
+      }
+
+      const a = document.getElementById("mAnexo");
+      const sem = document.getElementById("mSemAnexo");
+
+      const invalid = ["-", "sem", "sem anexo", "n/a", "na", "null", "undefined"];
+      const isValid = link && !invalid.includes(link.toLowerCase());
+
+      if (isValid) {
+        a.href = link;
+        a.style.display = "inline-block";
+        sem.style.display = "none";
+      } else {
+        a.href = "#";
+        a.style.display = "none";
+        sem.style.display = "inline";
+      }
+
+      document.getElementById("modalBg").style.display = "block";
+    }
+
+    function fecharModal() {
+      document.getElementById("modalBg").style.display = "none";
+    }
+
+    function fecharModalFora(event) {
+      if (event.target.id === "modalBg") {
+        fecharModal();
+      }
+    }
+
+    function copiarProcedimento() {
+      const titulo = document.getElementById("mTitulo").innerText;
+      const id = document.getElementById("mId").innerText;
+      const nivel = document.getElementById("mNivel").innerText;
+      const desc = document.getElementById("mDescricao").innerText;
+
+      const anexoEl = document.getElementById("mAnexo");
+      const anexo = (anexoEl.style.display === "none") ? "" : anexoEl.href;
+
+      const texto =
+        `ID: ${id}\n` +
+        `Título: ${titulo}\n` +
+        `Nível: ${nivel}\n\n` +
+        `Descrição:\n${desc}\n\n` +
+        (anexo ? `Anexo: ${anexo}\n` : "");
+
+      navigator.clipboard.writeText(texto);
+      alert("Copiado!");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function escapeHtmlAttr(str) {
+      return escapeHtml(str).replaceAll("&#039;", "\\'");
+    }
+
+    loadProcedimentos();
+  </script>
+</body>
+</html>

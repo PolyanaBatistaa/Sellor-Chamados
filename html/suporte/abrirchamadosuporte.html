@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Abertura de Chamado</title>
+  <link rel="icon" type="image/png" href="../../img/logo1.png">
+  <link rel="stylesheet" href="../../css/chamado.css">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" rel="stylesheet">
+
+  
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="logo-box">
+          <img src="../../img/logob.png" alt="Logo">
+          <div class="logo-text">
+            <h1>Portal Interno</h1>
+            <p>Central de navegação</p>
+          </div>
+        </div>
+
+        <div class="user-box">
+          <small>Usuário logado</small>
+          <div class="user-name">
+            <i class="ri-user-3-line"></i>
+            <span id="userName"></span>
+          </div>
+        </div>
+
+        <div class="menu-group">
+          <div class="menu-title">Menu principal</div>
+
+          <button class="menu-btn" onclick="window.location.href='../suporte.html'">
+            <i class="ri-line-chart-line"></i>
+            <span>Dashboard</span>
+          </button>
+
+          <button class="menu-btn active" onclick="window.location.href='abrirchamadosuporte.html'">
+            <i class="ri-add-circle-line"></i>
+            <span>Novo Chamado</span>
+          </button>
+
+          <button class="menu-btn" onclick="window.location.href='pegarchamado.html'">
+            <i class="ri-file-list-3-line"></i>
+            <span>Acompanhar Chamado</span>
+          </button>
+
+          <button class="menu-btn" onclick="window.location.href='acompanhamentoprocedimento.html'">
+            <i class="ri-settings-3-line"></i>
+            <span>Procedimentos</span>
+          </button>
+
+          <button class="menu-btn" onclick="window.location.href='produtos.html'">
+            <i class="ri-box-3-line"></i>
+            <span>Produtos</span>
+          </button>
+
+          <button class="menu-btn" onclick="window.location.href='manuais.html'">
+            <i class="ri-book-2-line"></i>
+            <span>Manuais</span>
+          </button>
+		  <button class="menu-btn" onclick="window.location.href='usuarios.html'">
+            <i class="ri-book-2-line"></i>
+            <span>Usuários</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-bottom">
+        <button class="logout-btn" onclick="window.location.href='../../index.html'">
+          <i class="ri-logout-box-r-line"></i>
+          <span>Sair</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <img src="../../img/logo1.png" alt="Logo">
+          <div class="topbar-text">
+            <h2>Abertura de Chamado</h2>
+           
+          </div>
+        </div>
+
+        <a class="btn-novo" href="pegarchamado.html">
+          <i class="ri-search-eye-line"></i> Acompanhar Chamados
+        </a>
+      </div>
+
+      <div class="content-card">
+        <h3><i class="ri-file-list-3-line"></i> Novo Chamado</h3>
+
+        <div class="campo-inline" style="margin-bottom:20px;">
+          <label for="tipoChamado"><i class="ri-exchange-line"></i> Tipo de Chamado</label>
+          <select id="tipoChamado" name="tipoChamado">
+            <option value="">Selecione...</option>
+            <option value="interno">Interno</option>
+            <option value="externo">Externo</option>
+          </select>
+        </div>
+
+        <form id="formChamado" style="display:none;">
+          <div class="form-grid">
+            <div class="linha-unica campo">
+              <label for="cedente">Cedente</label>
+              <select id="cedente" name="cedente" required>
+                <option value="">Carregando cedentes...</option>
+              </select>
+            </div>
+
+            <div class="duas-colunas linha-unica">
+              <div class="campo">
+                <label for="prioridade"><i class="ri-flag-line"></i> Prioridade</label>
+                <select id="prioridade" name="prioridade" required>
+                  <option value="">Selecione...</option>
+                  <option value="Baixa">Baixa</option>
+                  <option value="Média">Média</option>
+                  <option value="Alta">Alta</option>
+                  <option value="Crítica">Crítica</option>
+                </select>
+              </div>
+
+              <div class="campo">
+                <label for="causa"><i class="ri-error-warning-line"></i> Causa</label>
+                <select id="causa" name="causa" required>
+                  <option value="">Selecione...</option>
+                  <option value="Erro do Sistema">Erro do Sistema</option>
+                  <option value="Erro Humano">Erro Humano</option>
+                  <option value="Inconsistência Temporária">Inconsistência Temporária</option>
+                  <option value="Dúvida de Uso">Dúvida de Uso</option>
+                  <option value="Solicitação Operacional">Solicitação Operacional</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="duas-colunas linha-unica">
+              <div class="campo">
+                <label for="solicitante"><i class="ri-user-3-line"></i> Solicitante</label>
+                <select id="solicitante" name="solicitante" required>
+                  <option value="">Selecione...</option>
+                  <option value="Amanda">Amanda</option>
+                  <option value="Andrea">Andrea</option>
+                  <option value="Bruno">Bruno</option>
+                  <option value="Caroline">Caroline</option>
+                  <option value="Dayane">Dayane</option>
+                  <option value="Erika">Erika</option>
+                  <option value="Fernanda">Fernanda</option>
+                  <option value="Geovana">Geovana</option>
+                  <option value="Gleicy">Gleicy</option>
+                  <option value="Guilherme">Guilherme</option>
+                  <option value="Jeise">Jeise</option>
+                  <option value="João">João</option>
+                  <option value="Laura Giusti">Laura Giusti</option>
+                  <option value="Lucas">Lucas</option>
+                  <option value="Maryane">Maryane</option>
+                  <option value="Murilo">Murilo</option>
+                  <option value="Rosana">Rosana</option>
+                  <option value="Rose">Rose</option>
+                  <option value="Sandra">Sandra</option>
+                  <option value="Stephany">Stephany</option>
+                  <option value="Thiago Gonçalves">Thiago Gonçalves</option>
+                  <option value="Tiago Akissue">Tiago Akissue</option>
+                  <option value="Cedente">Cedente</option>
+                  <option value="Outro">Outro</option>
+                </select>
+              </div>
+
+              <div class="campo">
+                <label for="veiculo"><i class="ri-roadster-line"></i> Veículo</label>
+                <select id="veiculo" name="veiculo">
+                  <option value="">Selecione...</option>
+                  <option value="Teams">Teams</option>
+                  <option value="E-mail">E-mail</option>
+                  <option value="Whatsapp">Whatsapp</option>
+                  <option value="Pessoalmente">Pessoalmente</option>
+                  <option value="Telefone">Telefone</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="linha-unica campo">
+              <label for="processoUtilizado"><i class="ri-links-line"></i> Procedimento utilizado na solução (se houver)</label>
+              <select id="processoUtilizado" name="processoUtilizado">
+                <option value="">Carregando procedimentos...</option>
+              </select>
+              <a href="procedimento.html" class="link-procedimento">
+                <i class="ri-add-circle-line"></i> Adicionar novo procedimento
+              </a>
+            </div>
+
+            <input type="hidden" id="responsavel" name="responsavel" value="">
+            <input type="hidden" id="status" name="status" value="Finalizado">
+            <input type="hidden" id="sprint" name="sprint" value="Sprint Atual">
+
+            <div id="campoServico" style="display:none;" class="campo">
+              <label for="servico"><i class="ri-tools-line"></i> Serviço</label>
+              <select id="servico" name="servico">
+                <option value="">Selecione...</option>
+                <option value="Subida de Operação">Subida de Operação</option>
+                <option value="Portal">Portal</option>
+                <option value="Acesso ao Portal">Acesso ao Portal</option>
+                <option value="Homologação">Homologação</option>
+                <option value="Certificadora">Certificadora</option>
+                <option value="API">API</option>
+                <option value="Memorial de Cálculo">Memorial de Cálculo</option>
+                <option value="Arquivos (Retorno, Remessa, Boleto e Xml)">Arquivos (Retorno, Remessa, Boleto e Xml)</option>
+                <option value="Apresentação do Portal">Apresentação do Portal</option>
+                <option value="Outros">Outros</option>
+              </select>
+            </div>
+
+            <div id="campoSistema" style="display:none;" class="campo">
+              <label for="sistema"><i class="ri-computer-line"></i> Sistema</label>
+              <select id="sistema" name="sistema">
+                <option value="">Selecione...</option>
+                <option value="Sigs Produção">Sigs Produção</option>
+                <option value="Portal">Portal</option>
+                <option value="Certificadora">Certificadora</option>
+                <option value="Motor">Motor</option>
+                <option value="Cobrança">Cobrança</option>
+                <option value="Remessa / Retorno">Remessa / Retorno</option>
+                <option value="CRM">CRM</option>
+                <option value="SQL">SQL</option>
+                <option value="Outros / Apoio Geral">Outros / Apoio Geral</option>
+              </select>
+            </div>
+
+            <div id="campoSubcategoria" style="display:none;" class="campo">
+              <label for="subcategoria"><i class="ri-list-check"></i> Subcategoria</label>
+              <select id="subcategoria" name="subcategoria">
+                <option value="">Selecione...</option>
+              </select>
+            </div>
+
+            <div class="linha-unica campo">
+              <label for="anexo"><i class="ri-attachment-2"></i> Anexo</label>
+              <input type="file" id="anexo" name="anexo">
+            </div>
+          </div>
+
+          <div class="campo" style="margin-bottom:16px;">
+            <label for="descricao"><i class="ri-edit-line"></i> Descrição do problema</label>
+            <textarea id="descricao" name="descricao" rows="3" required></textarea>
+          </div>
+
+          <div class="campo">
+            <label for="solucao"><i class="ri-tools-fill"></i> Solução</label>
+            <textarea id="solucao" name="solucao" rows="3" placeholder="Descreva a solução aplicada, se já houver"></textarea>
+          </div>
+
+          <div class="btn-area">
+            <button type="submit" class="btn-salvar">
+              <i class="ri-check-double-line"></i> Cadastrar
+            </button>
+
+           
+          </div>
+        </form>
+
+        <p id="msg"></p>
+      </div>
+    </main>
+  </div>
+
+  <a class="btn-add-cedente" href="cedente.html">
+    <i class="ri-add-circle-line"></i> Adicionar Cedente
+  </a>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxdDrAOlaKmDKhhE30mqhIw4rBLQbtooqphVSir4zYg95pUjNsloV1GJge_lgkeSmo3/exec";
+
+    const tipoChamado = document.getElementById("tipoChamado");
+    const form = document.getElementById("formChamado");
+    const msg = document.getElementById("msg");
+    const userName = document.getElementById("userName");
+    const sprintInput = document.getElementById("sprint");
+    const campoServico = document.getElementById("campoServico");
+    const campoSistema = document.getElementById("campoSistema");
+    const campoSubcategoria = document.getElementById("campoSubcategoria");
+    const selectSubcategoria = document.getElementById("subcategoria");
+    const selectSistemaInterno = document.getElementById("sistema");
+    const sistemaSelect = document.getElementById("servico");
+    const descricaoTextarea = document.getElementById("descricao");
+    const processoSelect = document.getElementById("processoUtilizado");
+
+    const nomeUsuario = localStorage.getItem("nomeUsuario") || "Usuário";
+    userName.textContent = nomeUsuario;
+    document.getElementById("responsavel").value = nomeUsuario;
+    document.getElementById("status").value = "Finalizado";
+
+    tipoChamado.addEventListener("change", () => {
+      if (tipoChamado.value === "interno") {
+        form.style.display = "block";
+        campoSistema.style.display = "block";
+        campoServico.style.display = "none";
+        document.getElementById("servico").value = "";
+      } else if (tipoChamado.value === "externo") {
+        form.style.display = "block";
+        campoServico.style.display = "block";
+        campoSistema.style.display = "none";
+        document.getElementById("sistema").value = "";
+        campoSubcategoria.style.display = "none";
+        selectSubcategoria.innerHTML = '<option value="">Selecione...</option>';
+      } else {
+        form.style.display = "none";
+        campoServico.style.display = "none";
+        campoSistema.style.display = "none";
+        campoSubcategoria.style.display = "none";
+      }
+    });
+
+    function carregarCedentes() {
+      const sel = document.getElementById("cedente");
+
+      if (!sel) {
+        console.error("Select cedente não encontrado");
+        return;
+      }
+
+      sel.innerHTML = '<option value="">Carregando cedentes...</option>';
+
+      fetch(`${SCRIPT_URL}?acao=cedentes`)
+        .then(r => r.json())
+        .then(resp => {
+          const lista = resp.data || [];
+
+          if (!lista.length) {
+            sel.innerHTML = '<option value="">Nenhum cedente encontrado</option>';
+            return;
+          }
+
+          sel.innerHTML = '<option value="">Selecione...</option>';
+
+          lista.forEach(c => {
+            const texto = c.cnpj ? `${c.nome} - ${c.cnpj}` : c.nome;
+            const opt = document.createElement("option");
+            opt.value = texto;
+            opt.textContent = texto;
+            sel.appendChild(opt);
+          });
+        })
+        .catch(err => {
+          console.error(err);
+          sel.innerHTML = '<option value="">Erro ao carregar cedentes</option>';
+        });
+    }
+
+    function carregarProcedimentos() {
+      if (!processoSelect) {
+        console.error("Select procedimento não encontrado");
+        return;
+      }
+
+      processoSelect.innerHTML = '<option value="">Carregando procedimentos...</option>';
+
+      fetch(`${SCRIPT_URL}?acao=procedimentos`)
+        .then(r => r.json())
+        .then(resp => {
+          const lista = resp.data || [];
+
+          if (!lista.length) {
+            processoSelect.innerHTML = '<option value="">Nenhum procedimento encontrado</option>';
+            return;
+          }
+
+          processoSelect.innerHTML = '<option value="">Selecione...</option>';
+
+          lista.forEach(p => {
+            const opt = document.createElement("option");
+            opt.value = p.id || "";
+            opt.textContent = p.id
+              ? `${p.id} - ${p.titulo || "Sem título"}`
+              : (p.titulo || "Sem título");
+            opt.dataset.titulo = p.titulo || "";
+            processoSelect.appendChild(opt);
+          });
+        })
+        .catch(err => {
+          console.error(err);
+          processoSelect.innerHTML = '<option value="">Erro ao carregar procedimentos</option>';
+        });
+    }
+
+    function definirSprint() {
+      const hoje = new Date();
+      const sprints = [
+    { inicio: "2026-03-31", fim: "2026-04-13", sprint: "Sprint 150" },
+{ inicio: "2026-04-14", fim: "2026-04-27", sprint: "Sprint 151" },
+{ inicio: "2026-04-28", fim: "2026-05-11", sprint: "Sprint 152" },
+{ inicio: "2026-05-12", fim: "2026-05-25", sprint: "Sprint 153" },
+{ inicio: "2026-05-26", fim: "2026-06-08", sprint: "Sprint 154" },
+{ inicio: "2026-06-09", fim: "2026-06-22", sprint: "Sprint 155" },
+{ inicio: "2026-06-23", fim: "2026-07-06", sprint: "Sprint 156" },
+{ inicio: "2026-07-07", fim: "2026-07-20", sprint: "Sprint 157" },
+{ inicio: "2026-07-21", fim: "2026-08-03", sprint: "Sprint 158" },
+{ inicio: "2026-08-04", fim: "2026-08-17", sprint: "Sprint 159" },
+{ inicio: "2026-08-18", fim: "2026-08-31", sprint: "Sprint 160" },
+{ inicio: "2026-09-01", fim: "2026-09-14", sprint: "Sprint 161" },
+{ inicio: "2026-09-15", fim: "2026-09-28", sprint: "Sprint 162" },
+{ inicio: "2026-09-29", fim: "2026-10-12", sprint: "Sprint 163" },
+{ inicio: "2026-10-13", fim: "2026-10-26", sprint: "Sprint 164" },
+{ inicio: "2026-10-27", fim: "2026-11-09", sprint: "Sprint 165" }
+      ];
+
+      const parseData = str => new Date(...str.split("-").map((v, i) => i === 1 ? v - 1 : v));
+      let atual = "Fora de Sprint definida";
+
+      sprints.forEach(s => {
+        if (hoje >= parseData(s.inicio) && hoje <= parseData(s.fim)) {
+          atual = s.sprint;
+        }
+      });
+
+      sprintInput.value = atual;
+    }
+
+    form.addEventListener("submit", function(e) {
+      e.preventDefault();
+      msg.textContent = "Enviando...";
+
+      const formData = new FormData(form);
+      formData.set("tipoChamado", tipoChamado.value);
+      formData.set("sprint", sprintInput.value);
+      formData.set("responsavel", nomeUsuario);
+      formData.set("status", "Finalizado");
+
+      const procedimentoId = processoSelect.value || "";
+      const procedimentoTitulo = processoSelect.selectedIndex > -1
+        ? (processoSelect.options[processoSelect.selectedIndex].dataset.titulo || "")
+        : "";
+
+      formData.set("processoUtilizado", procedimentoId);
+      formData.set("processoUtilizadoTitulo", procedimentoTitulo);
+
+      const fileInput = document.getElementById("anexo");
+      const file = fileInput.files[0];
+
+      if (file) {
+        const reader = new FileReader();
+
+        reader.onload = function() {
+          const result = reader.result || "";
+          const base64 = String(result).split(",")[1] || "";
+
+          formData.set("anexoBase64", base64);
+          formData.set("anexoNome", file.name);
+          formData.set("anexoTipo", file.type || "application/octet-stream");
+
+          enviarForm(formData);
+        };
+
+        reader.onerror = function() {
+          msg.textContent = "Erro ao ler o anexo.";
+        };
+
+        reader.readAsDataURL(file);
+      } else {
+        enviarForm(formData);
+      }
+    });
+
+    function enviarForm(formData) {
+      fetch(SCRIPT_URL, {
+        method: "POST",
+        body: formData
+      })
+        .then(async response => {
+          const texto = await response.text();
+
+          try {
+            return JSON.parse(texto);
+          } catch (e) {
+            console.error("Resposta inválida do servidor:", texto);
+            throw new Error("Resposta inválida do servidor.");
+          }
+        })
+        .then(data => {
+          msg.textContent = data.success
+            ? "Chamado cadastrado com sucesso!"
+            : "Erro: " + data.message;
+
+          if (data.success) {
+            form.reset();
+            document.getElementById("responsavel").value = nomeUsuario;
+            document.getElementById("status").value = "Finalizado";
+            definirSprint();
+            campoSubcategoria.style.display = "none";
+            selectSubcategoria.innerHTML = '<option value="">Selecione...</option>';
+            campoServico.style.display = "none";
+            campoSistema.style.display = "none";
+            form.style.display = "none";
+            tipoChamado.value = "";
+            carregarProcedimentos();
+            carregarCedentes();
+          }
+        })
+        .catch(err => {
+          console.error(err);
+          msg.textContent = "Erro na requisição: " + err.message;
+        });
+    }
+
+    sistemaSelect.addEventListener("change", () => {
+      if (sistemaSelect.value === "Subida de Operação") {
+        descricaoTextarea.value =
+          "Telefone ou e-mail para contato:\n" +
+          "Nome do contato:\n" +
+          "Conta gráfica:\n" +
+          "Modalidade da operação:\n";
+
+      } else if (sistemaSelect.value === "Portal") {
+        descricaoTextarea.value =
+          "Telefone ou e-mail para contato:\n" +
+          "Nome do contato:\n" +
+          "Descrição do problema ou da dúvida:\n";
+
+      } else if (sistemaSelect.value === "Acesso ao Portal") {
+        descricaoTextarea.value =
+          "Nome:\n" +
+          "CPF:\n" +
+          "E-mail:\n" +
+          "Conta gráfica:\n" +
+          "Operação com antecipação ou sem antecipação?\n" +
+          "Primeiro acesso do cedente?\n";
+
+      } else if (sistemaSelect.value === "Homologação") {
+        descricaoTextarea.value =
+          "Conta gráfica:\n" +
+          "Conta escrow:\n" +
+          "Fundo:\n" +
+          "Telefone:\n" +
+          "E-mail:\n" +
+          "BIC cliente ou BIC site?\n" +
+          "Modalidade da operação:\n";
+
+      } else if (sistemaSelect.value === "Certificadora") {
+        descricaoTextarea.value =
+          "Telefone ou e-mail para contato:\n" +
+          "Nome do contato:\n" +
+          "Documento que precisa ser assinado:\n" +
+          "Descrição do problema ou da dúvida:\n";
+
+      } else if (sistemaSelect.value === "API") {
+        descricaoTextarea.value =
+          "Telefone ou e-mail para contato:\n" +
+          "Nome do contato:\n" +
+          "Descrição do problema ou da dúvida:\n";
+
+      } else if (sistemaSelect.value === "Memorial de Cálculo") {
+        descricaoTextarea.value =
+          "Telefone ou e-mail para contato:\n" +
+          "Nome do contato:\n" +
+          "Modalidade da operação:\n" +
+          "Existe alguma condição especial de taxa?\n" +
+          "Descrição do problema ou da dúvida:\n";
+
+      } else if (sistemaSelect.value === "Arquivos (Retorno, Remessa, Boleto e Xml)") {
+        descricaoTextarea.value =
+          "Telefone ou e-mail para contato:\n" +
+          "Nome do contato:\n" +
+          "Qual arquivo o cedente precisa de apoio?\n" +
+          "Descrição da dúvida:\n";
+
+      } else if (sistemaSelect.value === "Apresentação do Portal") {
+        descricaoTextarea.value =
+          "Data da apresentação:\n" +
+          "Modalidade da operação:\n" +
+          "O cliente já assinou os documentos iniciais?\n";
+
+      } else if (sistemaSelect.value === "Outros") {
+        descricaoTextarea.value =
+          "Telefone ou e-mail para contato:\n" +
+          "Nome do contato:\n" +
+          "Descrição:\n";
+      }
+    });
+
+    const mapaSubcategorias = {
+      "Sigs Produção": ["Bloqueios", "Fechamento de Operação", "Reabrir Operação", "Alterar dados da Operação", "Memorial de Calculo", "Envio pra Mesa", "Alterar Modalidade", "Acesso", "Outros"],
+      "Portal": ["Acesso", "Dúvidas", "Permissões", "Subida de Operação", "Outros"],
+      "Certificadora": ["Documento não subiu", "Forçar Ciclo", "Verificar Assinaturas", "Outros"],
+      "Motor": ["Sacado Travado", "Outros"],
+      "Cobrança": ["Disparo de Boleto", "Instruções", "Boletos", "Outros"],
+      "Remessa / Retorno": ["Arquivo Remessa", "Arquivo Retorno", "Outros"],
+      "CRM": ["Erro ao enviar pra mesa", "Subida de Amostra", "Status do Sacado", "Outros"],
+      "SQL": ["Relatório", "Correção em Massa", "Outros"]
+    };
+
+    if (selectSistemaInterno) {
+      selectSistemaInterno.addEventListener("change", () => {
+        const sistema = selectSistemaInterno.value;
+        selectSubcategoria.innerHTML = '<option value="">Selecione...</option>';
+
+        if (mapaSubcategorias[sistema]) {
+          campoSubcategoria.style.display = "block";
+
+          mapaSubcategorias[sistema].forEach(sub => {
+            const option = document.createElement("option");
+            option.value = sub;
+            option.textContent = sub;
+            selectSubcategoria.appendChild(option);
+          });
+        } else {
+          campoSubcategoria.style.display = "none";
+        }
+      });
+    }
+
+    selectSubcategoria.addEventListener("change", () => {
+      if (!selectSubcategoria.value) return;
+
+      const textosSubcategoria = {
+        "Bloqueios":
+          "*Bloqueios*\n" +
+          "Operação:\n" +
+          "Bloqueio:\n" +
+          "Descrição:\n",
+
+        "Fechamento de Operação":
+          "*Fechamento de Operação*\n" +
+          "Descrição do problema ou dúvida:\n" +
+          "Id Operação:\n",
+
+        "Reabrir Operação":
+          "*Reabrir Operação*\n" +
+          "Operação é Securitizadora?\n" +
+          "Id Operação:\n",
+
+        "Alterar dados da Operação":
+          "*Alterar dados da Operação*\n" +
+          "Id Operação:\n" +
+          "Qual dado precisa ser alterado?\n" +
+          "Dado incorreto:\n" +
+          "Dado correto:\n",
+
+        "Memorial de Calculo":
+          "*Memorial de Calculo*\n" +
+          "Modalidade da operação:\n" +
+          "Existe alguma condição especial de taxa?\n" +
+          "Descrição do problema ou dúvida:\n",
+
+        "Envio pra Mesa":
+          "*Envio pra Mesa*\n" +
+          "Descrição do problema ou dúvida:\n" +
+          "Id Operação:\n",
+
+        "Alterar Modalidade":
+          "*Alterar Modalidade*\n" +
+          "Id Operação:\n" +
+          "Motivo da alteração:\n" +
+          "Modalidade correta:\n",
+
+        "Acesso":
+          "*Acesso*\n" +
+          "Aba:\n" +
+          "Permissão necessária:\n" +
+          "Usuário:\n" +
+          "Descrição do problema ou dúvida:\n",
+
+        "Acesso ao Portal":
+          "*Acesso ao Portal*\n" +
+          "Nome:\n" +
+          "CPF:\n" +
+          "E-mail:\n" +
+          "Conta Gráfica:\n" +
+          "Modalidade de Operação:\n",
+
+        "Dúvidas":
+          "*Dúvidas*\n" +
+          "Aba:\n" +
+          "Descrição do problema ou dúvida:\n",
+
+        "Permissões":
+          "*Permissões*\n" +
+          "Permissão:\n" +
+          "Ação: (Liberar / Remover)\n",
+
+        "Subida de Operação":
+          "*Subida de Operação*\n" +
+          "Modalidade da Operação:\n" +
+          "Conta Gráfica:\n" +
+          "Motivo da subida interna:\n" +
+          "Arquivos recebidos por: (E-mail / SFTP / Outro):\n",
+
+        "Documento não subiu":
+          "*Documento não subiu*\n" +
+          "Data e hora da operação:\n" +
+          "Id da Operação:\n" +
+          "Retorno do Financeiro:\n",
+
+        "Forçar Ciclo":
+          "*Forçar Ciclo*\n" +
+          "Regra de poderes concluída?\n" +
+          "Operação é securitizadora?\n",
+
+        "Verificar Assinaturas":
+          "*Verificar Assinaturas*\n" +
+          "Tipo de Documento:\n" +
+          "Data do Documento:\n" +
+          "Descrição do problema ou dúvida:\n",
+
+        "Sacado Travado":
+          "*Sacado Travado*\n" +
+          "Id Proposta:\n" +
+          "Sacado:\n" +
+          "Descrição:\n",
+
+        "Disparo de Boleto":
+          "*Disparo de Boleto*\n" +
+          "Nota Fiscal:\n" +
+          "E-mail cadastrado no Sacado:\n",
+
+        "Instruções":
+          "*Instruções*\n" +
+          "Descrição da dúvida ou problema:\n" +
+          "Instrução interna ou pelo portal?\n" +
+          "Já foi aprovada?\n",
+
+        "Boletos":
+          "*Boletos*\n" +
+          "Descrição do problema ou dúvida:\n",
+
+        "Arquivo Remessa":
+          "*Arquivo Remessa*\n" +
+          "Descrição do problema ou dúvida:\n" +
+          "Título:\n",
+
+        "Arquivo Retorno":
+          "*Arquivo Retorno*\n" +
+          "Descrição do problema ou dúvida:\n" +
+          "Título:\n",
+
+        "Erro ao enviar pra mesa":
+          "*Erro ao enviar pra mesa*\n" +
+          "Descrição do erro:\n" +
+          "Observação: Anexar imagem do erro\n",
+
+        "Subida de Amostra":
+          "*Subida de Amostra*\n" +
+          "Id da Proposta:\n" +
+          "Modalidade:\n" +
+          "Motivo da subida ser interna:\n" +
+          "Observação: Anexar planilha\n",
+
+        "Status do Sacado":
+          "*Status do Sacado*\n" +
+          "Status:\n" +
+          "Sacado:\n" +
+          "Id da Proposta:\n" +
+          "Descrição do problema ou dúvida:\n",
+
+        "Relatório":
+          "*Relatório*\n" +
+          "Tipo de Relatório:\n" +
+          "Informações adicionais:\n",
+
+        "Correção em Massa":
+          "*Correção em Massa*\n" +
+          "Dado a ser corrigido:\n" +
+          "Valor anterior:\n" +
+          "Novo valor:\n"
+      };
+
+      descricaoTextarea.value =
+        textosSubcategoria[selectSubcategoria.value] ||
+        "Descrição do problema ou dúvida:\n";
+    });
+
+    window.addEventListener("load", () => {
+      definirSprint();
+      carregarCedentes();
+      carregarProcedimentos();
+    });
+  </script>
+</body>
+</html>

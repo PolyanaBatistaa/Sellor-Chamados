@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Incluir Cedente</title>
+  <link rel="icon" type="image/png" href="../../img/logo1.png">
+    <link rel="stylesheet" href="../../css/chamado.css">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" rel="stylesheet">
+
+
+</head>
+<body>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="logo-box">
+        <img src="../../img/logob.png" alt="Logo">
+        <div class="logo-text">
+          <h1>Portal Interno</h1>
+          <p>Central de navegação</p>
+        </div>
+      </div>
+
+      <div class="user-box">
+        <small>Usuário logado</small>
+        <div class="user-name">
+          <i class="ri-user-3-line"></i>
+          <span id="userName">Usuário</span>
+        </div>
+      </div>
+
+      <div class="menu-group">
+        <div class="menu-title">Menu principal</div>
+
+        <button class="menu-btn" onclick="window.location.href='../suporte.html'">
+          <i class="ri-line-chart-line"></i>
+          <span>Dashboard</span>
+        </button>
+
+       <button class="menu-btn active" onclick="window.location.href='abrirchamadosuporte.html'">
+            <i class="ri-add-circle-line"></i>
+            <span>Novo Chamado</span>
+          </button>
+
+        <button class="menu-btn" onclick="window.location.href='pegarchamado.html'">
+          <i class="ri-file-list-3-line"></i>
+          <span>Acompanhar Chamado</span>
+        </button>
+
+        <button class="menu-btn" onclick="window.location.href='acompanhamentoprocedimento.html'">
+          <i class="ri-settings-3-line"></i>
+          <span>Procedimentos</span>
+        </button>
+
+        <button class="menu-btn" onclick="window.location.href='produtos.html'">
+          <i class="ri-box-3-line"></i>
+          <span>Produtos</span>
+        </button>
+
+        <button class="menu-btn" onclick="window.location.href='manuais.html'">
+          <i class="ri-book-2-line"></i>
+          <span>Manuais</span>
+        </button>
+  <button class="menu-btn" onclick="window.location.href='usuarios.html'">
+            <i class="ri-book-2-line"></i>
+            <span>Usuários</span>
+          </button>
+      
+      </div>
+    </div>
+
+    <div class="sidebar-bottom">
+      <button class="logout-btn" onclick="window.location.href='../../index.html'">
+        <i class="ri-logout-box-r-line"></i>
+        <span>Sair</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <img src="../../img/logo1.png" alt="Logo">
+        <div class="topbar-text">
+          <h2>Incluir Cedente</h2>
+		  </div>
+      </div>
+
+      <a class="btn-secundario" href="abrirchamadosuporte.html">
+        <i class="ri-file-list-3-line"></i> Abrir Chamado
+      </a>
+    </div>
+
+    <div class="content-card">
+      <h3>
+        <i class="ri-user-star-line"></i>
+        Novo Cedente
+      </h3>
+
+      <div class="form-container">
+        <form id="cedenteForm" onsubmit="adicionarCedente(event)">
+          <div class="form-group">
+            <label for="nomeCedente">Nome do Cedente</label>
+            <input
+              type="text"
+              id="nomeCedente"
+              placeholder="Digite o nome do cedente"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="cnpjCedente">CNPJ do Cedente</label>
+            <input
+              type="text"
+              id="cnpjCedente"
+              placeholder="Digite o CNPJ do cedente"
+              required
+            >
+          </div>
+
+          <div class="btn-container">
+            <button type="submit" class="btn-salvar">
+              <i class="ri-check-double-line"></i>
+              Incluir
+            </button>
+
+          </div>
+
+          <p id="msg"></p>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  const URL_API = "https://script.google.com/macros/s/AKfycbw8R1mThhCC7VaxtaVAmedAUCRDgDwWBOVH3Xana4uJkdDazIjP59_SRlACER0n5ylz/exec";
+
+  const nomeUsuario = localStorage.getItem("nomeUsuario") || "Usuário";
+  document.getElementById("userName").textContent = nomeUsuario;
+
+  function adicionarCedente(event) {
+    event.preventDefault();
+
+    const nome = document.getElementById("nomeCedente").value.trim();
+    const cnpj = document.getElementById("cnpjCedente").value.trim();
+    const msg  = document.getElementById("msg");
+
+    if (!nome || !cnpj) {
+      msg.innerHTML = "⚠️ Preencha todos os campos.";
+      msg.style.color = "red";
+      return;
+    }
+
+    msg.innerHTML = "⏳ Salvando...";
+    msg.style.color = "#0E3B2E";
+
+    fetch(URL_API, {
+      method: "POST",
+      body: JSON.stringify({
+        cedente: nome,
+        cnpj: cnpj
+      })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.status === "ok") {
+        msg.innerHTML = "✅ " + data.msg;
+        msg.style.color = "green";
+        document.getElementById("cedenteForm").reset();
+      } else {
+        msg.innerHTML = "❌ Erro ao salvar.";
+        msg.style.color = "red";
+      }
+    })
+    .catch(err => {
+      msg.innerHTML = "❌ Erro de conexão.";
+      msg.style.color = "red";
+      console.error(err);
+    });
+  }
+</script>
+
+</body>
+</html>

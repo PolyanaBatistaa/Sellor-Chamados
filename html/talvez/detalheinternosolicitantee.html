@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editar Chamado</title>
+  <link rel="icon" type="logo1/png" href="../img/logo1.png">
+  <link rel="stylesheet" href="../css/form.css">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" rel="stylesheet">
+
+  <style>
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      align-items: end;
+    }
+    .linha-unica { grid-column: 1 / -1; }
+
+    textarea {
+      width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #aaa;
+    }
+
+    input[disabled], select[disabled], textarea[disabled] {
+      background: #e9e9e9 !important; cursor: not-allowed;
+    }
+
+    .timeline-box {
+      background: #f3f6f5; padding: 14px; border-radius: 12px;
+      border: 1px solid #cdd6d2; font-size: 14px; max-height: 320px; overflow-y: auto;
+    }
+    .timeline-item {
+      background: #fff; border-left: 5px solid #0c442c;
+      padding: 12px 14px; margin-bottom: 14px; border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.06);
+    }
+    .timeline-item small {
+      color: #0c442c; font-size: 12px; font-weight: 600;
+    }
+
+    .btn-container { display: flex; gap: 12px; margin-top: 20px; }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <img src="../img/logob.png" alt="Logo">
+  <div class="user-info">
+    <span id="userName"></span>
+    <button class="logout-btn" onclick="window.location.href='../index.html'">Sair</button>
+  </div>
+</header>
+
+<div class="card">
+  <h2><i class="ri-pencil-line"></i> Editar Chamado</h2>
+
+  <form id="formEditar">
+
+    <div class="form-grid">
+
+      <div>
+        <label>ID do Chamado</label>
+        <input type="text" id="idChamado" disabled>
+      </div>
+
+      <!-- ✅ NOVO: TMA -->
+      <div>
+        <label>TMA (tempo útil)</label>
+        <input type="text" id="tmaChamado" disabled value="Calculando...">
+      </div>
+
+      <div class="linha-unica">
+        <label>Cedente</label>
+        <input type="text" id="cedente" disabled>
+      </div>
+
+      <div>
+        <label>Prioridade</label>
+        <input type="text" id="prioridade" disabled>
+      </div>
+
+      <div>
+        <label>Causa</label>
+        <input type="text" id="causa" disabled>
+      </div>
+
+      <div>
+        <label>Sistema</label>
+        <input type="text" id="sistema" disabled>
+      </div>
+
+      <div class="linha-unica">
+        <label>Anexo</label>
+        <a id="linkAnexo" href="#" target="_blank"
+           style="display:block; padding:8px 0; font-weight:600; color:#0c442c;">
+        </a>
+      </div>
+
+      <div class="linha-unica">
+        <label>Descrição original</label>
+        <textarea id="descricaoOriginal" rows="3" disabled></textarea>
+      </div>
+
+      <div class="linha-unica">
+        <label>Atualizações do Chamado <span id="contadorAtualizacoes"></span></label>
+        <div id="timeline" class="timeline-box"></div>
+      </div>
+
+      <div class="linha-unica">
+        <label>Nova Atualização (máx. 5)</label>
+        <textarea id="novaDescricao" rows="3" placeholder="Digite sua atualização..." disabled></textarea>
+      </div>
+
+    </div>
+
+    <div class="btn-container" id="botoesAcoes">
+      <button type="button" class="btn" id="btnEditar"><i class="ri-edit-line"></i> Editar</button>
+      <button type="button" class="btn" onclick="window.location.href='acompanhamentosolicitante.html'">Voltar</button>
+    </div>
+
+    <div class="btn-container" id="botoesSalvar" style="display:none;">
+      <button type="submit" class="btn"><i class="ri-save-3-line"></i> Salvar</button>
+      <button type="button" class="btn" onclick="cancelarEdicao()">Cancelar</button>
+    </div>
+
+  </form>
+
+  <p id="msg"></p>
+
+</div>
+
+<!-- MODAL SUCESSO -->
+<div id="modalSucesso" style="
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.45);
+  align-items:center;
+  justify-content:center;
+  z-index:9999;
+">
+  <div style="
+    background:#fff;
+    padding:24px 28px;
+    border-radius:12px;
+    max-width:360px;
+    width:90%;
+    text-align:center;
+    box-shadow:0 10px 30px rgba(0,0,0,0.25);
+  ">
+    <h3 style="margin:0 0 12px; color:#0c442c;">Sucesso</h3>
+    <p style="margin-bottom:20px;">Atualização cadastrada com sucesso!</p>
+    <button class="btn" id="btnOkModal">OK</button>
+  </div>
+</div>
+
+<script>
+  const usuario = localStorage.getItem("nomeUsuario") || "Usuário";
+  document.getElementById("userName").textContent = usuario;
+
+  const msg = document.getElementById("msg");
+  const idChamado = new URLSearchParams(window.location.search).get("id");
+
+  const URL_GET  = "https://script.google.com/macros/s/AKfycbzqlhmOWyP7SbIPXO-KS-gxR_hsIyLOKizD__eR9ErBkhp29jFNSBl-YOTA-Ad97c-I/exec?read=1";
+  const URL_POST = "https://script.google.com/macros/s/AKfycbzqlhmOWyP7SbIPXO-KS-gxR_hsIyLOKizD__eR9ErBkhp29jFNSBl-YOTA-Ad97c-I/exec";
+
+  // ✅ COLOQUE AQUI A URL DO SEU ENDPOINT QUE DEVOLVE O LOG EM JSON (tabela Log)
+  // Exemplo: ".../exec?acao=listarLog" OU ".../exec?readLog=1"
+  const URL_LOG_GET = "https://script.google.com/macros/s/AKfycbzIP_k241ZQpdyzn-3cLeA-r0v9rU7ieQ6OTCBFGdSOiHXBrZoisxCL4uCPHe_1sOZp/exec";
+
+  // Status que PAUSAM o TMA (não somam tempo)
+  const STATUS_PAUSA = new Set(["Aguardando Solicitante", "Aguardando Terceiros"]);
+
+  let chamado = null;
+
+  // Carrega o chamado e depois calcula TMA pelo LOG
+  fetch(URL_GET)
+    .then(r => r.json())
+    .then(dados => {
+      chamado = dados.find(x => String(x.ID) === idChamado);
+      preencherCampos();
+      configurarVisibilidadeEdicao();
+
+      // ✅ calcula TMA com base no LOG
+      if (chamado?.ID) calcularTMAComLog(chamado.ID);
+    });
+
+  function preencherCampos() {
+    if (!chamado) return;
+
+    document.getElementById("idChamado").value = chamado.ID;
+    document.getElementById("cedente").value = chamado.Cedente;
+    document.getElementById("prioridade").value = chamado.Prioridade;
+    document.getElementById("causa").value = chamado.Causa;
+    document.getElementById("sistema").value = chamado.Sistema;
+    document.getElementById("descricaoOriginal").value = chamado["Descrição do problema"] || "";
+
+    const linkAnexo = document.getElementById("linkAnexo");
+    if (chamado.Anexo && chamado.Anexo.trim() !== "") {
+      linkAnexo.textContent = "Ver anexo";
+      linkAnexo.href = chamado.Anexo;
+      linkAnexo.style.color = "#0c442c";
+    } else {
+      linkAnexo.textContent = "Sem anexo";
+      linkAnexo.href = "#";
+      linkAnexo.style.color = "#888";
+      linkAnexo.style.pointerEvents = "none";
+    }
+
+    exibirTimeline();
+  }
+
+  function exibirTimeline() {
+    const timelineDiv = document.getElementById("timeline");
+    const contadorSpan = document.getElementById("contadorAtualizacoes");
+    timelineDiv.innerHTML = "";
+
+    const mapa = {};
+
+    Object.keys(chamado).forEach(key => {
+      let matchAtualizacao = key.match(/^Atualização (\d+)/);
+      let matchAtualizacoes = key.match(/^Atualizaçãos (\d+)/);
+
+      if (matchAtualizacao || matchAtualizacoes) {
+        const numero = parseInt((matchAtualizacao || matchAtualizacoes)[1]);
+        if (!mapa[numero]) mapa[numero] = {};
+        mapa[numero][matchAtualizacao ? "singular" : "plural"] = chamado[key];
+      }
+    });
+
+    const numeros = Object.keys(mapa).map(Number).sort((a, b) => a - b);
+    contadorSpan.innerHTML = `(${numeros.length} de 5 usadas)`;
+
+    if (numeros.length === 0) {
+      timelineDiv.innerHTML = "<i>Sem atualizações até o momento.</i>";
+      return;
+    }
+
+    numeros.forEach(numero => {
+      const bloco = mapa[numero];
+
+      ["singular", "plural"].forEach(tipo => {
+        const texto = bloco[tipo];
+        if (!texto || texto.trim() === "") return;
+
+        const data = texto.includes("(Atualizado em ")
+          ? texto.split("(Atualizado em ")[1].replace(")", "")
+          : "sem data";
+
+        const item = document.createElement("div");
+        item.className = "timeline-item";
+
+        item.innerHTML = `
+          <div>
+            <small>
+              <b>${
+                tipo === "singular"
+                  ? (numero === 1 ? "Assumido" : `Atualização Solicitante ${numero - 1}`)
+                  : `Atualização Solicitante ${numero}`
+              }</b>
+              — ${data}
+            </small>
+          </div>
+          <div style="margin-top:6px">${texto.replace(/\n/g, "<br>")}</div>
+        `;
+
+        timelineDiv.appendChild(item);
+      });
+    });
+  }
+
+  function configurarVisibilidadeEdicao() {
+    const btnEditar = document.getElementById("btnEditar");
+
+    if (
+      usuario !== chamado.Solicitante ||
+      chamado.Status !== "Aguardando Solicitante"
+    ) {
+      btnEditar.style.display = "none";
+    }
+  }
+
+  document.getElementById("btnEditar").addEventListener("click", () => {
+    const campos = document.querySelectorAll("input, select, textarea");
+
+    campos.forEach(c => {
+      if (c.id !== "idChamado" && c.id !== "cedente" && c.id !== "prioridade" && c.id !== "causa" && c.id !== "sistema" && c.id !== "descricaoOriginal" && c.id !== "tmaChamado")
+        c.disabled = false;
+    });
+
+    document.getElementById("botoesAcoes").style.display = "none";
+    document.getElementById("botoesSalvar").style.display = "flex";
+  });
+
+  document.getElementById("formEditar").addEventListener("submit", e => {
+    e.preventDefault();
+
+    msg.innerHTML = "Salvando alterações...";
+
+    const fd = new FormData();
+    fd.append("id", chamado.ID);
+    fd.append("prioridade", document.getElementById("prioridade").value);
+    fd.append("causa", document.getElementById("causa").value);
+    fd.append("sistema", document.getElementById("sistema").value);
+    fd.append("usuario", localStorage.getItem("nomeUsuario") || "");
+    fd.append("novaDescricao", document.getElementById("novaDescricao").value);
+
+    enviar(fd);
+  });
+
+  function cancelarEdicao() {
+    const campos = document.querySelectorAll("input, select, textarea");
+    campos.forEach(c => c.disabled = true);
+
+    preencherCampos();
+
+    document.getElementById("botoesSalvar").style.display = "none";
+    document.getElementById("botoesAcoes").style.display = "flex";
+    document.getElementById("msg").innerHTML = "";
+  }
+
+  function enviar(formData) {
+    fetch(URL_POST, { method: "POST", body: formData })
+      .then(r => r.json())
+      .then(data => {
+        if (data.success) {
+          document.getElementById("modalSucesso").style.display = "flex";
+          document.getElementById("btnOkModal").onclick = () => {
+            window.location.href = "acompanhamentosolicitante.html";
+          };
+        } else {
+          msg.innerHTML = "Erro ao salvar atualização: " + data.message;
+          msg.style.color = "red";
+        }
+      });
+  }
+
+  // ================================
+  // ✅ TMA (Tempo útil) pelo LOG
+  // ================================
+  async function calcularTMAComLog(id) {
+    const campo = document.getElementById("tmaChamado");
+
+    try {
+      if (!URL_LOG_GET || URL_LOG_GET.includes("COLE_AQUI")) {
+        campo.value = "Defina URL_LOG_GET";
+        return;
+      }
+
+      const r = await fetch(URL_LOG_GET);
+      const logAll = await r.json();
+
+      // Esperado no LOG: ID_CHAMADO, DATA_ALTERACAO, STATUS, ACAO
+      const eventos = (logAll || [])
+        .filter(e => String(e.ID_CHAMADO) === String(id))
+        .map(e => ({
+          id: e.ID_CHAMADO,
+          status: (e.STATUS || "").trim(),
+          acao: (e.ACAO || "").trim(),
+          t: parseData(e.DATA_ALTERACAO)
+        }))
+        .filter(e => e.t instanceof Date && !isNaN(e.t))
+        .sort((a, b) => a.t - b.t);
+
+      if (eventos.length === 0) {
+        campo.value = "Sem LOG";
+        return;
+      }
+
+      // Início: primeira CRIACAO (se existir), senão primeiro evento
+      const evCriacao = eventos.find(e => e.acao.toUpperCase() === "CRIACAO");
+      const inicio = evCriacao ? evCriacao.t : eventos[0].t;
+
+      // Fim: primeiro FINALIZAR (se existir), senão "agora"
+      const evFinal = eventos.find(e => e.acao.toUpperCase() === "FINALIZAR" || e.status.toUpperCase() === "FINALIZADO");
+      const fim = evFinal ? evFinal.t : new Date();
+
+      const msUteis = somarTempoUtil(eventos, inicio, fim, STATUS_PAUSA);
+
+      const texto = formatDuracao(msUteis);
+      campo.value = texto + (evFinal ? "" : " (em andamento)");
+
+    } catch (err) {
+      console.error(err);
+      document.getElementById("tmaChamado").value = "Erro no TMA";
+    }
+  }
+
+  function somarTempoUtil(eventos, inicio, fim, statusPausaSet) {
+    let total = 0;
+
+    // garante janela
+    const lista = eventos
+      .filter(e => e.t >= inicio && e.t <= fim);
+
+    // Se não tiver eventos suficientes dentro da janela, ainda assim tenta
+    if (lista.length === 0) return 0;
+
+    // Se o último evento for antes do fim, cria um "evento fantasma" pra fechar o período
+    const last = lista[lista.length - 1];
+    const lista2 = (last.t < fim) ? [...lista, { ...last, t: fim }] : lista;
+
+    for (let i = 0; i < lista2.length - 1; i++) {
+      const atual = lista2[i];
+      const prox = lista2[i + 1];
+
+      const t0 = atual.t;
+      const t1 = prox.t;
+
+      if (t1 <= t0) continue;
+
+      // conta o tempo do segmento conforme o STATUS atual
+      if (!statusPausaSet.has((atual.status || "").trim())) {
+        total += (t1 - t0);
+      }
+    }
+
+    return total;
+  }
+
+  function parseData(valor) {
+    if (!valor) return new Date("invalid");
+
+    // ISO (ex: 2026-02-05T19:03:59.364Z)
+    if (typeof valor === "string" && valor.includes("T")) {
+      const d = new Date(valor);
+      if (!isNaN(d)) return d;
+    }
+
+    // dd/MM/yyyy HH:mm:ss
+    if (typeof valor === "string") {
+      const s = valor.trim();
+      const m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2}):(\d{2})$/);
+      if (m) {
+        const [, dd, mm, yyyy, HH, MM, SS] = m;
+        return new Date(Number(yyyy), Number(mm) - 1, Number(dd), Number(HH), Number(MM), Number(SS));
+      }
+    }
+
+    const d = new Date(valor);
+    return d;
+  }
+
+  function formatDuracao(ms) {
+    const totalSeg = Math.floor(ms / 1000);
+    const h = Math.floor(totalSeg / 3600);
+    const m = Math.floor((totalSeg % 3600) / 60);
+    const s = totalSeg % 60;
+    return `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+  }
+</script>
+
+<footer class="footer">
+  © 2026 - Sistema de Chamados • Sellor
+</footer>
+
+</body>
+</html>

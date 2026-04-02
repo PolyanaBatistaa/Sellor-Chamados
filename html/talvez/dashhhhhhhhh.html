@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Dashboard Estratégico de Chamados</title>
+<link rel="icon" type="logo1/png" href="../img/logo1.png">
+<link rel="stylesheet" href="../css/dashboardsolicitante.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" rel="stylesheet">
+
+
+</head>
+
+<body>
+
+<header>
+  <div class="header-left">
+    <img src="../img/logob.png" alt="Sellor">
+    <h1>Dashboard</h1>
+  </div>
+
+  <div class="header-right">
+    <div class="user-info">
+      <i class="ri-user-3-line"></i>
+      <span id="userName"></span>
+    </div>
+
+    <button class="btn btn-voltar" onclick="voltarPagina()">
+      <i class="ri-arrow-left-line"></i> Voltar
+    </button>
+
+
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- FILTROS + BOTÕES (AGORA AQUI) -->
+  <div class="filters">
+
+    <div class="filters-top">
+      <div style="text-align:left;">
+        <div style="font-weight:900; font-size:14px; color:#0f172a;">Filtros</div>
+        <div style="font-size:12px; color:var(--muted); margin-top:2px;">
+          Use os filtros abaixo e clique em atualizar quando precisar.
+        </div>
+      </div>
+
+      <div class="filters-actions">
+        <button class="btn btn-limpar" onclick="limparFiltros()">
+          <i class="ri-eraser-line"></i> Limpar
+        </button>
+        <button class="btn btn-atualizar" onclick="carregarChamados()">
+          <i class="ri-refresh-line"></i> Atualizar
+        </button>
+      </div>
+    </div>
+
+    <div class="filters-grid">
+      <div class="field">
+        <label>Tipo</label>
+        <select id="fTipo">
+          <option value="">Todos</option>
+          <option value="Interno">Interno</option>
+          <option value="Externo">Externo</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Status</label>
+        <select id="fStatus">
+          <option value="">Todos</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Prioridade</label>
+        <select id="fPrioridade">
+          <option value="">Todas</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Cedente</label>
+        <select id="fCedente">
+          <option value="">Todos</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Busca (ID, Chamado, Solicitante, Descrição)</label>
+        <input id="fBusca" placeholder="Digite para filtrar..." />
+      </div>
+    </div>
+
+    <div class="small-note">
+      Filtros aplicam em <b>métricas, gráficos e tabela</b>. Atualiza automático a cada 60s.
+    </div>
+  </div>
+
+  <!-- MÉTRICAS -->
+  <div class="metrics">
+    <div class="card"><div class="metric-title">Total Chamados (filtrado)</div><div class="metric-value" id="mTotal">0</div></div>
+    <div class="card"><div class="metric-title">% Dentro SLA</div><div class="metric-value" id="mSLA">0%</div></div>
+    <div class="card"><div class="metric-title">Em Risco</div><div class="metric-value" id="mRisco">0</div></div>
+    <div class="card"><div class="metric-title">Estourados</div><div class="metric-value" id="mEstourado">0</div></div>
+    <div class="card"><div class="metric-title">Tempo Médio Atendimento</div><div class="metric-value" id="mTMA">0 min</div></div>
+  </div>
+
+  <!-- GRÁFICOS -->
+  <div class="charts">
+    <div class="chart-card">
+      <div class="chart-title">SLA</div>
+      <canvas id="graficoSLA"></canvas>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Por Prioridade</div>
+      <canvas id="graficoPrioridade"></canvas>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Por Status</div>
+      <canvas id="graficoStatus"></canvas>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Top Cedentes</div>
+      <canvas id="graficoCedente"></canvas>
+    </div>
+
+    <div class="chart-card chart-wide">
+      <div class="chart-title">Solicitações por Dia</div>
+      <canvas id="graficoPorDia"></canvas>
+    </div>
+  </div>
+
+  <!-- TABELA -->
+  <div class="table-section">
+    <h2 style="margin:0 0 10px 2px;font-size:16px;font-weight:950;">📋 Detalhamento dos Chamados</h2>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Tipo</th>
+            <th>ID</th>
+            <th>Chamado</th>
+            <th>Prioridade</th>
+            <th>Status</th>
+            <th>Cedente</th>
+            <th>Solicitante</th>
+            <th>Data Cadastro</th>
+            <th>Tempo</th>
+            <th>SLA</th>
+            <th>Restante</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="muted" id="mInfo" style="margin-top:10px;"></div>
+  </div>
+
+</div>
+
+<script>
+const BASE_URL = "https://script.google.com/macros/s/AKfycbye9zKIN8ESscQHu6BYjusGEOWZFobOK0Ul79soclSttGfnQNjIFVONLqFUUVFVHQyG/exec";
+
+let chamadosBrutos = [];
+let charts = {};
+
+function voltarPagina(){ history.back(); }
+
+function getSLAMinutos(p){
+  p = (p||"").toLowerCase();
+  if(p.includes("baixa")) return 60;
+  if(p.includes("media") || p.includes("média")) return 40;
+  if(p.includes("alta")) return 30;
+  if(p.includes("critica") || p.includes("crítica")) return 20;
+  return 60;
+}
+
+function parseDataPossivel_(valor){
+  if(!valor) return null;
+  if(valor instanceof Date) return valor;
+
+  const t0 = new Date(valor);
+  if(!isNaN(t0.getTime())) return t0;
+
+  const s = String(valor).trim();
+  const m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+  if(m){
+    const dd = Number(m[1]), mm = Number(m[2])-1, yyyy = Number(m[3]);
+    const hh = Number(m[4]||0), mi = Number(m[5]||0), ss = Number(m[6]||0);
+    const d = new Date(yyyy, mm, dd, hh, mi, ss);
+    if(!isNaN(d.getTime())) return d;
+  }
+  return null;
+}
+
+function minutosDecorridos(data){
+  const d = parseDataPossivel_(data);
+  if(!d) return null;
+  return Math.floor((new Date() - d)/60000);
+}
+
+function diaKey_(dateObj){
+  const yyyy = dateObj.getFullYear();
+  const mm = String(dateObj.getMonth()+1).padStart(2,"0");
+  const dd = String(dateObj.getDate()).padStart(2,"0");
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+function diaLabelBR_(key){
+  const [y,m,d] = key.split("-");
+  return `${d}/${m}`;
+}
+
+async function carregarChamados(){
+  try{
+    const resp = await fetch(BASE_URL + "?acao=listar");
+    const data = await resp.json();
+
+    chamadosBrutos = data.data || data || [];
+    chamadosBrutos = (Array.isArray(chamadosBrutos) ? chamadosBrutos : []).map(c => ({
+      ...c,
+      Tipo: c.Tipo || c.tipo || c.Aba || c.aba || ""
+    }));
+
+    preencherCombos();
+    aplicarFiltrosEAtualizar();
+  }catch(err){
+    console.error(err);
+    document.getElementById("mInfo").innerText = "Falha ao carregar dados do endpoint. Verifique URL / deploy / permissões.";
+  }
+}
+
+function uniqSorted(arr){
+  return [...new Set(arr
+    .filter(v => v!==null && v!==undefined && String(v).trim()!=="")
+    .map(v => String(v).trim())
+  )].sort((a,b)=>a.localeCompare(b,'pt-BR',{sensitivity:'base'}));
+}
+
+function setOptions(selectId, values){
+  const el = document.getElementById(selectId);
+  const curr = el.value;
+  el.innerHTML = `<option value="">Todos</option>`;
+  values.forEach(v=>{
+    const opt = document.createElement("option");
+    opt.value = v;
+    opt.textContent = v;
+    el.appendChild(opt);
+  });
+  if([...el.options].some(o => o.value === curr)) el.value = curr;
+}
+
+function preencherCombos(){
+  setOptions("fStatus", uniqSorted(chamadosBrutos.map(c => c.Status)));
+  setOptions("fPrioridade", uniqSorted(chamadosBrutos.map(c => c.Prioridade)));
+  setOptions("fCedente", uniqSorted(chamadosBrutos.map(c => c.Cedente)));
+}
+
+function limparFiltros(){
+  document.getElementById("fTipo").value="";
+  document.getElementById("fStatus").value="";
+  document.getElementById("fPrioridade").value="";
+  document.getElementById("fCedente").value="";
+  document.getElementById("fBusca").value="";
+  aplicarFiltrosEAtualizar();
+}
+
+function matchesText(hay, needle){
+  hay = (hay||"").toString().toLowerCase();
+  needle = (needle||"").toString().toLowerCase().trim();
+  if(!needle) return true;
+  return hay.includes(needle);
+}
+
+function aplicarFiltrosEAtualizar(){
+  const fTipo = document.getElementById("fTipo").value;
+  const fStatus = document.getElementById("fStatus").value;
+  const fPri = document.getElementById("fPrioridade").value;
+  const fCed = document.getElementById("fCedente").value;
+  const fBusca = document.getElementById("fBusca").value;
+
+  const filtrados = chamadosBrutos.filter(c=>{
+    const tipo = (c.Tipo||"").toString().trim();
+    const status = (c.Status||"").toString().trim();
+    const pri = (c.Prioridade||"").toString().trim();
+    const ced = (c.Cedente||"").toString().trim();
+
+    const dataCad = c["Data de Cadastro"] || c.DataCadastro || c["Data Cadastro"] || "";
+    const dt = parseDataPossivel_(dataCad);
+    if(!dt) return false;
+
+    if(fTipo && (tipo.toLowerCase() !== fTipo.toLowerCase())) return false;
+    if(fStatus && status !== fStatus) return false;
+    if(fPri && pri !== fPri) return false;
+    if(fCed && ced !== fCed) return false;
+
+    if(fBusca && fBusca.trim()){
+      const blob = [
+        c.ID, c.Chamado, c.Solicitante, c["Descrição do problema"], c.Descricao, c.Descrição
+      ].map(v => (v||"").toString()).join(" | ");
+      if(!matchesText(blob, fBusca)) return false;
+    }
+
+    return true;
+  });
+
+  render(filtrados);
+}
+
+function render(chamados){
+  let dentro=0, risco=0, estourado=0;
+  let prioridades={}, statusCount={}, cedenteCount={};
+  let soma=0, totalTempo=0;
+  let porDia = {};
+
+  const tbody=document.getElementById("tbody");
+  tbody.innerHTML="";
+
+  chamados.forEach(c=>{
+    const prioridade=c.Prioridade||"Baixa";
+    const status=c.Status||"Aberto";
+    const cedente=c.Cedente||"Não informado";
+    const solicitante=c.Solicitante||"-";
+    const tipo = (c.Tipo||"").toString().trim() || "-";
+
+    const dataCadRaw = c["Data de Cadastro"] || c.DataCadastro || c["Data Cadastro"];
+    const dt = parseDataPossivel_(dataCadRaw);
+    const tempo = minutosDecorridos(dataCadRaw);
+    if(!dt || tempo === null) return;
+
+    const key = diaKey_(dt);
+    porDia[key] = (porDia[key]||0) + 1;
+
+    prioridades[prioridade]=(prioridades[prioridade]||0)+1;
+    statusCount[status]=(statusCount[status]||0)+1;
+    cedenteCount[cedente]=(cedenteCount[cedente]||0)+1;
+
+    const sla=getSLAMinutos(prioridade);
+    const restante=sla-tempo;
+
+    soma += tempo;
+    totalTempo++;
+
+    let slaTag="";
+    if(tempo<=sla){
+      dentro++;
+      if(tempo>=sla*0.8){
+        risco++;
+        slaTag=`<span class="tag warn">Em Risco</span>`;
+      }else{
+        slaTag=`<span class="tag ok">Dentro</span>`;
+      }
+    }else{
+      estourado++;
+      slaTag=`<span class="tag bad">Estourado</span>`;
+    }
+
+    const id = c.ID ?? c["ID"] ?? "";
+
+    tbody.innerHTML+=`
+    <tr>
+      <td>${tipo}</td>
+      <td>${id}</td>
+      <td>${(c.Chamado||"")}</td>
+      <td><span class="tag pri">${prioridade}</span></td>
+      <td>${status}</td>
+      <td>${cedente}</td>
+      <td>${solicitante}</td>
+      <td>${dataCadRaw || ""}</td>
+      <td>${tempo} min</td>
+      <td>${sla} min</td>
+      <td>${restante>0?restante+" min":"0 min"}<br>${slaTag}</td>
+    </tr>`;
+  });
+
+  const topCedentes = Object.entries(cedenteCount)
+    .sort((a,b)=>b[1]-a[1])
+    .slice(0,5);
+
+  atualizar("graficoSLA","doughnut", ["Dentro","Em Risco","Estourado"], [dentro,risco,estourado]);
+  atualizar("graficoPrioridade","bar", Object.keys(prioridades), Object.values(prioridades));
+  atualizar("graficoStatus","bar", Object.keys(statusCount), Object.values(statusCount));
+  atualizar("graficoCedente","bar", topCedentes.map(c=>c[0]), topCedentes.map(c=>c[1]));
+
+  const diasOrdenados = Object.keys(porDia).sort((a,b)=>a.localeCompare(b));
+  atualizar("graficoPorDia","line", diasOrdenados.map(diaLabelBR_), diasOrdenados.map(k=>porDia[k]));
+
+  document.getElementById("mTotal").innerText=chamados.length;
+  document.getElementById("mSLA").innerText=chamados.length?Math.round((dentro/chamados.length)*100)+"%":"0%";
+  document.getElementById("mRisco").innerText=risco;
+  document.getElementById("mEstourado").innerText=estourado;
+  document.getElementById("mTMA").innerText=totalTempo?Math.round(soma/totalTempo)+" min":"0 min";
+  document.getElementById("mInfo").innerText=`Exibindo ${chamados.length} chamados (após filtros).`;
+}
+
+function getPaletaPorGrafico(id){
+  const paletas = {
+    graficoSLA: ["#16a34a","#f59e0b","#dc2626"],
+    graficoPrioridade: ["#2563eb","#8b5cf6","#f59e0b","#ef4444","#14b8a6","#0ea5e9"],
+    graficoStatus: ["#0ea5e9","#22c55e","#f59e0b","#ef4444","#8b5cf6","#64748b","#14b8a6","#f97316"],
+    graficoCedente: ["#7c3aed","#2563eb","#0ea5e9","#14b8a6","#22c55e","#f59e0b","#f97316","#ef4444"],
+    graficoPorDia: ["#2563eb"]
+  };
+  return paletas[id] || ["#2563eb","#16a34a","#f59e0b","#dc2626","#8b5cf6","#0ea5e9","#14b8a6","#f97316"];
+}
+function voltarPagina() {
+  window.location.href = "solicitante.html";
+}
+function atualizar(id,tipo,labels,data){
+  if(charts[id]) charts[id].destroy();
+
+  const paleta = getPaletaPorGrafico(id);
+  const cores = labels.map((_,i)=>paleta[i % paleta.length]);
+
+  const isBar = tipo === "bar";
+  const isDonut = tipo === "doughnut";
+  const isLine = tipo === "line";
+
+  charts[id] = new Chart(document.getElementById(id),{
+    type: tipo,
+    data:{
+      labels,
+      datasets:[{
+        label:"Chamados",
+        data,
+        backgroundColor: isLine ? "rgba(37, 99, 235, 0.12)" : cores,
+        borderColor: isLine ? paleta[0] : (isDonut ? "#ffffff" : "transparent"),
+        borderWidth: isLine ? 3 : (isDonut ? 2 : 0),
+
+        categoryPercentage: isBar ? 0.75 : undefined,
+        barPercentage: isBar ? 0.85 : undefined,
+
+        tension: isLine ? 0.35 : undefined,
+        fill: isLine ? true : undefined,
+        pointRadius: isLine ? 4 : undefined,
+        pointHoverRadius: isLine ? 6 : undefined,
+        pointBackgroundColor: isLine ? paleta[0] : undefined,
+
+        borderRadius: isBar ? 8 : 0,
+        hoverOffset: isDonut ? 10 : 0
+      }]
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      plugins:{
+        legend:{
+          display: !isLine,
+          position:"bottom",
+          labels:{ padding: 14, boxWidth: 12, boxHeight: 12 }
+        },
+        tooltip:{
+          backgroundColor:"#0f172a",
+          titleColor:"#fff",
+          bodyColor:"#fff",
+          padding:10,
+          cornerRadius:10
+        }
+      },
+      scales: (isBar || isLine) ? {
+        x:{
+          grid:{ display:false },
+          ticks:{
+            autoSkip: isLine ? true : false,
+            maxRotation: labels.length > 8 ? 45 : 0,
+            minRotation: labels.length > 8 ? 45 : 0
+          }
+        },
+        y:{ beginAtZero:true, ticks:{ precision:0 } }
+      } : {}
+    }
+  });
+}
+
+/* listeners */
+["fTipo","fStatus","fPrioridade","fCedente"].forEach(id=>{
+  document.getElementById(id).addEventListener("change", aplicarFiltrosEAtualizar);
+});
+
+document.getElementById("fBusca").addEventListener("input", ()=>{
+  clearTimeout(window.__tBusca);
+  window.__tBusca = setTimeout(aplicarFiltrosEAtualizar, 250);
+});
+
+carregarChamados();
+setInterval(carregarChamados,60000);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acompanhamento de Manuais</title>
+  <link rel="icon" type="image/png" href="../../img/logo1.png">
+  <link rel="stylesheet" href="../../css/manuais.css">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" rel="stylesheet">
+</head>
+<body>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="logo-box">
+        <img src="../../img/logob.png" alt="Logo">
+        <div class="logo-text">
+          <h1>Portal Interno</h1>
+          <p>Central de navegação</p>
+        </div>
+      </div>
+
+      <div class="user-box">
+        <small>Usuário logado</small>
+        <div class="user-name">
+          <i class="ri-user-3-line"></i>
+          <span id="userName"></span>
+        </div>
+      </div>
+
+      <div class="menu-group">
+        <div class="menu-title">Menu principal</div>
+
+         <button class="menu-btn " onclick="window.location.href='../solicitante.html'">
+            <i class="ri-line-chart-line"></i>
+            <span>Dashboard</span>
+          </button>
+
+       <button class="menu-btn " onclick="window.location.href='abrirchamadosolicitante.html'">
+            <i class="ri-add-circle-line"></i>
+            <span>Novo Chamado</span>
+          </button>
+
+          <button class="menu-btn" onclick="window.location.href='acompanhamentosolicitante.html'">
+            <i class="ri-file-list-3-line"></i>
+            <span>Acompanhar Chamado</span>
+          </button>
+
+      
+          <button class="menu-btn active" onclick="window.location.href='manuais.html'">
+            <i class="ri-book-2-line"></i>
+            <span>Manuais</span>
+          </button>
+      </div>
+    </div>
+
+    <div class="sidebar-bottom">
+
+      <button class="logout-btn" onclick="sairSistema()">
+        <i class="ri-logout-box-r-line"></i>
+        <span>Sair</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <img src="../../img/logo1.png" alt="Logo">
+        <div class="topbar-text">
+          <h2>Acompanhamento de Manuais</h2>
+          <p>Consulte, filtre, acompanhe e inclua novos manuais no sistema.</p>
+        </div>
+      </div>
+
+      <button class="btn-novo" onclick="abrirModal()">
+        <i class="ri-add-line"></i>Incluir manual
+      </button>
+    </div>
+
+    <div class="filtros">
+      <input type="text" id="fBusca" placeholder="Buscar por título, descrição, versão ou usuário">
+      <input type="text" id="fVersao" placeholder="Filtrar por versão">
+      <input type="text" id="fUsuario" placeholder="Filtrar por quem incluiu">
+    </div>
+
+    <div id="listaManuais" class="cards">
+      <div class="loading">Carregando...</div>
+    </div>
+  </main>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3><i class="ri-book-2-line"></i> Incluir manual</h3>
+      <button class="fechar-modal" onclick="fecharModal()">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="campo full">
+          <label for="tituloManual">Título</label>
+          <input type="text" id="tituloManual" placeholder="Digite o título do manual">
+        </div>
+
+        <div class="campo">
+          <label for="versaoManual">Versão</label>
+          <input type="text" id="versaoManual" placeholder="Ex: 1.0">
+        </div>
+
+        <div class="campo">
+          <label for="usuarioManual">Quem incluiu</label>
+          <input type="text" id="usuarioManual" readonly>
+        </div>
+
+        <div class="campo full">
+          <label for="descricaoManual">Descrição</label>
+          <textarea id="descricaoManual" placeholder="Descreva o conteúdo do manual"></textarea>
+        </div>
+
+        <div class="campo full">
+          <label for="anexoManual">Anexo</label>
+          <input type="file" id="anexoManual">
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancelar" onclick="fecharModal()">Cancelar</button>
+      <button class="btn-salvar" onclick="salvarManual()">Salvar manual</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API_URL = "https://script.google.com/macros/s/AKfycbwfPDccJ8TNoT0dP-mdV42D83U-PYa7-LSjNChiQNzvdCmBKJQETkaba4_NXlPEtonN/exec";
+
+  let usuario = (localStorage.getItem("nomeUsuario") || "").trim();
+  
+  if (!usuario) {
+      alert("Você precisa estar logado para acessar esta página. Voltando para o login...");
+      window.location.href = "../../index.html";
+    } else {
+      document.getElementById("userName").textContent = usuario;
+    }
+
+
+
+
+  let listaOriginal = [];
+
+  function formatarDataBR(valor) {
+    if (!valor) return "-";
+
+    const texto = String(valor).trim();
+
+    if (/^\d{2}\/\d{2}\/\d{4}\s+\d{2}:\d{2}:\d{2}$/.test(texto)) {
+      return texto;
+    }
+
+    const data = new Date(texto);
+
+    if (!isNaN(data.getTime())) {
+      return data.toLocaleString("pt-BR", {
+        timeZone: "America/Sao_Paulo",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+    }
+
+    return texto;
+  }
+
+  function jsonp(url) {
+    return new Promise((resolve, reject) => {
+      const cb = "cb_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+      const script = document.createElement("script");
+
+      window[cb] = (data) => {
+        resolve(data);
+        try { delete window[cb]; } catch (e) {}
+        script.remove();
+      };
+
+      script.src = url + (url.includes("?") ? "&" : "?") + "callback=" + cb;
+
+      script.onerror = () => {
+        reject(new Error("Erro ao chamar API."));
+        try { delete window[cb]; } catch (e) {}
+        script.remove();
+      };
+
+      document.body.appendChild(script);
+    });
+  }
+
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        const result = String(reader.result || "");
+        const base64 = result.split(",")[1] || "";
+        resolve(base64);
+      };
+
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function carregarManuais() {
+    try {
+      document.getElementById("listaManuais").innerHTML = '<div class="loading">Carregando...</div>';
+
+      const r = await jsonp(API_URL + "?action=listarManuais");
+
+      if (!r.ok) {
+        throw new Error(r.error || "Erro ao carregar manuais.");
+      }
+
+      listaOriginal = r.manuais || [];
+      renderManuais();
+    } catch (err) {
+      document.getElementById("listaManuais").innerHTML = `
+        <div class="vazio">${escapeHtml(err.message || "Erro ao carregar manuais.")}</div>
+      `;
+    }
+  }
+
+  function abrirModal() {
+    document.getElementById("tituloManual").value = "";
+    document.getElementById("descricaoManual").value = "";
+    document.getElementById("versaoManual").value = "";
+    document.getElementById("anexoManual").value = "";
+    document.getElementById("usuarioManual").value = usuario;
+    document.getElementById("modalOverlay").classList.add("ativo");
+  }
+
+  function fecharModal() {
+    document.getElementById("modalOverlay").classList.remove("ativo");
+  }
+
+  async function salvarManual() {
+    const btn = document.querySelector(".btn-salvar");
+
+    try {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="ri-loader-4-line"></i> Salvando...';
+
+      const titulo = document.getElementById("tituloManual").value.trim();
+      const descricao = document.getElementById("descricaoManual").value.trim();
+      const versao = document.getElementById("versaoManual").value.trim();
+      const usuarioInclusao = document.getElementById("usuarioManual").value.trim() || usuario;
+      const arquivo = document.getElementById("anexoManual").files[0];
+
+      if (!titulo) {
+        alert("Preencha o título.");
+        return;
+      }
+
+      if (!descricao) {
+        alert("Preencha a descrição.");
+        return;
+      }
+
+      if (!versao) {
+        alert("Preencha a versão.");
+        return;
+      }
+
+      if (!arquivo) {
+        alert("Selecione um anexo.");
+        return;
+      }
+
+      const base64 = await fileToBase64(arquivo);
+
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify({
+          action: "salvarManual",
+          titulo,
+          versao,
+          descricao,
+          usuario: usuarioInclusao,
+          fileName: arquivo.name,
+          mimeType: arquivo.type || "application/octet-stream",
+          fileBase64: base64
+        })
+      });
+
+      const texto = await response.text();
+      let r;
+
+      try {
+        r = JSON.parse(texto);
+      } catch (e) {
+        throw new Error("A API retornou uma resposta inválida: " + texto);
+      }
+
+      if (!r.ok) {
+        throw new Error(r.error || "Erro ao salvar manual.");
+      }
+
+      alert("Manual salvo com sucesso.");
+      fecharModal();
+      await carregarManuais();
+
+    } catch (err) {
+      alert(err.message || "Erro ao salvar manual.");
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = 'Salvar manual';
+    }
+  }
+
+  function renderManuais() {
+    const lista = document.getElementById("listaManuais");
+    const busca = document.getElementById("fBusca").value.toLowerCase().trim();
+    const versao = document.getElementById("fVersao").value.toLowerCase().trim();
+    const usuarioFiltro = document.getElementById("fUsuario").value.toLowerCase().trim();
+
+    let manuais = [...listaOriginal];
+
+    manuais = manuais.filter(item => {
+      const texto = `
+        ${item.Titulo || ""}
+        ${item.Descricao || ""}
+        ${item.Versao || ""}
+        ${item.Usuario || ""}
+      `.toLowerCase();
+
+      return (
+        (!busca || texto.includes(busca)) &&
+        (!versao || String(item.Versao || "").toLowerCase().includes(versao)) &&
+        (!usuarioFiltro || String(item.Usuario || "").toLowerCase().includes(usuarioFiltro))
+      );
+    });
+
+    if (!manuais.length) {
+      lista.innerHTML = `
+        <div class="vazio">Nenhum manual cadastrado.</div>
+      `;
+      return;
+    }
+
+    lista.innerHTML = manuais.map(item => `
+      <div class="manual-card">
+        <div class="card-top">
+          <div class="manual-title">${escapeHtml(item.Titulo)}</div>
+          <div class="versao-badge">Versão ${escapeHtml(item.Versao)}</div>
+        </div>
+
+        <div class="manual-desc">${escapeHtml(item.Descricao)}</div>
+
+        <div class="manual-meta">
+          <span><strong>Quem incluiu:</strong> ${escapeHtml(item.Usuario || "-")}</span>
+          <span><strong>Quando incluiu:</strong> ${escapeHtml(formatarDataBR(item.Inclusao))}</span>
+        </div>
+
+        <div class="acoes-card">
+          ${
+            item.Anexo
+              ? `<button class="btn-download" onclick="baixarAnexo('${escapeHtmlAttr(item.Anexo)}')">
+                  <i class="ri-file-download-line"></i> Baixar manual
+                </button>`
+              : ""
+          }
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function baixarAnexo(url) {
+    window.open(url, "_blank");
+  }
+
+  function voltarPagina() {
+    window.history.back();
+  }
+
+  function sairSistema() {
+    localStorage.clear();
+    window.location.href = "../../index.html";
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+  }
+
+  function escapeHtmlAttr(value) {
+    return String(value ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;");
+  }
+
+  document.getElementById("fBusca").addEventListener("input", renderManuais);
+  document.getElementById("fVersao").addEventListener("input", renderManuais);
+  document.getElementById("fUsuario").addEventListener("input", renderManuais);
+
+  document.getElementById("modalOverlay").addEventListener("click", function(e) {
+    if (e.target.id === "modalOverlay") {
+      fecharModal();
+    }
+  });
+
+  carregarManuais();
+</script>
+
+</body>
+</html>

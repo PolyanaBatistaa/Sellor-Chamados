@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOG</title>
+
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background:#f4f4f4;
+  padding:20px;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  background:white;
+}
+
+th, td{
+  border:1px solid #ccc;
+  padding:8px;
+  text-align:left;
+}
+
+th{
+  background:#1e88e5;
+  color:white;
+}
+</style>
+</head>
+
+<body>
+
+<h2>LOG DE CHAMADOS</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>ID_CHAMADO</th>
+      <th>DATA_ALTERACAO</th>
+      <th>DESCRICAO</th>
+      <th>STATUS</th>
+      <th>ACAO</th>
+      <th>USUARIO</th>
+    </tr>
+  </thead>
+  <tbody id="tabelaLog"></tbody>
+</table>
+
+<script>
+
+const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbzIP_k241ZQpdyzn-3cLeA-r0v9rU7ieQ6OTCBFGdSOiHXBrZoisxCL4uCPHe_1sOZp/exec";
+
+fetch(URL_SCRIPT + "?readLog=1")
+.then(response => response.json())
+.then(dados => {
+
+  const tbody = document.getElementById("tabelaLog");
+
+  dados.forEach(linha => {
+    tbody.innerHTML += `
+      <tr>
+        <td>${linha.ID_CHAMADO}</td>
+        <td>${linha.DATA_ALTERACAO}</td>
+        <td>${linha.DESCRICAO}</td>
+        <td>${linha.STATUS}</td>
+        <td>${linha.ACAO}</td>
+        <td>${linha.USUARIO}</td>
+      </tr>
+    `;
+  });
+
+});
+
+</script>
+
+</body>
+</html>

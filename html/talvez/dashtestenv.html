@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Log de Chamados</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#0f1a2e;
+      --text:#e7edf8;
+      --muted:#9fb0cf;
+      --line:rgba(255,255,255,.08);
+      --shadow:0 18px 50px rgba(0,0,0,.35);
+      --radius:18px;
+      --danger:#ff5c7a;
+      --warn:#ffcc66;
+      --ok:#3ddc97;
+      --info:#5dd6ff;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background:
+        radial-gradient(1200px 700px at 15% 10%, rgba(110,168,254,.20), transparent 60%),
+        radial-gradient(900px 600px at 85% 20%, rgba(138,92,255,.18), transparent 55%),
+        radial-gradient(900px 600px at 60% 85%, rgba(93,214,255,.12), transparent 55%),
+        var(--bg);
+      color:var(--text);
+      min-height:100vh;
+      padding:28px;
+    }
+
+    .wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px;}
+    .topbar{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+    .title{display:flex;flex-direction:column;gap:6px;}
+    .title h1{margin:0;font-size:22px;letter-spacing:.2px;}
+    .title p{margin:0;color:var(--muted);font-size:13px;}
+    .small{font-size:12px;color:var(--muted);}
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid var(--line);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+      overflow:hidden;
+    }
+
+    .filters{
+      padding:16px;
+      display:grid;
+      grid-template-columns: 1.2fr .7fr .9fr .9fr .8fr .8fr auto;
+      gap:10px;
+      align-items:end;
+      background: linear-gradient(180deg, rgba(0,0,0,.10), transparent);
+    }
+    @media (max-width: 980px){
+      .filters{ grid-template-columns: 1fr 1fr; }
+      .filters .span2{ grid-column: span 2; }
+    }
+
+    .field label{
+      display:block;
+      font-size:12px;
+      color:var(--muted);
+      margin:0 0 6px 2px;
+    }
+    .field input, .field select{
+      width:100%;
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background: rgba(15,26,46,.65);
+      color:var(--text);
+      outline:none;
+    }
+    .field input::placeholder{ color: rgba(159,176,207,.65); }
+
+    .btnrow{
+      display:flex;
+      gap:10px;
+      justify-content:flex-end;
+      align-items:center;
+      padding-bottom:2px;
+    }
+    .btn{
+      border:1px solid var(--line);
+      background: rgba(15,26,46,.65);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      transition: transform .08s ease, border-color .15s ease, background .15s ease;
+      font-weight:600;
+      letter-spacing:.2px;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      white-space:nowrap;
+    }
+    .btn:hover{ border-color: rgba(110,168,254,.45); }
+    .btn:active{ transform: translateY(1px); }
+    .btn.primary{
+      background: linear-gradient(135deg, rgba(110,168,254,.95), rgba(138,92,255,.95));
+      border-color: transparent;
+    }
+    .btn.ghost{ background: transparent; }
+
+    .tablewrap{ overflow:auto; }
+    table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      min-width:980px;
+    }
+    thead th{
+      text-align:left;
+      font-size:12px;
+      color:var(--muted);
+      padding:12px 14px;
+      border-bottom:1px solid var(--line);
+      position:sticky;
+      top:0;
+      background: rgba(11,18,32,.92);
+      backdrop-filter: blur(8px);
+      cursor:pointer;
+      user-select:none;
+    }
+    tbody td{
+      padding:12px 14px;
+      border-bottom:1px solid rgba(255,255,255,.06);
+      vertical-align:top;
+      font-size:13px;
+    }
+    tbody tr:hover{ background: rgba(110,168,254,.06); }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.16);
+      gap:8px;
+      white-space:nowrap;
+    }
+    .dot{
+      width:8px;height:8px;border-radius:999px;
+      background: var(--muted);
+      box-shadow: 0 0 0 3px rgba(255,255,255,.06) inset;
+    }
+    .pill.ok .dot{ background: var(--ok); }
+    .pill.warn .dot{ background: var(--warn); }
+    .pill.info .dot{ background: var(--info); }
+    .pill.danger .dot{ background: var(--danger); }
+
+    .desc{
+      max-width:520px;
+      color: rgba(231,237,248,.92);
+      line-height:1.35;
+    }
+
+    .meta{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      padding:12px 16px;
+      border-top:1px solid var(--line);
+      color:var(--muted);
+      font-size:13px;
+      flex-wrap:wrap;
+    }
+    .pager{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+    .selectTiny{
+      padding:8px 10px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background: rgba(15,26,46,.65);
+      color:var(--text);
+      outline:none;
+    }
+
+    .skeleton{ padding:16px; color:var(--muted); }
+    .error{
+      padding:14px 16px;
+      border-top:1px solid var(--line);
+      color: rgba(255,92,122,.95);
+      background: rgba(255,92,122,.10);
+      display:none;
+      white-space:pre-wrap;
+    }
+
+    .hint{
+      padding:10px 16px;
+      border-top:1px solid var(--line);
+      color: rgba(159,176,207,.9);
+      font-size:12px;
+      background: rgba(255,255,255,.02);
+    }
+    .kbd{
+      display:inline-block;
+      padding:2px 8px;
+      border:1px solid rgba(255,255,255,.12);
+      border-bottom-color: rgba(255,255,255,.20);
+      border-radius:8px;
+      background: rgba(0,0,0,.12);
+      color: rgba(231,237,248,.9);
+      font-size:11px;
+      margin:0 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="title">
+        <h1>Log de Chamados</h1>
+        <p>Histórico de alterações (filtros, ordenação e paginação).</p>
+      </div>
+      <div class="small" id="lastUpdated">—</div>
+    </div>
+
+    <div class="card">
+      <div class="filters">
+        <div class="field span2">
+          <label>Busca geral</label>
+          <input id="q" placeholder="Ex.: 1023, prioridade, encerrado, João..." />
+        </div>
+
+        <div class="field">
+          <label>ID CHAMADO</label>
+          <input id="idChamado" placeholder="Ex.: 1023" />
+        </div>
+
+        <div class="field">
+          <label>USUARIO</label>
+          <input id="usuario" placeholder="Ex.: Maria" />
+        </div>
+
+        <div class="field">
+          <label>STATUS</label>
+          <input id="status" placeholder="Ex.: Em andamento" />
+        </div>
+
+        <div class="field">
+          <label>ACAO</label>
+          <input id="acao" placeholder="Ex.: Atualização" />
+        </div>
+
+        <div class="field">
+          <label>De</label>
+          <input id="dateFrom" type="date" />
+        </div>
+
+        <div class="field">
+          <label>Até</label>
+          <input id="dateTo" type="date" />
+        </div>
+
+        <div class="btnrow">
+          <button class="btn ghost" id="btnClear">Limpar</button>
+          <button class="btn primary" id="btnSearch">Filtrar</button>
+        </div>
+      </div>
+
+      <div class="hint">
+        Dica: pressione <span class="kbd">Enter</span> para filtrar. Clique no cabeçalho da coluna para ordenar.
+      </div>
+
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <!-- As colunas exibidas seguem os nomes com espaço na UI,
+                   mas os campos vindos do script podem ser com espaços OU underscores.
+                   O render cuida disso. -->
+              <th data-col="ID CHAMADO">ID CHAMADO</th>
+              <th data-col="DATA_ALTERACAO">DATA_ALTERACAO</th>
+              <th data-col="DESCRICAO">DESCRICAO</th>
+              <th data-col="STATUS">STATUS</th>
+              <th data-col="ACAO">ACAO</th>
+              <th data-col="USUARIO">USUARIO</th>
+            </tr>
+          </thead>
+          <tbody id="tbody">
+            <tr><td colspan="6" class="skeleton">Carregando…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="error" id="errorBox"></div>
+
+      <div class="meta">
+        <div><span id="countLabel">—</span></div>
+
+        <div class="pager">
+          <span class="small">Itens/página</span>
+          <select id="limit" class="selectTiny">
+            <option>10</option>
+            <option>20</option>
+            <option selected>50</option>
+            <option>100</option>
+          </select>
+
+          <button class="btn" id="prevBtn">← Anterior</button>
+          <button class="btn" id="nextBtn">Próxima →</button>
+
+          <span class="small" id="pageLabel">—</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ✅ IMPORTANTE
+     * 1) Cole aqui a URL do seu Web App do Apps Script (termina com /exec)
+     * 2) Seu Apps Script precisa suportar JSONP: receber ?callback=xxxx e retornar callback(JSON)
+     * 3) Como seu cabeçalho tem "ID CHAMADO", o script deve mapear esse nome (com espaço).
+     */
+    const API_URL = "https://script.google.com/macros/s/AKfycbxLxQBuzulfKYFnnJk1GNNtX0D-YWzTi82MVBY9kUfWDd2-kbTwvBA11MxLh7e5LEnQ/exec";
+
+    // Estado
+    let state = {
+      limit: 50,
+      offset: 0,
+      total: 0,
+      sortBy: "DATA_ALTERACAO",
+      sortDir: "desc",
+    };
+
+    // DOM
+    const el = (id) => document.getElementById(id);
+    const tbody = el("tbody");
+    const errorBox = el("errorBox");
+
+    // ---------- JSONP (sem CORS) ----------
+    function jsonp(url) {
+      return new Promise((resolve, reject) => {
+        const cb = "cb_" + Math.random().toString(36).slice(2);
+        const s = document.createElement("script");
+        const sep = url.includes("?") ? "&" : "?";
+        s.src = url + sep + "callback=" + cb;
+
+        window[cb] = (data) => {
+          try { delete window[cb]; } catch(e) { window[cb] = undefined; }
+          s.remove();
+          resolve(data);
+        };
+
+        s.onerror = () => {
+          try { delete window[cb]; } catch(e) { window[cb] = undefined; }
+          s.remove();
+          reject(new Error("Falha ao carregar o endpoint (URL errada / deploy / permissão / JSONP não habilitado)."));
+        };
+
+        document.head.appendChild(s);
+      });
+    }
+
+    // ---------- helpers ----------
+    function escapeHtml(str) {
+      return (str ?? "").toString()
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    function fmtDate(value) {
+      if (!value) return "—";
+      const d = new Date(value);
+      if (isNaN(d.getTime())) return value; // se vier texto fora do padrão
+      return d.toLocaleString("pt-BR", { dateStyle:"short", timeStyle:"short" });
+    }
+
+    function statusClass(s) {
+      const x = (s || "").toString().toLowerCase();
+      if (["encerrado","finalizado","resolvido"].includes(x)) return "ok";
+      if (["em andamento","em analise","em análise","pendente"].includes(x)) return "warn";
+      if (["cancelado","rejeitado"].includes(x)) return "danger";
+      if (["aberto","novo"].includes(x)) return "info";
+      return "";
+    }
+
+    // Pega valor aceitando chaves com espaço/underscore/variações
+    function pick(row, keys) {
+      for (const k of keys) {
+        if (row && row[k] !== undefined && row[k] !== null) return row[k];
+      }
+      return "";
+    }
+
+    function setLoading() {
+      tbody.innerHTML = `<tr><td colspan="6" class="skeleton">Carregando…</td></tr>`;
+      errorBox.style.display = "none";
+      errorBox.textContent = "";
+    }
+
+    function setError(msg) {
+      errorBox.style.display = "block";
+      errorBox.textContent = msg;
+    }
+
+    function updateMeta() {
+      const page = Math.floor(state.offset / state.limit) + 1;
+      const pages = Math.max(1, Math.ceil(state.total / state.limit));
+      const from = state.total === 0 ? 0 : state.offset + 1;
+      const to = Math.min(state.total, state.offset + state.limit);
+
+      el("countLabel").textContent = `Mostrando ${from}–${to} de ${state.total}`;
+      el("pageLabel").textContent = `Página ${page} de ${pages}`;
+
+      el("prevBtn").disabled = state.offset <= 0;
+      el("nextBtn").disabled = state.offset + state.limit >= state.total;
+    }
+
+    function renderRows(rows) {
+      if (!rows || rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="skeleton">Nenhum log encontrado com os filtros atuais.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        // Aceita tanto objetos com chaves "ID CHAMADO" quanto "ID_CHAMADO"
+        const idChamado = pick(r, ["ID CHAMADO","ID_CHAMADO","ID_CHAMADO_STR","ID"]);
+        const dataAlt   = pick(r, ["DATA_ALTERACAO","DATA ALTERACAO","DATA_ALTERAÇÃO","DATA ALTERAÇÃO"]);
+        const desc      = pick(r, ["DESCRICAO","DESCRIÇÃO"]);
+        const status    = pick(r, ["STATUS"]);
+        const acao      = pick(r, ["ACAO","AÇÃO"]);
+        const usuario   = pick(r, ["USUARIO","USUÁRIO"]);
+
+        const sc = statusClass(status);
+
+        return `
+          <tr>
+            <td><span class="pill"><span class="dot"></span>${escapeHtml(idChamado || "—")}</span></td>
+            <td>${escapeHtml(fmtDate(dataAlt))}</td>
+            <td class="desc">${escapeHtml(desc || "—")}</td>
+            <td><span class="pill ${sc}"><span class="dot"></span>${escapeHtml(status || "—")}</span></td>
+            <td>${escapeHtml(acao || "—")}</td>
+            <td>${escapeHtml(usuario || "—")}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function buildParams() {
+      const params = new URLSearchParams();
+
+      // Se o seu Apps Script usa "mode=data", deixe. Se não usa, pode remover.
+      params.set("mode", "data");
+
+      const q = el("q").value.trim();
+      const idChamado = el("idChamado").value.trim();
+      const usuario = el("usuario").value.trim();
+      const status = el("status").value.trim();
+      const acao = el("acao").value.trim();
+      const dateFrom = el("dateFrom").value;
+      const dateTo = el("dateTo").value;
+
+      if (q) params.set("q", q);
+      if (idChamado) params.set("idChamado", idChamado);
+      if (usuario) params.set("usuario", usuario);
+      if (status) params.set("status", status);
+      if (acao) params.set("acao", acao);
+      if (dateFrom) params.set("dateFrom", dateFrom);
+      if (dateTo) params.set("dateTo", dateTo);
+
+      params.set("limit", String(state.limit));
+      params.set("offset", String(state.offset));
+      params.set("sortBy", state.sortBy);
+      params.set("sortDir", state.sortDir);
+
+      return params;
+    }
+
+    async function fetchData(resetOffset=false) {
+      if (!API_URL || API_URL.includes("COLE_AQUI")) {
+        setError("Cole a URL do seu Web App em API_URL (no topo do script).");
+        tbody.innerHTML = `<tr><td colspan="6" class="skeleton">Configure a URL do Web App para carregar os dados.</td></tr>`;
+        return;
+      }
+
+      if (resetOffset) state.offset = 0;
+      setLoading();
+
+      const params = buildParams();
+      const url = API_URL + (API_URL.includes("?") ? "&" : "?") + params.toString();
+
+      try {
+        const data = await jsonp(url);
+
+        if (!data || data.ok !== true) {
+          throw new Error((data && data.error) ? data.error : "Falha ao buscar dados (retorno inválido).");
+        }
+
+        state.total = Number(data.total || 0);
+        renderRows(data.rows || []);
+        updateMeta();
+
+        el("lastUpdated").textContent = `Atualizado em ${new Date().toLocaleString("pt-BR")}`;
+
+      } catch (err) {
+        state.total = 0;
+        renderRows([]);
+        updateMeta();
+        setError(
+          (err && err.message ? err.message : String(err)) +
+          "\n\nChecklist:\n" +
+          "- Web App publicado como 'Qualquer pessoa'\n" +
+          "- URL termina com /exec\n" +
+          "- Endpoint suporta JSONP (?callback=...)\n" +
+          "- Aba e cabeçalhos existem (ex.: 'ID CHAMADO')"
+        );
+      }
+    }
+
+    function wireSorting() {
+      document.querySelectorAll("thead th[data-col]").forEach(th => {
+        th.addEventListener("click", () => {
+          const col = th.getAttribute("data-col");
+          if (!col) return;
+
+          // O Apps Script geralmente ordena por uma chave "canônica".
+          // Aqui vamos normalizar: "ID CHAMADO" -> "ID CHAMADO" (se seu script aceitar) ou "ID_CHAMADO".
+          // Se o seu script usa underscore internamente, troque o map abaixo.
+          const colMap = {
+            "ID CHAMADO": "ID CHAMADO", // ou "ID_CHAMADO" se seu script espera underscore
+            "DATA_ALTERACAO": "DATA_ALTERACAO",
+            "DESCRICAO": "DESCRICAO",
+            "STATUS": "STATUS",
+            "ACAO": "ACAO",
+            "USUARIO": "USUARIO"
+          };
+
+          const mapped = colMap[col] || col;
+
+          if (state.sortBy === mapped) state.sortDir = (state.sortDir === "asc") ? "desc" : "asc";
+          else { state.sortBy = mapped; state.sortDir = "asc"; }
+
+          fetchData(true);
+        });
+      });
+    }
+
+    function wireActions() {
+      el("btnSearch").addEventListener("click", () => fetchData(true));
+
+      el("btnClear").addEventListener("click", () => {
+        el("q").value = "";
+        el("idChamado").value = "";
+        el("usuario").value = "";
+        el("status").value = "";
+        el("acao").value = "";
+        el("dateFrom").value = "";
+        el("dateTo").value = "";
+        fetchData(true);
+      });
+
+      el("limit").addEventListener("change", () => {
+        state.limit = parseInt(el("limit").value, 10) || 50;
+        fetchData(true);
+      });
+
+      el("prevBtn").addEventListener("click", () => {
+        state.offset = Math.max(0, state.offset - state.limit);
+        fetchData(false);
+      });
+
+      el("nextBtn").addEventListener("click", () => {
+        state.offset = state.offset + state.limit;
+        fetchData(false);
+      });
+
+      ["q","idChamado","usuario","status","acao"].forEach(id => {
+        el(id).addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter") fetchData(true);
+        });
+      });
+    }
+
+    // Init
+    wireSorting();
+    wireActions();
+    fetchData(true);
+  </script>
+</body>
+</html>

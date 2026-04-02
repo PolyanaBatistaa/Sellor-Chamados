@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acompanhamento de Suporte</title>
+  <link rel="icon" type="image/png" href="../../img/logo1.png">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: #F4F6F9;
+      color: #0E3B2E;
+    }
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 270px;
+      background: linear-gradient(180deg, #0E3B2E 0%, #145A3A 100%);
+      color: #fff;
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 4px 0 18px rgba(14, 59, 46, 0.15);
+    }
+
+    .sidebar-top {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .logo-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 6px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.14);
+    }
+
+    .logo-box img {
+      width: 46px;
+      height: 46px;
+      object-fit: contain;
+      padding: 5px;
+    }
+
+    .logo-text h1 {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .logo-text p {
+      font-size: 12px;
+      opacity: 0.8;
+    }
+
+    .user-box {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .user-box small {
+      display: block;
+      font-size: 12px;
+      opacity: 0.8;
+      margin-bottom: 6px;
+    }
+
+    .user-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .menu-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .menu-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.7;
+      padding: 0 8px 6px;
+    }
+
+    .menu-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #fff;
+      border-radius: 12px;
+      padding: 13px 14px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .menu-btn i {
+      font-size: 18px;
+      min-width: 18px;
+    }
+
+    .menu-btn:hover {
+      background: rgba(255,255,255,0.10);
+    }
+
+    .menu-btn.active {
+      background: #fff;
+      color: #0E3B2E;
+      font-weight: 700;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+    }
+
+    .sidebar-bottom {
+      padding-top: 18px;
+      border-top: 1px solid rgba(255,255,255,0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .logout-btn,
+    .btn-topo,
+    .btn-ver,
+    .btn-assumir {
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-weight: 600;
+    }
+
+    .logout-btn {
+      width: 100%;
+      background: rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.86);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 500;
+      border: 1px solid rgba(255,255,255,0.10);
+    }
+
+    .logout-btn:hover {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+    }
+
+    .main {
+      flex: 1;
+      padding: 28px;
+      overflow-x: hidden;
+    }
+
+    .topbar {
+      background: #fff;
+      border-radius: 18px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(14, 59, 46, 0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .topbar-left img {
+      height: 42px;
+      object-fit: contain;
+    }
+
+    .topbar-text h2 {
+      font-size: 24px;
+      color: #0E3B2E;
+      margin-bottom: 4px;
+    }
+
+    .topbar-text p {
+      font-size: 14px;
+      color: #6B7280;
+    }
+
+    .btn-topo {
+      background: #145A3A;
+      color: #fff;
+      padding: 11px 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      box-shadow: 0 8px 18px rgba(20, 90, 58, 0.18);
+    }
+
+    .btn-topo:hover {
+      background: #0b4b31;
+      transform: translateY(-1px);
+    }
+
+    .content-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(14, 59, 46, 0.08);
+    }
+
+    .abas {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .aba {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      background: #EAF5F2;
+      color: #0E3B2E;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .aba:hover {
+      background: #d7ece7;
+    }
+
+    .aba.ativa {
+      background: #145A3A;
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(20, 90, 58, 0.18);
+    }
+
+    .filtros {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(120px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+      align-items: center;
+    }
+
+    .filtros input,
+    .filtros select {
+      width: 100%;
+      border: 1px solid #D1D5DB;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 14px;
+      outline: none;
+      background: #fff;
+      transition: 0.2s;
+    }
+
+    .filtros input:focus,
+    .filtros select:focus {
+      border-color: #145A3A;
+      box-shadow: 0 0 0 3px rgba(20, 90, 58, 0.10);
+    }
+
+    .filtro-meus {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #F8FAFC;
+      border: 1px solid #E5E7EB;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 14px;
+      color: #374151;
+      min-height: 44px;
+    }
+
+    .filtro-meus input {
+      width: auto;
+      margin: 0;
+      box-shadow: none !important;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 16px;
+      border: 1px solid #E5E7EB;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 980px;
+      background: #fff;
+    }
+
+    thead {
+      background: #F8FAFC;
+    }
+
+    th {
+      text-align: left;
+      padding: 14px 12px;
+      font-size: 13px;
+      color: #0E3B2E;
+      border-bottom: 1px solid #E5E7EB;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 14px 12px;
+      font-size: 14px;
+      color: #374151;
+      border-bottom: 1px solid #F1F5F9;
+      vertical-align: middle;
+    }
+
+    tbody tr:hover {
+      background: #FAFCFB;
+    }
+
+    .cedente {
+      max-width: 260px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .linha-aberto {
+      border-left: 4px solid #f59e0b;
+    }
+
+    .linha-atendimento {
+      border-left: 4px solid #3b82f6;
+    }
+
+    .linha-finalizado {
+      border-left: 4px solid #10b981;
+    }
+
+    .linha-cancelado {
+      border-left: 4px solid #ef4444;
+    }
+
+    .linha-aguardando {
+      border-left: 4px solid #8b5cf6;
+    }
+
+    .status-aberto,
+    .status-atendimento,
+    .status-finalizado,
+    .status-cancelado,
+    .status-aguardando {
+      font-weight: 700;
+      border-radius: 999px;
+      display: inline-block;
+      padding: 6px 10px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .status-aberto {
+      color: #92400e;
+      background: #fef3c7;
+    }
+
+    .status-atendimento {
+      color: #1d4ed8;
+      background: #dbeafe;
+    }
+
+    .status-finalizado {
+      color: #065f46;
+      background: #d1fae5;
+    }
+
+    .status-cancelado {
+      color: #991b1b;
+      background: #fee2e2;
+    }
+
+    .status-aguardando {
+      color: #6d28d9;
+      background: #ede9fe;
+    }
+
+    .acoes {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-ver {
+      background: #EAF5F2;
+      color: #0E3B2E;
+      padding: 9px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-ver:hover {
+      background: #d7ece7;
+    }
+
+    .btn-assumir {
+      background: #145A3A;
+      color: #fff;
+      padding: 9px 12px;
+    }
+
+    .btn-assumir:hover {
+      background: #0b4b31;
+    }
+
+    .btn-assumir:disabled {
+      background: #CBD5E1;
+      color: #64748B;
+      cursor: not-allowed;
+    }
+
+    .paginacao {
+      margin-top: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .paginacao-left,
+    .paginacao-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .page-size {
+      border: 1px solid #D1D5DB;
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #fff;
+      color: #0E3B2E;
+      outline: none;
+    }
+
+    .pg-btn {
+      border: 1px solid #D1D5DB;
+      background: #fff;
+      color: #0E3B2E;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: 0.2s;
+    }
+
+    .pg-btn:hover:not(:disabled) {
+      background: #EAF5F2;
+    }
+
+    .pg-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .pg-pages {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pg-page {
+      min-width: 38px;
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid #D1D5DB;
+      background: #fff;
+      color: #0E3B2E;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .pg-page:hover {
+      background: #EAF5F2;
+    }
+
+    .pg-page.ativa {
+      background: #145A3A;
+      color: #fff;
+      border-color: #145A3A;
+    }
+
+    .popup-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+
+    .popup {
+      background: #fff;
+      border-radius: 18px;
+      padding: 26px;
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.24);
+    }
+
+    .popup i {
+      font-size: 42px;
+      color: #10b981;
+      margin-bottom: 10px;
+      display: inline-block;
+    }
+
+    .popup h3 {
+      color: #0E3B2E;
+      margin-bottom: 8px;
+      font-size: 22px;
+    }
+
+    .popup p {
+      color: #6B7280;
+      margin-bottom: 18px;
+      font-size: 14px;
+    }
+
+    .popup button {
+      border: none;
+      background: #145A3A;
+      color: #fff;
+      border-radius: 10px;
+      padding: 10px 18px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .popup button:hover {
+      background: #0b4b31;
+    }
+
+    @media (max-width: 1100px) {
+      .filtros {
+        grid-template-columns: repeat(3, minmax(120px, 1fr));
+      }
+    }
+
+    @media (max-width: 980px) {
+      .layout {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+      }
+
+      .main {
+        padding: 18px;
+      }
+
+      .menu-group {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      }
+    }
+
+    @media (max-width: 700px) {
+      .topbar {
+        padding: 18px;
+      }
+
+      .topbar-left {
+        align-items: flex-start;
+      }
+
+      .topbar-text h2 {
+        font-size: 22px;
+      }
+
+      .content-card {
+        padding: 18px;
+      }
+
+      .filtros {
+        grid-template-columns: 1fr;
+      }
+
+      .paginacao {
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="logo-box">
+          <img src="../../img/logob.png" alt="Logo">
+          <div class="logo-text">
+            <h1>Portal Interno</h1>
+            <p>Central de navegação</p>
+          </div>
+        </div>
+
+        <div class="user-box">
+          <small>Usuário logado</small>
+          <div class="user-name">
+            <i class="ri-user-3-line"></i>
+            <span id="userName"></span>
+          </div>
+        </div>
+
+        <div class="menu-group">
+          <div class="menu-title">Menu principal</div>
+<button class="menu-btn" onclick="window.location.href='../suporte.html'">
+          <i class="ri-line-chart-line"></i>
+          <span>Dashboard</span>
+        </button>
+
+        <button class="menu-btn" onclick="window.location.href='abrirchamadosuporte.html'">
+          <i class="ri-add-circle-line"></i>
+          <span>Novo Chamado</span>
+        </button>
+
+        <button class="menu-btn active" onclick="window.location.href='pegarchamado.html'">
+          <i class="ri-file-list-3-line"></i>
+          <span>Acompanhar Chamado</span>
+        </button>
+
+        <button class="menu-btn" onclick="window.location.href='acompanhamentoprocedimento.html'">
+          <i class="ri-settings-3-line"></i>
+          <span>Procedimentos</span>
+        </button>
+
+        <button class="menu-btn" onclick="window.location.href='produtos.html'">
+          <i class="ri-box-3-line"></i>
+          <span>Produtos</span>
+        </button>
+
+        <button class="menu-btn " onclick="window.location.href='manuais.html'">
+          <i class="ri-book-2-line"></i>
+          <span>Manuais</span>
+        </button>
+ <button class="menu-btn" onclick="window.location.href='usuarios.html'">
+            <i class="ri-book-2-line"></i>
+            <span>Usuários</span>
+          </button>
+      </div>
+    </div>
+
+    <div class="sidebar-bottom">
+
+      <button class="logout-btn" onclick="sairSistema()">
+        <i class="ri-logout-box-r-line"></i>
+        <span>Sair</span>
+      </button>
+    </div>
+  </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <img src="../../img/logo1.png" alt="Logo">
+          <div class="topbar-text">
+            <h2>Acompanhamento de Suporte</h2>
+        </div>
+        </div>
+
+        <a class="btn-topo" href="abrirchamadosuporte.html">
+          <i class="ri-add-line"></i> Novo Chamado
+        </a>
+      </div>
+
+      <div class="content-card">
+        <div class="abas">
+          <button class="aba ativa" data-tipo="Interno">Interno</button>
+          <button class="aba" data-tipo="Externo">Externo</button>
+        </div>
+
+        <div class="filtros">
+          <input id="fId" placeholder="ID">
+          <input id="fCedente" placeholder="Cedente">
+          <input id="fSolicitante" placeholder="Solicitante">
+          <input id="fResponsavel" placeholder="Responsável">
+
+          <select id="fStatus">
+            <option value="">Status</option>
+            <option>Em Aberto</option>
+            <option>Em Atendimento</option>
+            <option>Aguardando Solicitante</option>
+            <option>Aguardando Terceiros</option>
+            <option>Finalizado</option>
+            <option>Cancelado</option>
+          </select>
+
+          <select id="fPrioridade">
+            <option value="">Prioridade</option>
+            <option>Alta</option>
+            <option>Média</option>
+            <option>Baixa</option>
+          </select>
+
+          <label class="filtro-meus">
+            <input type="checkbox" id="fMeus">
+            Somente meus chamados
+          </label>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th class="cedente">Cedente</th>
+                <th id="colServico">Sistema</th>
+                <th>Solicitante</th>
+                <th>Responsável</th>
+                <th>Prioridade</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaChamados"></tbody>
+          </table>
+        </div>
+
+        <div class="paginacao">
+          <div class="paginacao-left">
+            <select id="pageSize" class="page-size">
+              <option value="10">10</option>
+              <option value="25">25</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+            </select>
+          </div>
+
+          <div class="paginacao-right">
+            <button class="pg-btn" id="pgFirst" title="Primeira">«</button>
+            <button class="pg-btn" id="pgPrev" title="Anterior">‹</button>
+
+            <div class="pg-pages" id="pgPages"></div>
+
+            <button class="pg-btn" id="pgNext" title="Próxima">›</button>
+            <button class="pg-btn" id="pgLast" title="Última">»</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="popupSucesso" class="popup-overlay" style="display:none;">
+    <div class="popup">
+      <i class="ri-checkbox-circle-line"></i>
+      <h3>Chamado assumido!</h3>
+      <p>O chamado foi assumido com sucesso.</p>
+      <button onclick="fecharPopup()">OK</button>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbzrShJ6NiOwotVDS-ttQz7bBdUX5eDjIkItyzmDSsbuBDDjycD4Ass3JOhMBJf73jWJ/exec";
+
+    let usuario = (localStorage.getItem("nomeUsuario") || "").trim();
+
+    if (!usuario) {
+      window.location.href = "../../index.html";
+    } else {
+      document.getElementById("userName").textContent = usuario;
+    }
+
+    let todosChamados = [];
+    let abaAtual = "Interno";
+
+    let paginaAtual = 1;
+    let itensPorPagina = Number(document.getElementById("pageSize").value);
+
+    const pesoStatus = {
+      "Em Aberto": 1,
+      "Em Atendimento": 2,
+      "Aguardando Solicitante": 3,
+      "Aguardando Terceiros": 4,
+      "Finalizado": 5,
+      "Cancelado": 5
+    };
+
+    const pesoPrior = {
+      "Alta": 1,
+      "Média": 2,
+      "Baixa": 3
+    };
+
+    function jsonp(url) {
+      return new Promise(res => {
+        const cb = "cb" + Date.now() + Math.floor(Math.random() * 1000);
+        window[cb] = d => {
+          res(d);
+          delete window[cb];
+          s.remove();
+        };
+        const s = document.createElement("script");
+        s.src = url + (url.includes("?") ? "&" : "?") + "callback=" + cb;
+        document.head.appendChild(s);
+      });
+    }
+
+    async function carregar() {
+      const d = await jsonp(API_URL);
+      todosChamados = [...(d.internos || []), ...(d.externos || [])];
+      aplicarFiltros();
+    }
+
+    function aplicarFiltros() {
+      document.getElementById("colServico").textContent =
+        abaAtual === "Interno" ? "Sistema" : "Serviço";
+
+      let lista = todosChamados.filter(c => c.Tipo === abaAtual);
+
+      const v = id => (document.getElementById(id).value || "").toLowerCase();
+
+      lista = lista.filter(c =>
+        (!v("fId") || String(c.ID).includes(v("fId"))) &&
+        (!v("fCedente") || (c.Cedente || "").toLowerCase().includes(v("fCedente"))) &&
+        (!v("fSolicitante") || (c.Solicitante || "").toLowerCase().includes(v("fSolicitante"))) &&
+        (!v("fResponsavel") || (c.Responsavel || "").toLowerCase().includes(v("fResponsavel"))) &&
+        (!document.getElementById("fStatus").value || c.Status === document.getElementById("fStatus").value) &&
+        (!document.getElementById("fPrioridade").value || c.Prioridade === document.getElementById("fPrioridade").value)
+      );
+
+      if (document.getElementById("fMeus").checked) {
+        lista = lista.filter(c => c.Responsavel === usuario);
+      }
+
+      lista.sort((a, b) => {
+        const sa = pesoStatus[a.Status] ?? 99;
+        const sb = pesoStatus[b.Status] ?? 99;
+        if (sa !== sb) return sa - sb;
+
+        const pa = pesoPrior[a.Prioridade] ?? 99;
+        const pb = pesoPrior[b.Prioridade] ?? 99;
+        return pa - pb;
+      });
+
+      renderPaginado(lista);
+    }
+
+    function render(lista) {
+      const tb = document.getElementById("tabelaChamados");
+      tb.innerHTML = lista.map(c => {
+        const linhaClass =
+          c.Status === "Em Aberto" ? "linha-aberto" :
+          c.Status === "Em Atendimento" ? "linha-atendimento" :
+          c.Status === "Finalizado" ? "linha-finalizado" :
+          c.Status === "Cancelado" ? "linha-cancelado" :
+          "linha-aguardando";
+
+        const statusClass =
+          c.Status === "Em Aberto" ? "status-aberto" :
+          c.Status === "Em Atendimento" ? "status-atendimento" :
+          c.Status === "Cancelado" ? "status-cancelado" :
+          c.Status === "Finalizado" ? "status-finalizado" :
+          "status-aguardando";
+
+        return `
+          <tr class="${linhaClass}">
+            <td>${c.ID}</td>
+            <td class="cedente" title="${c.Cedente || ""}">${c.Cedente || ""}</td>
+            <td>${c.Sistema || c.Servico || ""}</td>
+            <td>${c.Solicitante || ""}</td>
+            <td>${c.Responsavel || ""}</td>
+            <td>${c.Prioridade || ""}</td>
+            <td><span class="${statusClass}">${c.Status || ""}</span></td>
+            <td class="acoes">
+              <button class="btn-ver" onclick="detalhes('${c.ID}')">
+                <i class="ri-eye-line"></i> Ver
+              </button>
+              <button class="btn-assumir"
+                onclick="assumirChamado('${c.ID}')"
+                ${c.Responsavel ? "disabled" : ""}>
+                Assumir
+              </button>
+            </td>
+          </tr>`;
+      }).join("") || "<tr><td colspan='8'>Nenhum chamado</td></tr>";
+    }
+
+    function renderPaginado(lista) {
+      const totalPaginas = Math.max(1, Math.ceil(lista.length / itensPorPagina));
+      if (paginaAtual > totalPaginas) paginaAtual = totalPaginas;
+
+      const inicio = (paginaAtual - 1) * itensPorPagina;
+      const fim = inicio + itensPorPagina;
+
+      render(lista.slice(inicio, fim));
+      renderControlesPaginacao(totalPaginas);
+    }
+
+    function renderControlesPaginacao(totalPaginas) {
+      const pgPages = document.getElementById("pgPages");
+      pgPages.innerHTML = "";
+
+      document.getElementById("pgFirst").disabled = paginaAtual === 1;
+      document.getElementById("pgPrev").disabled  = paginaAtual === 1;
+      document.getElementById("pgNext").disabled  = paginaAtual === totalPaginas;
+      document.getElementById("pgLast").disabled  = paginaAtual === totalPaginas;
+
+      for (let i = 1; i <= totalPaginas; i++) {
+        const btn = document.createElement("span");
+        btn.className = "pg-page" + (i === paginaAtual ? " ativa" : "");
+        btn.textContent = i;
+        btn.onclick = () => {
+          paginaAtual = i;
+          aplicarFiltros();
+        };
+        pgPages.appendChild(btn);
+      }
+    }
+
+    async function assumirChamado(id) {
+      const r = await jsonp(`${API_URL}?acao=assumirChamado&id=${id}&responsavel=${usuario}`);
+      if (r && r.success) {
+        document.getElementById("popupSucesso").style.display = "flex";
+      } else {
+        alert("Erro ao assumir chamado.");
+      }
+    }
+
+    function fecharPopup() {
+      location.reload();
+    }
+
+    function detalhes(id) {
+      const pagina = abaAtual === "Externo"
+        ? "detalheexternosuporte.html"
+        : "detalheinternosuporte.html";
+      window.location.href = `${pagina}?id=${encodeURIComponent(id)}`;
+    }
+
+    document.getElementById("pageSize").onchange = e => {
+      itensPorPagina = Number(e.target.value);
+      paginaAtual = 1;
+      aplicarFiltros();
+    };
+
+    document.getElementById("pgFirst").onclick = () => { paginaAtual = 1; aplicarFiltros(); };
+    document.getElementById("pgPrev").onclick  = () => { paginaAtual--; aplicarFiltros(); };
+    document.getElementById("pgNext").onclick  = () => { paginaAtual++; aplicarFiltros(); };
+    document.getElementById("pgLast").onclick  = () => { paginaAtual = 9999; aplicarFiltros(); };
+
+    document.querySelectorAll("input,select").forEach(el => {
+      if (el.id === "pageSize") return;
+      el.oninput = () => {
+        paginaAtual = 1;
+        aplicarFiltros();
+      };
+      el.onchange = () => {
+        paginaAtual = 1;
+        aplicarFiltros();
+      };
+    });
+
+    document.querySelectorAll(".aba").forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll(".aba").forEach(x => x.classList.remove("ativa"));
+        b.classList.add("ativa");
+        abaAtual = b.dataset.tipo;
+        paginaAtual = 1;
+        aplicarFiltros();
+      };
+    });
+
+    carregar();
+    setInterval(carregar, 180000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard - Chamados (Interno/Externo)</title>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root{
+      --bg:#f4f4f4;
+      --card:#ffffff;
+      --text:#1f2937;
+      --muted:#6b7280;
+      --primary:#1e88e5;
+      --danger:#e53935;
+      --ok:#2e7d32;
+      --warn:#f9a825;
+      --border:#e5e7eb;
+      --shadow:0 6px 18px rgba(0,0,0,.08);
+      --radius:14px;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0; padding:18px;
+      font-family: Arial, sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+
+    header{
+      display:flex; gap:12px;
+      align-items:flex-start; justify-content:space-between;
+      flex-wrap:wrap;
+      margin-bottom:14px;
+    }
+
+    h1{ margin:0; font-size:20px; letter-spacing:.2px; }
+    .sub{ margin-top:6px; color:var(--muted); font-size:12px; }
+
+    .controls{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:end;
+      justify-content:flex-end;
+    }
+
+    .control{
+      background:var(--card);
+      padding:10px;
+      border:1px solid var(--border);
+      border-radius:12px;
+      box-shadow:var(--shadow);
+      min-width:160px;
+    }
+
+    label{
+      display:block;
+      font-size:11px;
+      color:var(--muted);
+      margin-bottom:6px;
+    }
+
+    input, select{
+      width:100%;
+      padding:9px 10px;
+      border-radius:10px;
+      border:1px solid var(--border);
+      outline:none;
+      background:#fff;
+      font-size:13px;
+    }
+
+    button{
+      border:none;
+      background:var(--primary);
+      color:white;
+      padding:10px 14px;
+      border-radius:12px;
+      cursor:pointer;
+      box-shadow:var(--shadow);
+      font-weight:700;
+    }
+    button.secondary{ background:#111827; }
+    button:disabled{ opacity:.6; cursor:not-allowed; }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap:12px;
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:12px;
+    }
+
+    .kpis{
+      grid-column:1 / -1;
+      display:grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap:12px;
+    }
+
+    .kpi{
+      grid-column: span 3;
+      padding:14px;
+      border-radius:16px;
+      border:1px solid var(--border);
+      background:linear-gradient(180deg, #fff, #fafafa);
+    }
+    .kpi .t{ font-size:11px; color:var(--muted); }
+    .kpi .v{ font-size:20px; font-weight:800; margin-top:6px; }
+    .kpi .b{ margin-top:6px; font-size:12px; color:var(--muted); }
+
+    .col-6{ grid-column: span 6; }
+    .col-4{ grid-column: span 4; }
+    .col-8{ grid-column: span 8; }
+    .col-12{ grid-column: 1 / -1; }
+
+    .card h2{ margin:0 0 10px 0; font-size:14px; }
+    .muted{ color:var(--muted); font-size:12px; }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      background:white;
+      border-radius:12px;
+      overflow:hidden;
+      border:1px solid var(--border);
+    }
+    th, td{
+      border-bottom:1px solid var(--border);
+      padding:8px;
+      text-align:left;
+      font-size:12px;
+      vertical-align:top;
+      max-width:340px;
+      word-break:break-word;
+    }
+    th{
+      background:var(--primary);
+      color:white;
+      position:sticky;
+      top:0;
+      z-index:1;
+    }
+    tr:hover td{ background:#fafafa; }
+
+    .row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:10px;
+    }
+
+    .small{ font-size:11px; color:var(--muted); }
+
+    .badge{
+      font-weight:800;
+      font-size:11px;
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      display:inline-block;
+    }
+    .badge.ok{ color:var(--ok); }
+    .badge.bad{ color:var(--danger); }
+    .badge.warn{ color:var(--warn); }
+
+    .scroll{
+      max-height:420px;
+      overflow:auto;
+      border-radius:12px;
+    }
+
+    @media (max-width: 1100px){
+      .kpi{ grid-column: span 6; }
+      .col-6{ grid-column: span 12; }
+      .col-4{ grid-column: span 12; }
+      .col-8{ grid-column: span 12; }
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div>
+    <h1>Dashboard - Chamados (Interno/Externo)</h1>
+    <div class="sub" id="statusCarregamento">Carregando dados...</div>
+  </div>
+
+  <div class="controls">
+    <div class="control">
+      <label>Status</label>
+      <select id="fStatus"></select>
+    </div>
+
+    <div class="control">
+      <label>Cedente</label>
+      <select id="fCedente"></select>
+    </div>
+
+    <div class="control">
+      <label>Prioridade</label>
+      <select id="fPrioridade"></select>
+    </div>
+
+    <div class="control">
+      <label>Tipo</label>
+      <select id="fTipo">
+        <option value="">Todos</option>
+        <option value="Interno">Interno</option>
+        <option value="Externo">Externo</option>
+      </select>
+    </div>
+
+    <div class="control">
+      <label>De (data)</label>
+      <input id="fDe" type="date"/>
+    </div>
+    <div class="control">
+      <label>Até (data)</label>
+      <input id="fAte" type="date"/>
+    </div>
+    <div class="control">
+      <label>Buscar ID</label>
+      <input id="fBusca" placeholder="ex: 1770318238690"/>
+    </div>
+
+    <button id="btnAplicar">Aplicar</button>
+    <button class="secondary" id="btnReset">Reset</button>
+  </div>
+</header>
+
+<div class="grid">
+
+  <div class="card col-12">
+    <div class="row">
+      <div>
+        <div class="small"><b>SLA por Prioridade</b> (automático):</div>
+        <div class="small">
+          Baixa: <b>60</b> min • Média: <b>30</b> min • Alta: <b>25</b> min • Crítica/Urgente: <b>15</b> min
+        </div>
+      </div>
+      <div class="small" id="metaResumo"></div>
+    </div>
+  </div>
+
+  <div class="kpis card col-12" id="kpis"></div>
+
+  <div class="card col-6">
+    <h2>Chamados por Status</h2>
+    <canvas id="chartStatus" height="120"></canvas>
+  </div>
+
+  <div class="card col-6">
+    <h2>Chamados por Cedente</h2>
+    <canvas id="chartCedente" height="120"></canvas>
+  </div>
+
+  <div class="card col-6">
+    <h2>SLA Atendimento (TMA) - OK x Estourado</h2>
+    <canvas id="chartSlaAt" height="120"></canvas>
+  </div>
+
+  <div class="card col-6">
+    <h2>SLA Resolução (TMR) - OK x Estourado</h2>
+    <canvas id="chartSlaRes" height="120"></canvas>
+  </div>
+
+  <div class="card col-12">
+    <div class="row">
+      <h2 style="margin:0">Criados por dia</h2>
+      <div class="muted" id="rangeInfo"></div>
+    </div>
+    <canvas id="chartCriadosDia" height="90"></canvas>
+  </div>
+
+  <div class="card col-12">
+    <div class="row">
+      <div>
+        <h2 style="margin:0">Tabela de Chamados (métricas)</h2>
+        <div class="muted">TMA = cadastro→assumido • TMR = assumido→finalização • SLA por prioridade</div>
+      </div>
+      <div class="muted" id="countChamados"></div>
+    </div>
+
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Tipo</th>
+            <th>Prioridade</th>
+            <th>Cedente</th>
+            <th>Status</th>
+            <th>Responsável</th>
+            <th>Cadastro</th>
+            <th>Assumido</th>
+            <th>Finalização</th>
+            <th>TMA</th>
+            <th>TMR</th>
+            <th>SLA (meta)</th>
+            <th>SLA Atend.</th>
+            <th>SLA Resol.</th>
+          </tr>
+        </thead>
+        <tbody id="tbChamados"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/** ========= CONFIG ========= **/
+
+// ✅ endpoint que retorna INTERNO + EXTERNO (troque se necessário)
+const URL_CHAMADOS = "https://script.google.com/macros/s/AKfycbzrShJ6NiOwotVDS-ttQz7bBdUX5eDjIkItyzmDSsbuBDDjycD4Ass3JOhMBJf73jWJ/exec";
+
+// ✅ endpoint do LOG (se quiser usar depois)
+const URL_LOG = "https://script.google.com/macros/s/AKfycbzhHF3nsMu9TZhmQkv_2CYQykMMNtRXHNGF5Xkw3mlsR-sNbHhZeV9Kn9oSRAmgnWWk/exec";
+
+/** ========= JSONP (pra HTML fora do Apps Script) ========= **/
+function jsonp(url){
+  return new Promise((resolve, reject) => {
+    const cb = "cb_" + Math.random().toString(36).slice(2);
+    const s = document.createElement("script");
+    const sep = url.includes("?") ? "&" : "?";
+    s.src = `${url}${sep}callback=${cb}`;
+    s.onerror = () => { cleanup(); reject(new Error("Falha ao carregar endpoint (URL / deploy / permissão / precisa ser /exec).")); };
+
+    function cleanup(){
+      try{ delete window[cb]; }catch(e){}
+      s.remove();
+    }
+
+    window[cb] = (data) => { cleanup(); resolve(data); };
+    document.body.appendChild(s);
+  });
+}
+
+/** ========= HELPERS ========= **/
+function parseDateAny(s){
+  if(!s) return null;
+  const d1 = new Date(s);
+  if(!isNaN(d1.getTime())) return d1;
+
+  const m = String(s).match(/^(\d{2})\/(\d{2})\/(\d{4})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?/);
+  if(m){
+    const [_, dd, mm, yyyy, HH, MM, SS] = m;
+    const dt = new Date(Number(yyyy), Number(mm)-1, Number(dd), Number(HH||0), Number(MM||0), Number(SS||0));
+    if(!isNaN(dt.getTime())) return dt;
+  }
+  return null;
+}
+
+function pad2(n){ return String(n).padStart(2,'0'); }
+function fmtDate(d){
+  if(!d) return "-";
+  return `${pad2(d.getDate())}/${pad2(d.getMonth()+1)}/${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+}
+
+function diffMinutes(a,b){
+  if(!a || !b) return null;
+  return (b.getTime() - a.getTime()) / 60000;
+}
+
+function minsToHuman(mins){
+  if(mins == null || isNaN(mins)) return "-";
+  const m = Math.max(0, Math.round(mins));
+  const h = Math.floor(m/60);
+  const mm = m % 60;
+  if(h <= 0) return `${mm} min`;
+  const d = Math.floor(h/24);
+  const hh = h % 24;
+  if(d > 0) return `${d}d ${hh}h ${mm}m`;
+  return `${h}h ${mm}m`;
+}
+
+function safeStr(v){ return String(v ?? "").trim(); }
+function safeUpper(v){ return safeStr(v).toUpperCase(); }
+
+/** ========= SLA POR PRIORIDADE ========= **/
+function slaMetaByPrioridade(prio){
+  const p = safeUpper(prio);
+
+  // trata variações comuns
+  if(p.includes("BAIX")) return 60;            // 1h
+  if(p.includes("MÉD") || p.includes("MED")) return 30;
+  if(p.includes("ALT")) return 25;
+
+  // 15 min: crítica/urgente
+  if(p.includes("CRIT") || p.includes("URG") || p.includes("P1")) return 15;
+
+  // fallback (se vier vazio ou diferente)
+  return 30;
+}
+
+/** ========= NORMALIZAÇÃO (INTERNO/EXTERNO) ========= **/
+function normalizeChamadosPayload(payload){
+  // tenta achar as listas em formatos diferentes:
+  const interno =
+    Array.isArray(payload?.interno) ? payload.interno :
+    Array.isArray(payload?.data?.interno) ? payload.data.interno :
+    Array.isArray(payload?.Interno) ? payload.Interno :
+    [];
+
+  const externo =
+    Array.isArray(payload?.externo) ? payload.externo :
+    Array.isArray(payload?.data?.externo) ? payload.data.externo :
+    Array.isArray(payload?.Externo) ? payload.Externo :
+    [];
+
+  const mapRow = (x, tipo) => ({
+    Tipo: tipo,
+    ID: safeStr(x.ID || x.Id || x.id),
+    DataCadastro: safeStr(x["Data de Cadastro"] ?? x.DataCadastro ?? x["DataCadastro"]),
+    Chamado: safeStr(x.Chamado),
+    Status: safeStr(x.Status),
+    Prioridade: safeStr(x.Prioridade),
+    Cedente: safeStr(x.Cedente),
+    Solicitante: safeStr(x.Solicitante),
+    Responsavel: safeStr(x.Responsavel ?? x["Responsável"] ?? x.Responsável),
+    Sprint: safeStr(x.Sprint),
+    Causa: safeStr(x.Causa),
+    Sistema: safeStr(x.Sistema),
+    Servico: safeStr(x["Serviço"] ?? x.Servico ?? x["Servico"]),
+    DescricaoProblema: safeStr(x["Descrição do problema"] ?? x.DescricaoProblema),
+    Solucao: safeStr(x["Solução"] ?? x.Solucao),
+    DataAbertura: safeStr(x["Data Abertura"] ?? x.DataAbertura),
+    DataAssumido: safeStr(x["Data Assumido"] ?? x.DataAssumido),
+    DataFinalizacao: safeStr(x["Data Finalização"] ?? x.DataFinalizacao ?? x["Data Finalizacao"]),
+    SlaMinutosCol: safeStr(x["SLA Minutos"] ?? x.SlaMinutos),
+    SlaStatusCol: safeStr(x["SLA Status"] ?? x.SlaStatus),
+  });
+
+  const all = [
+    ...interno.map(r => mapRow(r, "Interno")),
+    ...externo.map(r => mapRow(r, "Externo"))
+  ].filter(r => r.ID);
+
+  // de-dup por ID (pega o mais “novo” pelo cadastro, se existir)
+  const byId = new Map();
+  for(const r of all){
+    const prev = byId.get(r.ID);
+    if(!prev){ byId.set(r.ID, r); continue; }
+    const a = parseDateAny(prev.DataCadastro) || new Date(0);
+    const b = parseDateAny(r.DataCadastro) || new Date(0);
+    if(b >= a) byId.set(r.ID, r);
+  }
+  return [...byId.values()];
+}
+
+/** ========= MÉTRICAS ========= **/
+function computeMetricsChamado(r){
+  const createdAt = parseDateAny(r.DataCadastro) || parseDateAny(r.DataAbertura) || null;
+  const assumedAt = parseDateAny(r.DataAssumido) || null;
+  const resolvedAt = parseDateAny(r.DataFinalizacao) || null;
+
+  const tma = diffMinutes(createdAt, assumedAt);   // cadastro -> assumido
+  const tmr = diffMinutes(assumedAt, resolvedAt);  // assumido -> finalizado
+
+  const slaMetaMin = slaMetaByPrioridade(r.Prioridade);
+
+  const slaAtOk = (tma == null) ? null : (tma <= slaMetaMin);
+  const slaResOk = (tmr == null) ? null : (tmr <= slaMetaMin);
+
+  return {
+    ...r,
+    createdAt, assumedAt, resolvedAt,
+    tma, tmr,
+    slaMetaMin,
+    slaAtOk,
+    slaResOk
+  };
+}
+
+/** ========= UI ========= **/
+let charts = {};
+function destroyChart(key){
+  if(charts[key]){
+    charts[key].destroy();
+    delete charts[key];
+  }
+}
+
+function setSelectOptions(selectEl, options, placeholder){
+  selectEl.innerHTML = "";
+  const opt0 = document.createElement("option");
+  opt0.value = "";
+  opt0.textContent = placeholder || "Todos";
+  selectEl.appendChild(opt0);
+
+  for(const v of options){
+    const op = document.createElement("option");
+    op.value = v;
+    op.textContent = v;
+    selectEl.appendChild(op);
+  }
+}
+
+function badgeSla(ok){
+  if(ok === null) return `<span class="badge warn">n/a</span>`;
+  if(ok === true) return `<span class="badge ok">OK</span>`;
+  return `<span class="badge bad">Estourado</span>`;
+}
+
+function renderKpis(list){
+  const k = document.getElementById("kpis");
+
+  const total = list.length;
+  const abertos = list.filter(m => safeUpper(m.Status).includes("ABERTO") || safeUpper(m.Status).includes("EM ABERTO")).length;
+  const emAt = list.filter(m => safeUpper(m.Status).includes("ATEND")).length;
+  const aguard = list.filter(m => safeUpper(m.Status).includes("AGUARD")).length;
+  const final = list.filter(m => safeUpper(m.Status).includes("FINAL") || safeUpper(m.Status).includes("ENCERR") || safeUpper(m.Status).includes("FECH")).length;
+
+  const avg = arr => arr.length ? (arr.reduce((a,b)=>a+b,0)/arr.length) : null;
+  const median = arr => {
+    if(!arr.length) return null;
+    const s = [...arr].sort((a,b)=>a-b);
+    const mid = Math.floor(s.length/2);
+    return s.length%2 ? s[mid] : (s[mid-1]+s[mid])/2;
+  };
+
+  const tmas = list.map(m=>m.tma).filter(v=>v!=null && isFinite(v));
+  const tmrs = list.map(m=>m.tmr).filter(v=>v!=null && isFinite(v));
+
+  const slaAtOkCount = list.filter(m=>m.slaAtOk === true).length;
+  const slaAtHas = list.filter(m=>m.slaAtOk !== null).length;
+  const slaAtPct = slaAtHas ? (slaAtOkCount/slaAtHas)*100 : null;
+
+  const slaResOkCount = list.filter(m=>m.slaResOk === true).length;
+  const slaResHas = list.filter(m=>m.slaResOk !== null).length;
+  const slaResPct = slaResHas ? (slaResOkCount/slaResHas)*100 : null;
+
+  const items = [
+    {t:"Total de chamados", v: total, b:`abertos: ${abertos} • atendimento: ${emAt} • aguard.: ${aguard} • final.: ${final}`},
+    {t:"SLA Atendimento (por prioridade)", v: slaAtPct==null ? "-" : `${slaAtPct.toFixed(0)}%`, b:`OK: ${slaAtOkCount} de ${slaAtHas}`},
+    {t:"SLA Resolução (por prioridade)", v: slaResPct==null ? "-" : `${slaResPct.toFixed(0)}%`, b:`OK: ${slaResOkCount} de ${slaResHas}`},
+    {t:"TMA (média / mediana)", v: `${minsToHuman(avg(tmas))}`, b:`mediana: ${minsToHuman(median(tmas))}`},
+    {t:"TMR (média / mediana)", v: `${minsToHuman(avg(tmrs))}`, b:`mediana: ${minsToHuman(median(tmrs))}`},
+    {t:"Interno", v: list.filter(m=>m.Tipo==="Interno").length, b:"" },
+    {t:"Externo", v: list.filter(m=>m.Tipo==="Externo").length, b:"" },
+    {t:"Sem responsável", v: list.filter(m=>!m.Responsavel).length, b:"" },
+  ];
+
+  k.innerHTML = items.map(it=>`
+    <div class="kpi">
+      <div class="t">${it.t}</div>
+      <div class="v">${it.v}</div>
+      <div class="b">${it.b}</div>
+    </div>
+  `).join("");
+}
+
+function renderCharts(list){
+  // Status
+  const statusCount = {};
+  for(const m of list){
+    const key = m.Status || "-";
+    statusCount[key] = (statusCount[key] || 0) + 1;
+  }
+  const statusLabels = Object.keys(statusCount);
+  const statusVals = statusLabels.map(k=>statusCount[k]);
+
+  destroyChart("status");
+  charts.status = new Chart(document.getElementById("chartStatus"), {
+    type:"bar",
+    data:{ labels: statusLabels, datasets:[{ label:"Qtd", data: statusVals }] },
+    options:{ responsive:true, plugins:{ legend:{ display:false } } }
+  });
+
+  // Cedente
+  const cedCount = {};
+  for(const m of list){
+    const key = m.Cedente || "-";
+    cedCount[key] = (cedCount[key] || 0) + 1;
+  }
+  const cedLabels = Object.keys(cedCount);
+  const cedVals = cedLabels.map(k=>cedCount[k]);
+
+  destroyChart("cedente");
+  charts.cedente = new Chart(document.getElementById("chartCedente"), {
+    type:"bar",
+    data:{ labels: cedLabels, datasets:[{ label:"Qtd", data: cedVals }] },
+    options:{ responsive:true, plugins:{ legend:{ display:false } } }
+  });
+
+  // SLA Atendimento
+  const atOk = list.filter(m=>m.slaAtOk === true).length;
+  const atBad = list.filter(m=>m.slaAtOk === false).length;
+  destroyChart("slaAt");
+  charts.slaAt = new Chart(document.getElementById("chartSlaAt"), {
+    type:"doughnut",
+    data:{ labels:["OK","Estourado"], datasets:[{ data:[atOk, atBad] }] },
+    options:{ responsive:true }
+  });
+
+  // SLA Resolução
+  const resOk = list.filter(m=>m.slaResOk === true).length;
+  const resBad = list.filter(m=>m.slaResOk === false).length;
+  destroyChart("slaRes");
+  charts.slaRes = new Chart(document.getElementById("chartSlaRes"), {
+    type:"doughnut",
+    data:{ labels:["OK","Estourado"], datasets:[{ data:[resOk, resBad] }] },
+    options:{ responsive:true }
+  });
+
+  // Criados por dia
+  const createdByDay = {};
+  for(const m of list){
+    if(!m.createdAt) continue;
+    const k = `${m.createdAt.getFullYear()}-${pad2(m.createdAt.getMonth()+1)}-${pad2(m.createdAt.getDate())}`;
+    createdByDay[k] = (createdByDay[k] || 0) + 1;
+  }
+  const days = Object.keys(createdByDay).sort();
+  const dayVals = days.map(d=>createdByDay[d]);
+
+  destroyChart("criDia");
+  charts.criDia = new Chart(document.getElementById("chartCriadosDia"), {
+    type:"line",
+    data:{ labels: days, datasets:[{ label:"Criados", data: dayVals }] },
+    options:{ responsive:true }
+  });
+}
+
+function renderTable(list){
+  const tb = document.getElementById("tbChamados");
+  tb.innerHTML = list.map(m=>`
+    <tr>
+      <td><b>${m.ID}</b></td>
+      <td>${m.Tipo}</td>
+      <td>${m.Prioridade || "-"}</td>
+      <td>${m.Cedente || "-"}</td>
+      <td>${m.Status || "-"}</td>
+      <td>${m.Responsavel || "-"}</td>
+      <td>${fmtDate(m.createdAt)}</td>
+      <td>${fmtDate(m.assumedAt)}</td>
+      <td>${fmtDate(m.resolvedAt)}</td>
+      <td>${minsToHuman(m.tma)}</td>
+      <td>${minsToHuman(m.tmr)}</td>
+      <td>${m.slaMetaMin} min</td>
+      <td>${badgeSla(m.slaAtOk)}</td>
+      <td>${badgeSla(m.slaResOk)}</td>
+    </tr>
+  `).join("");
+
+  document.getElementById("countChamados").textContent = `Mostrando ${list.length} chamados`;
+}
+
+function applyFilters(all){
+  const st = document.getElementById("fStatus").value.trim();
+  const ce = document.getElementById("fCedente").value.trim();
+  const pr = document.getElementById("fPrioridade").value.trim();
+  const tp = document.getElementById("fTipo").value.trim();
+
+  const de = document.getElementById("fDe").value ? new Date(document.getElementById("fDe").value + "T00:00:00") : null;
+  const ate = document.getElementById("fAte").value ? new Date(document.getElementById("fAte").value + "T23:59:59") : null;
+
+  const busca = document.getElementById("fBusca").value.trim();
+
+  return all.filter(m=>{
+    if(st && m.Status !== st) return false;
+    if(ce && m.Cedente !== ce) return false;
+    if(pr && m.Prioridade !== pr) return false;
+    if(tp && m.Tipo !== tp) return false;
+
+    if(de && m.createdAt && m.createdAt < de) return false;
+    if(ate && m.createdAt && m.createdAt > ate) return false;
+
+    if(busca && !String(m.ID).includes(busca)) return false;
+    return true;
+  });
+}
+
+/** ========= MAIN ========= **/
+let ALL = [];
+
+async function load(){
+  const statusEl = document.getElementById("statusCarregamento");
+  statusEl.textContent = "Carregando Interno/Externo...";
+  document.getElementById("btnAplicar").disabled = true;
+
+  try{
+    const payload = await jsonp(URL_CHAMADOS);
+    // aceita tanto {ok:true,...} quanto payload direto
+    const data = payload?.ok === false ? null : payload;
+
+    const rows = normalizeChamadosPayload(data);
+    ALL = rows.map(computeMetricsChamado);
+
+    // selects
+    const allStatus = [...new Set(ALL.map(r=>r.Status).filter(Boolean))].sort();
+    const allCed = [...new Set(ALL.map(r=>r.Cedente).filter(Boolean))].sort();
+    const allPrio = [...new Set(ALL.map(r=>r.Prioridade).filter(Boolean))].sort();
+
+    setSelectOptions(document.getElementById("fStatus"), allStatus, "Todos");
+    setSelectOptions(document.getElementById("fCedente"), allCed, "Todos");
+    setSelectOptions(document.getElementById("fPrioridade"), allPrio, "Todos");
+
+    const dts = ALL.map(r=>r.createdAt).filter(Boolean).sort((a,b)=>a-b);
+    document.getElementById("metaResumo").textContent =
+      dts.length ? `Período: ${fmtDate(dts[0])} → ${fmtDate(dts[dts.length-1])}` : "Período: —";
+
+    statusEl.textContent = `Carregado: ${ALL.length} chamados (Interno + Externo)`;
+    document.getElementById("btnAplicar").disabled = false;
+
+    recalcAndRender();
+
+  }catch(err){
+    console.error(err);
+    statusEl.textContent = "Erro ao carregar. Verifique URL_CHAMADOS (/exec), deploy e permissão.";
+  }
+}
+
+function recalcAndRender(){
+  // ordena: não finalizados primeiro, depois mais recentes
+  const sorted = [...ALL].sort((a,b)=>{
+    const aFin = !!a.resolvedAt, bFin = !!b.resolvedAt;
+    if(aFin !== bFin) return aFin ? 1 : -1;
+    return (b.createdAt?.getTime()||0) - (a.createdAt?.getTime()||0);
+  });
+
+  const filtered = applyFilters(sorted);
+
+  renderKpis(filtered);
+  renderCharts(filtered);
+  renderTable(filtered);
+
+  const dts = filtered.map(m=>m.createdAt).filter(Boolean).sort((a,b)=>a-b);
+  document.getElementById("rangeInfo").textContent =
+    dts.length ? `Range filtrado: ${fmtDate(dts[0]).slice(0,10)} → ${fmtDate(dts[dts.length-1]).slice(0,10)}` : "Sem dados no filtro";
+}
+
+document.getElementById("btnAplicar").addEventListener("click", recalcAndRender);
+document.getElementById("btnReset").addEventListener("click", ()=>{
+  document.getElementById("fStatus").value = "";
+  document.getElementById("fCedente").value = "";
+  document.getElementById("fPrioridade").value = "";
+  document.getElementById("fTipo").value = "";
+  document.getElementById("fDe").value = "";
+  document.getElementById("fAte").value = "";
+  document.getElementById("fBusca").value = "";
+  recalcAndRender();
+});
+
+load();
+</script>
+</body>
+</html>
